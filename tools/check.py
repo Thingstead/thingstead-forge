@@ -67,6 +67,17 @@ else:
     raise AssertionError("Unexpected seed field accepted")
 other = plan({**seed, "owner": "Example", "repository": "sample", "title": "Sample"}, rows)
 assert list(other["inventory"]) == ["sample"] and other["project"]["title"] == "Sample"
+board, table, roadmap = result["project"]["viewDefinitions"]
+assert board["groupBy"] == "Status" and board["expectedSeedKeys"] == list(result["issues"])
+assert set(table["expectedSeedKeys"]) == set(result["issues"]) - {"SF-10"}
+assert roadmap["expectedSeedKeys"] == ["SF-01", "SF-02", "SF-03"]
+assert roadmap["filter"] == "has:sub-issues-progress"
+sample = plan({**seed, "milestone": {"key": "V2", "title": "Second release"}}, [
+    {**rows[0], "Key": "APP-01", "Milestone": "V2", "Parent": "", "Depends on": ""}
+])
+_, release, empty = sample["project"]["viewDefinitions"]
+assert release["name"] == "V2" and release["filter"] == 'milestone:"Second release"'
+assert release["expectedSeedKeys"] == ["APP-01"] and empty["expectedSeedKeys"] == []
 for folder in [ROOT, ROOT / "docs", ROOT / "blueprints", ROOT / ".github"]:
     for path in (folder.glob("*.md") if folder == ROOT else folder.rglob("*.md")):
         for link in re.findall(r'\]\(([^)]+)\)', path.read_text()):

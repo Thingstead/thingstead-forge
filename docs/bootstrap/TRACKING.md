@@ -11,9 +11,9 @@
 | Review and release | PR review, checks and published artifact evidence | A board move or chat agreement cannot grant release permission. |
 | Private operations or vulnerabilities | Restricted workspace or security channel | No private titles, credentials or incident details in public fields. |
 
-Start with one public organization Project named Thingstead Forge, one repository milestone named M1 — Understand and Recover and three views. Use a board grouped by Status, an M1 table filtered to the milestone and a roadmap filtered to parent initiatives. Suggested statuses are Inbox, Ready, In progress, In review and Done. Use a blocked label with a linked dependency. Keep dates empty until forecastable.
+The [delivery board](https://github.com/orgs/Thingstead/projects/5/views/1) groups issues by Status. The [M1 table](https://github.com/orgs/Thingstead/projects/5/views/2) follows the [repository milestone](https://github.com/Thingstead/thingstead-forge/milestone/1). Expand parent rows to see child issues. The [initiative roadmap](https://github.com/orgs/Thingstead/projects/5/views/3) shows issues with children. Use native dependencies to record blockers. Keep dates empty until forecastable.
 
-[Seed backlog](BACKLOG.csv) is a planning worksheet. IDs are local keys. It has no GitHub issue numbers or live links. Create parent issues first, then resolve parent keys and dependencies to actual links. The file is not a native GitHub import format. Keep the Keel experiment outside M1. Close parents after acceptance evidence is linked. Convert the worksheet to a historical snapshot once seeded.
+[Seed backlog](BACKLOG.csv) is the historical launch snapshot. Match its keys to issue body markers. Use GitHub for subsequent tracking and close parents after linking acceptance evidence.
 
 **Example.** A maintainer agrees in chat to restrict the first reader to literal archive references. Update the M1 acceptance example in a reviewed commit. Link it from SF-04, summarize the decision and mark the item Ready. A contributor opens a PR with the fixture evidence. Close SF-04 on merge. Keep the initiative open until its remaining acceptance cases pass.
 
@@ -23,4 +23,4 @@ A future GitHub adapter can read issues by stable external ID, preview changes a
 
 ## M1 coverage
 
-Seed all 16 records in the product repository. Assign 15 to M1. Keep SF-10 in the Project for M2 preparation. SF-13 and SF-14 track the visible web experience. Avoid publishing private implementation links. Check the four parent links and fourteen explicit dependency edges after seeding.
+The initial import contained 16 issues, four parent links and fourteen blocker relationships. Fifteen issues entered M1. [SF-10](https://github.com/Thingstead/thingstead-forge/issues/10) remained outside M1 for the Keel experiment ahead of M2. SF-13 and SF-14 cover the web experience.

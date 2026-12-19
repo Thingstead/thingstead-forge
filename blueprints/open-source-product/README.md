@@ -24,3 +24,11 @@ This produces a desired inventory entry, Project settings, issue bodies, relatio
 Persist remote IDs, reviewed input digests and receipts in an operator-controlled ledger outside the public tree. Serialize writers per project. After an interrupted request, query for the result before retrying. Stop on duplicate markers, missing visibility or ambiguous outcomes. Never delete resources on omission. An unchanged second pass must propose zero writes. A title edit in GitHub must survive. An attempted cycle must fail before any write.
 
 The preview implements local validation and planning only. Use a separate authorized integration for each provider. [Tracking conventions](../../docs/bootstrap/TRACKING.md) describe the first adoption.
+
+## Verify a GitHub Project
+
+Check repository issue access and organization Project access separately. Confirm the exact owner and repository in the import picker. Link the repository and verify the link from its Projects tab. Review ongoing auto-add rules separately from the initial import.
+
+Use `project.viewDefinitions` for layouts and filters. The original `views` list remains available for display. Save each filter for everyone and reopen the view. Compare stable keys against `expectedSeedKeys` after expanding nested rows. Treat unrelated items as observations and preserve existing status, assignments and dates.
+
+The roadmap selects issues with children. An initiative without children appears on the board until it gains a child. Review any unexpected parents. Keep the roadmap unscheduled until dates are agreed. Confirm signed-out access to the intended public items before recording success.

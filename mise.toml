@@ -1,0 +1,4 @@
+[tasks.check]
+run = "uv run --frozen python tools/check.py"
+[tasks.preview]
+run = "uv run --frozen python tools/preview.py"

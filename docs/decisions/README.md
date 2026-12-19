@@ -1,0 +1,29 @@
+# Architecture decision register
+
+Status applies to the decision, not to an implemented feature. The agreed principles are recorded in the [configuration guide](../factory-spec/README.md). Validation and implementation choices are tracked separately.
+
+| ID | Status | Decision and consequence |
+|---|---|---|
+| D01 | Agreed | Local-first with optional shared operation. Keep core user journeys independent of a hosted account. |
+| D02 | Agreed | Native replaceable SDLC and optional product planning. Every replacement must still supply required evidence. |
+| D03 | Agreed | Provider-independent clients and execution. MCP is an early interface and Hermes is an example client. |
+| D04 | Agreed | Portable human-readable knowledge. Users can inspect their engineering history after uninstalling Thingstead Forge. |
+| [D05](D05-state.md) | Accepted | Separate authored knowledge, active state and reconstructible indexes. |
+| [D06](D06-execution.md) | Accepted | One active coordinator per workspace with lease-based workers and brokered side effects. |
+| [D07](D07-identity.md) | Accepted | Stead, Thingstead Forge, SteadKit, the STEAD Method and the Nordic component directory. |
+| [D08](D08-language.md) | Accepted | Go for the shared runtime |
+| [D09](D09-keel.md) | Accepted | Embedded workflow execution |
+| [D10](D10-plugins.md) | Accepted | SteadKit process protocol |
+| [D11](D11-repositories.md) | Accepted | Product repository and private operations |
+| [D12](D12-aspire.md) | Accepted | Optional Aspire environment for distributed development |
+| [D13](D13-open.md) | Accepted | Complete open-source and independently self-hostable factory |
+| [D14](D14-stewardship.md) | Accepted | Apache-2.0, Thingstead stewardship, DCO, decentralized extensions, Thingstead Forge Cloud and GitHub tracking |
+| [D15](D15-identity.md) | Accepted | Thingstead Forge, optional `tforge` shorthand and `forge.thingstead.io` |
+
+## Still open
+
+Select the SQLite driver, isolation backends and scheduler through the [two spikes](../SPIKES.md). Decide how to authenticate a shared installation, what role mappings to support, and which worker isolation guarantees are available on each OS. Determine recovery targets, retention periods and public package boundaries. Keep these choices provisional until evaluated.
+
+## Template for new decisions
+
+Record ID, date, status, owners, problem, options considered against the same criteria, decision, downside, validation, review trigger and links to affected requirements. Include a supersedes link for replacements.

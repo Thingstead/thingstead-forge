@@ -1,0 +1,15 @@
+apiVersion: factory/v1alpha1
+kind: Initiative
+metadata:
+  name: discovery
+  version: 0.1.0
+spec:
+  intent: Discover selected repositories offline.
+  workflow: feature
+  product: thingstead-forge
+  requirements:
+  - id: P01
+    description: Discover selected repositories offline.
+    acceptance:
+    - No checkout changes or hook execution.
+    - Reject paths outside the selected roots.

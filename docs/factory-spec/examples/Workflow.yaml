@@ -1,0 +1,78 @@
+# Thingstead Forge · STEAD Method
+apiVersion: factory/v1alpha1
+kind: Workflow
+metadata:
+  name: feature
+  version: 0.1.0
+spec:
+  stages:
+  # Specify
+  - id: intake
+    uses: builtin/intake
+    needs: []
+    gate: none
+  - id: discovery
+    uses: builtin/discovery
+    needs:
+    - intake
+    gate: none
+  - id: specification
+    uses: builtin/specification
+    needs:
+    - discovery
+    gate: none
+  # Translate
+  - id: experience
+    uses: builtin/experience
+    needs:
+    - specification
+    gate: none
+  - id: architecture
+    uses: builtin/architecture
+    needs:
+    - experience
+    gate: none
+  - id: planning
+    uses: builtin/planning
+    needs:
+    - architecture
+    gate: construction
+  # Execute
+  - id: preparation
+    uses: builtin/preparation
+    needs:
+    - planning
+    gate: none
+  - id: implementation
+    uses: builtin/implementation
+    needs:
+    - preparation
+    gate: none
+  # Assess
+  - id: verification
+    uses: builtin/verification
+    needs:
+    - implementation
+    gate: none
+  - id: acceptance
+    uses: builtin/acceptance
+    needs:
+    - verification
+    gate: acceptance
+  # Deliver
+  - id: release
+    uses: builtin/release
+    needs:
+    - acceptance
+    gate: production
+  - id: observation
+    uses: builtin/observation
+    needs:
+    - release
+    gate: none
+  # Configurable feedback loop
+  - id: retrospective
+    uses: builtin/retrospective
+    needs:
+    - observation
+    gate: none

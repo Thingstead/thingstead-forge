@@ -1,0 +1,24 @@
+name: Proposal
+description: Describe a proposal for Thingstead Forge.
+body:
+- type: markdown
+  attributes:
+    value: Use synthetic examples. Report security concerns privately.
+- type: textarea
+  id: answer-0
+  attributes:
+    label: Problem and affected users
+  validations:
+    required: true
+- type: textarea
+  id: answer-1
+  attributes:
+    label: Options and tradeoffs
+  validations:
+    required: true
+- type: textarea
+  id: answer-2
+  attributes:
+    label: Compatibility and migration
+  validations:
+    required: true

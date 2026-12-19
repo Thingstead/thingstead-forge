@@ -1,0 +1,19 @@
+apiVersion: factory/v1alpha1
+kind: Worker
+metadata:
+  name: linux
+  version: 0.1.0
+spec:
+  location: remote
+  capabilities:
+  - git
+  - node
+  - dotnet
+  - test
+  - sandbox
+  providers:
+  - org-api
+  concurrency: 2
+  workspaces:
+  - demo
+  trustDomain: organization

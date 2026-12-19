@@ -1,0 +1,6 @@
+apiVersion: factory/v1alpha1
+kind: Workspace
+metadata:
+  name: minimal
+  version: 0.1.0
+spec: {}

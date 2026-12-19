@@ -1,0 +1,13 @@
+apiVersion: factory/v1alpha1
+kind: Trigger
+metadata:
+  name: ready
+  version: 0.1.0
+spec:
+  event: issue-labeled
+  source: github
+  conditions:
+    label: factory:ready
+    roles:
+    - maintainer
+  workflow: feature

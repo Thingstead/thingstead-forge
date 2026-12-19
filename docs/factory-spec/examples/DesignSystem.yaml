@@ -1,0 +1,16 @@
+apiVersion: factory/v1alpha1
+kind: DesignSystem
+metadata:
+  name: core-ui
+  version: 0.1.0
+spec:
+  themes:
+  - compact
+  components:
+  - '@example/ui'
+  patterns:
+  - settings
+  screens:
+  - id: overview
+    mode: guided
+    theme: compact

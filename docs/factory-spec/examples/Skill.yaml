@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: Skill
+metadata:
+  name: focused-test
+  version: 0.1.0
+spec:
+  steps:
+  - Select the applicable component test task.
+  - Record exit status and evidence.
+  requires:
+  - test

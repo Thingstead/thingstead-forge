@@ -1,0 +1,18 @@
+apiVersion: factory/v1alpha1
+kind: Worker
+metadata:
+  name: laptop
+  version: 0.1.0
+spec:
+  location: local
+  capabilities:
+  - git
+  - node
+  - dotnet
+  - test
+  - sandbox
+  providers:
+  - local-cli
+  concurrency: 2
+  workspaces:
+  - demo

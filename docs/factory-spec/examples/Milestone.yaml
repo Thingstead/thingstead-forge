@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: Milestone
+metadata:
+  name: first-release
+  version: 0.1.0
+spec:
+  objective: Search account activity
+  acceptance:
+  - A user can find a known event.
+  initiatives:
+  - search

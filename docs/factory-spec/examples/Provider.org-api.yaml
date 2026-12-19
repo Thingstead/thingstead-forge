@@ -1,0 +1,14 @@
+apiVersion: factory/v1alpha1
+kind: Provider
+metadata:
+  name: org-api
+  version: 0.1.0
+spec:
+  adapter: example/api
+  kind: api
+  auth: secret-ref
+  billing: metered
+  model: example-code-model
+  contexts:
+  - unattended
+  credentialRef: worker/thingstead-api

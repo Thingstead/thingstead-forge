@@ -1,0 +1,18 @@
+apiVersion: factory/v1alpha1
+kind: Execution
+metadata:
+  name: organization
+  version: 0.1.0
+spec:
+  routes:
+  - role: engineer
+    provider: org-api
+    worker: linux
+    context: unattended
+    fallback: pause
+  limits:
+    maxAttempts: 2
+    timeoutSeconds: 900
+    monthlyApiCents: 5000
+  network: restricted
+  verification: checks

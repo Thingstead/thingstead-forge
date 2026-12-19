@@ -1,0 +1,24 @@
+name: Initiative
+description: Describe an initiative for Thingstead Forge.
+body:
+- type: markdown
+  attributes:
+    value: Use synthetic examples. Report security concerns privately.
+- type: textarea
+  id: answer-0
+  attributes:
+    label: Product objective
+  validations:
+    required: true
+- type: textarea
+  id: answer-1
+  attributes:
+    label: In scope and out of scope
+  validations:
+    required: true
+- type: textarea
+  id: answer-2
+  attributes:
+    label: Success criteria and related work
+  validations:
+    required: true

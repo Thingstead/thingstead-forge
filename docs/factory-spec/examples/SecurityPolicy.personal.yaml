@@ -1,0 +1,49 @@
+apiVersion: factory/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: personal
+spec:
+  extendsPolicy: supervised
+  untrusted:
+    mode: metadata-only
+    isolation: disposable-vm
+    credentials: none
+    network: offline
+    maxMinutes: 15
+  approvedWork:
+    workers:
+    - laptop
+    isolation: restricted-process
+    modelDestinations:
+    - local-only
+    network: offline
+    domains: []
+    runProjectTasks: ask
+    publishBranch: ask
+  extensions:
+    sources:
+    - builtin
+    requireDigest: true
+    permissionIncrease: ask
+  gates:
+    production:
+      decision: ask
+      eligibleRole: owner
+      minimumApprovers: 1
+      preventSelfApproval: false
+      expiresMinutes: 30
+    infrastructureApply:
+      decision: ask
+      eligibleRole: owner
+      minimumApprovers: 1
+      preventSelfApproval: false
+      expiresMinutes: 30
+    policyChange:
+      decision: ask
+      eligibleRole: owner
+      minimumApprovers: 1
+      preventSelfApproval: false
+      expiresMinutes: 30
+  audit:
+    retentionDays: 14
+    recordRawPrompts: false

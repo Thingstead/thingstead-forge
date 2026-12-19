@@ -1,0 +1,15 @@
+apiVersion: factory/v1alpha1
+kind: Plugin
+metadata:
+  name: example/mise
+  version: 0.1.0
+spec:
+  protocol: jsonrpc-stdio
+  entrypoint: bin/adapter
+  provides:
+  - environment
+  - tasks
+  permissions:
+  - read-manifests
+  - run-reviewed-tasks
+  compatibility: factory/v1alpha1

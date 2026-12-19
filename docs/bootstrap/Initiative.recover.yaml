@@ -1,0 +1,16 @@
+apiVersion: factory/v1alpha1
+kind: Initiative
+metadata:
+  name: recover
+  version: 0.1.0
+spec:
+  intent: Recover reviewed knowledge.
+  workflow: feature
+  product: thingstead-forge
+  requirements:
+  - id: P08
+    description: Recover reviewed knowledge.
+    acceptance:
+    - Restore the decision without a cache.
+    - Detect changed sources after rebinding.
+    - Do not restore approval authority.

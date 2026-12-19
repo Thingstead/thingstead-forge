@@ -1,0 +1,15 @@
+apiVersion: factory/v1alpha1
+kind: Retrospective
+metadata:
+  name: learning
+  version: 0.1.0
+spec:
+  enabled: true
+  triggers:
+  - initiative-completed
+  - milestone-completed
+  knowledge: propose
+  routing: propose
+  workflow: propose
+  scope: workspace
+  requireBaseline: true

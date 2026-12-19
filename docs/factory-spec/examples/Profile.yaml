@@ -1,0 +1,35 @@
+apiVersion: factory/v1alpha1
+kind: Profile
+metadata:
+  name: personal
+  version: 0.1.0
+spec:
+  extends: builtin/default
+  practices:
+  - stack: node
+    path: '**'
+    allowedManagers:
+    - pnpm
+    - npm
+    defaultManager: pnpm
+    testFrameworks:
+    - vitest
+    - jest
+  - stack: dotnet
+    path: '**'
+    allowedManagers:
+    - nuget
+    defaultManager: nuget
+    testFrameworks:
+    - xunit
+    - nunit
+    - mstest
+  environment: auto
+  overrides:
+  - repository: demo/app
+    path: web
+    manager: pnpm
+    tests:
+    - vitest
+  workflow: feature
+  release: delivery

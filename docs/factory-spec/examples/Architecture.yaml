@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: Architecture
+metadata:
+  name: frontend
+  version: 0.1.0
+spec:
+  stack: node
+  pattern: feature-modules
+  constraints:
+  - no-cross-feature-internals
+  verifier: example/boundaries

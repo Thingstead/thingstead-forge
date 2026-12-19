@@ -1,0 +1,16 @@
+apiVersion: factory/v1alpha1
+kind: Blueprint
+metadata:
+  name: react
+  version: 0.1.0
+spec:
+  architecture: frontend
+  designSystem: core-ui
+  workflow: feature
+  requires:
+  - git
+  scaffold: example/react-starter
+  optional:
+  - static-hosting
+  migrations:
+  - example/react-upgrade

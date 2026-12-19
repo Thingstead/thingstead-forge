@@ -1,0 +1,15 @@
+apiVersion: factory/v1alpha1
+kind: Provider
+metadata:
+  name: private-model
+  version: 0.1.0
+spec:
+  adapter: ollama
+  kind: local-model
+  auth: none
+  billing: local
+  model: example-tool-model
+  contexts:
+  - interactive
+  - unattended
+  endpoint: http://localhost:11434

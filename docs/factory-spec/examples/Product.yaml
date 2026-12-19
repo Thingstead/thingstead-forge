@@ -1,0 +1,14 @@
+apiVersion: factory/v1alpha1
+kind: Product
+metadata:
+  name: demo-product
+  version: 0.1.0
+spec:
+  vision: Make account activity easy to understand.
+  objectives:
+  - Reduce time to find an event
+  components:
+  - web
+  - api
+  roadmap:
+  - first-release

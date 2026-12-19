@@ -1,0 +1,124 @@
+{
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "const": "factory/v1alpha1"
+    },
+    "kind": {
+      "const": "Provider"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "cli",
+            "api",
+            "local-model",
+            "remote-agent"
+          ]
+        },
+        "auth": {
+          "type": "string",
+          "enum": [
+            "native-login",
+            "secret-ref",
+            "none",
+            "workload-identity"
+          ]
+        },
+        "billing": {
+          "type": "string",
+          "enum": [
+            "subscription",
+            "metered",
+            "local",
+            "unknown"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contexts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "credentialRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "adapter",
+        "kind",
+        "auth",
+        "billing",
+        "contexts"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "auth": {
+                "const": "secret-ref"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "credentialRef"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "credentialRef"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Provider",
+  "description": "Binding to a supported coding tool or model endpoint. Credentials remain with the worker."
+}

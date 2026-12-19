@@ -1,0 +1,13 @@
+apiVersion: factory/v1alpha1
+kind: Provider
+metadata:
+  name: local-cli
+  version: 0.1.0
+spec:
+  adapter: codex-cli
+  kind: cli
+  auth: native-login
+  billing: subscription
+  model: provider-default
+  contexts:
+  - interactive

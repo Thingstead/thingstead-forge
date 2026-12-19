@@ -1,0 +1,14 @@
+apiVersion: factory/v1alpha1
+kind: DesignSystem
+metadata:
+  name: thingstead-forge
+  version: 0.1.0
+spec:
+  themes: [nidavellir]
+  defaultDarkTheme: nidavellir
+  components: []
+  patterns: [spatial-directory, command-preview]
+  screens:
+    - id: landing
+      mode: guided
+      theme: nidavellir

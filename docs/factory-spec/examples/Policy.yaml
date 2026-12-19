@@ -1,0 +1,17 @@
+apiVersion: factory/v1alpha1
+kind: Policy
+metadata:
+  name: supervised
+  version: 0.1.0
+spec:
+  gates:
+  - action: construction
+    decision: ask
+  - action: acceptance
+    decision: ask
+  - action: production
+    decision: ask
+  - action: infrastructure-apply
+    decision: ask
+  allowMetered: false
+  allowRemoteCode: false

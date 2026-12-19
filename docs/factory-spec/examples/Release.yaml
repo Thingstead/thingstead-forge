@@ -1,0 +1,13 @@
+apiVersion: factory/v1alpha1
+kind: Release
+metadata:
+  name: delivery
+  version: 0.1.0
+spec:
+  versioning: semver
+  strategy: conventional-commits
+  targets:
+  - environment: preview
+    approval: allow
+  - environment: production
+    approval: ask

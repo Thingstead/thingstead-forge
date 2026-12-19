@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: ProjectSeed
+blueprint: thingstead/open-source-product
+owner: Thingstead
+repository: thingstead-forge
+title: Thingstead Forge
+description: An open-source, self-hostable software factory for coordinating agents and delivering software across repositories.
+topics: [agent-orchestration, developer-tools, go, self-hosted, software-factory]
+milestone:
+  key: M1
+  title: M1 — Understand and Recover

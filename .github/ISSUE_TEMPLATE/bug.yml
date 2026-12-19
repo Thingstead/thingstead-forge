@@ -1,0 +1,24 @@
+name: Bug
+description: Describe a bug for Thingstead Forge.
+body:
+- type: markdown
+  attributes:
+    value: Use synthetic examples. Report security concerns privately.
+- type: textarea
+  id: answer-0
+  attributes:
+    label: Expected behavior
+  validations:
+    required: true
+- type: textarea
+  id: answer-1
+  attributes:
+    label: Observed behavior
+  validations:
+    required: true
+- type: textarea
+  id: answer-2
+  attributes:
+    label: Minimal reproduction and revision
+  validations:
+    required: true

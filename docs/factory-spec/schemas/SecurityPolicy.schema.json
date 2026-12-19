@@ -1,0 +1,357 @@
+{
+  "type": "object",
+  "properties": {
+    "apiVersion": {
+      "const": "factory/v1alpha1"
+    },
+    "kind": {
+      "const": "SecurityPolicy"
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "spec": {
+      "type": "object",
+      "properties": {
+        "extendsPolicy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "untrusted": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "metadata-only",
+                "maintainer-triggered"
+              ]
+            },
+            "isolation": {
+              "type": "string",
+              "enum": [
+                "disposable-vm"
+              ]
+            },
+            "credentials": {
+              "const": "none"
+            },
+            "network": {
+              "type": "string",
+              "enum": [
+                "offline",
+                "dependency-proxy"
+              ]
+            },
+            "maxMinutes": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "isolation",
+            "credentials",
+            "network",
+            "maxMinutes"
+          ]
+        },
+        "approvedWork": {
+          "type": "object",
+          "properties": {
+            "workers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "isolation": {
+              "type": "string",
+              "enum": [
+                "restricted-process",
+                "container",
+                "disposable-vm"
+              ]
+            },
+            "modelDestinations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "network": {
+              "type": "string",
+              "enum": [
+                "offline",
+                "allowlist"
+              ]
+            },
+            "domains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "runProjectTasks": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "ask",
+                "deny"
+              ]
+            },
+            "publishBranch": {
+              "type": "string",
+              "enum": [
+                "allow",
+                "ask",
+                "deny"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "workers",
+            "isolation",
+            "modelDestinations",
+            "network",
+            "domains",
+            "runProjectTasks",
+            "publishBranch"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "network": {
+                    "const": "offline"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "domains": {
+                    "maxItems": 0
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "domains": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "extensions": {
+          "type": "object",
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 0,
+              "uniqueItems": true
+            },
+            "requireDigest": {
+              "const": true
+            },
+            "permissionIncrease": {
+              "type": "string",
+              "enum": [
+                "ask",
+                "deny"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "sources",
+            "requireDigest",
+            "permissionIncrease"
+          ]
+        },
+        "gates": {
+          "type": "object",
+          "properties": {
+            "production": {
+              "type": "object",
+              "properties": {
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "deny",
+                    "ask"
+                  ]
+                },
+                "eligibleRole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minimumApprovers": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "preventSelfApproval": {
+                  "type": "boolean"
+                },
+                "expiresMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "decision",
+                "eligibleRole",
+                "minimumApprovers",
+                "preventSelfApproval",
+                "expiresMinutes"
+              ]
+            },
+            "infrastructureApply": {
+              "type": "object",
+              "properties": {
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "deny",
+                    "ask"
+                  ]
+                },
+                "eligibleRole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minimumApprovers": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "preventSelfApproval": {
+                  "type": "boolean"
+                },
+                "expiresMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "decision",
+                "eligibleRole",
+                "minimumApprovers",
+                "preventSelfApproval",
+                "expiresMinutes"
+              ]
+            },
+            "policyChange": {
+              "type": "object",
+              "properties": {
+                "decision": {
+                  "type": "string",
+                  "enum": [
+                    "deny",
+                    "ask"
+                  ]
+                },
+                "eligibleRole": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minimumApprovers": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "preventSelfApproval": {
+                  "type": "boolean"
+                },
+                "expiresMinutes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "decision",
+                "eligibleRole",
+                "minimumApprovers",
+                "preventSelfApproval",
+                "expiresMinutes"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "production",
+            "infrastructureApply",
+            "policyChange"
+          ]
+        },
+        "audit": {
+          "type": "object",
+          "properties": {
+            "retentionDays": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "recordRawPrompts": {
+              "const": false
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "retentionDays",
+            "recordRawPrompts"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "extendsPolicy",
+        "untrusted",
+        "approvedWork",
+        "extensions",
+        "gates",
+        "audit"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "SecurityPolicy",
+  "description": "Permission ceilings for a workspace. See SECURITY.md for required runtime enforcement.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

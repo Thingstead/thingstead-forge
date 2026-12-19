@@ -1,0 +1,19 @@
+apiVersion: factory/v1alpha1
+kind: Verification
+metadata:
+  name: checks
+  version: 0.1.0
+spec:
+  checks:
+  - id: web-test
+    component: web
+    argv:
+    - pnpm
+    - test
+    required: true
+  - id: api-test
+    component: api
+    argv:
+    - dotnet
+    - test
+    required: true

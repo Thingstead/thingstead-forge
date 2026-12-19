@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: Notifications
+metadata:
+  name: inbox
+  version: 0.1.0
+spec:
+  channels:
+  - local-inbox
+  rules:
+  - event: approval-required
+    delivery: immediate

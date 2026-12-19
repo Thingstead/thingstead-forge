@@ -1,0 +1,16 @@
+apiVersion: factory/v1alpha1
+kind: Product
+metadata:
+  name: thingstead-forge
+  version: 0.1.0
+spec:
+  vision: Help people deliver software across repositories while retaining control of decisions.
+  objectives:
+  - Recover a trustworthy explanation without an agent session.
+  components:
+  - havn
+  - fjord
+  - rune
+  - edda
+  roadmap:
+  - understand-and-recover

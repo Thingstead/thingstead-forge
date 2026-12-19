@@ -1,0 +1,21 @@
+apiVersion: factory/v1alpha1
+kind: Theme
+metadata:
+  name: nidavellir
+  version: 0.1.0
+spec:
+  tokens:
+    - name: color.background
+      value: '#151616'
+    - name: color.surface
+      value: '#1d1e1e'
+    - name: color.text
+      value: '#f2eadb'
+    - name: color.muted
+      value: '#b9b2a7'
+    - name: color.border
+      value: '#494540'
+    - name: color.accent
+      value: '#edc986'
+    - name: color.attention
+      value: '#f59b6a'

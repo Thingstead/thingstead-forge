@@ -1,0 +1,20 @@
+apiVersion: factory/v1alpha1
+kind: Catalog
+metadata:
+  name: demo-app
+  version: 0.1.0
+spec:
+  components:
+  - id: web
+    repository: demo/app
+    path: web
+    stack: node
+  - id: api
+    repository: demo/app
+    path: api
+    stack: dotnet
+  relationships:
+  - source: web
+    relation: consumesApi
+    target: api
+    evidence: declared

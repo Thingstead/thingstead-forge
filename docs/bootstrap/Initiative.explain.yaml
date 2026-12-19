@@ -1,0 +1,20 @@
+apiVersion: factory/v1alpha1
+kind: Initiative
+metadata:
+  name: explain
+  version: 0.1.0
+spec:
+  intent: Explain evidence and mixed conventions.
+  workflow: feature
+  product: thingstead-forge
+  requirements:
+  - id: M1-E1
+    description: Explain evidence and mixed conventions.
+    acceptance:
+    - A matching archive URL identifies the consumer. Installation remains unknown.
+    - CLI and MCP agree on accessible facts.
+  - id: P02
+    description: Preserve mixed conventions.
+    acceptance:
+    - Report conflicting Node locks and separate .NET practices.
+    - Show a reviewed path override and retain the original evidence.

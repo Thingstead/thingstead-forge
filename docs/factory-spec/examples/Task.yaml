@@ -1,0 +1,16 @@
+apiVersion: factory/v1alpha1
+kind: Task
+metadata:
+  name: search-ui
+  version: 0.1.0
+spec:
+  initiative: search
+  component: web
+  role: engineer
+  requirements:
+  - R1
+  outputs:
+  - patch
+  - test-report
+  verification:
+  - web-test

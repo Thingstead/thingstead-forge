@@ -1,0 +1,16 @@
+apiVersion: factory/v1alpha1
+kind: Agent
+metadata:
+  name: engineer
+  version: 0.1.0
+spec:
+  instructions: Implement the assigned change and return a patch with evidence.
+  skills:
+  - focused-test
+  tools:
+  - read
+  - patch
+  - test
+  outputs:
+  - patch
+  - test-report

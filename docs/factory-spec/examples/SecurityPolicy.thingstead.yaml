@@ -1,0 +1,50 @@
+apiVersion: factory/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: thingstead
+spec:
+  extendsPolicy: organization
+  untrusted:
+    mode: maintainer-triggered
+    isolation: disposable-vm
+    credentials: none
+    network: offline
+    maxMinutes: 15
+  approvedWork:
+    workers:
+    - org-private
+    isolation: disposable-vm
+    modelDestinations:
+    - org-approved-model
+    network: offline
+    domains: []
+    runProjectTasks: allow
+    publishBranch: allow
+  extensions:
+    sources:
+    - builtin
+    - thingstead
+    requireDigest: true
+    permissionIncrease: ask
+  gates:
+    production:
+      decision: ask
+      eligibleRole: release-manager
+      minimumApprovers: 1
+      preventSelfApproval: true
+      expiresMinutes: 30
+    infrastructureApply:
+      decision: ask
+      eligibleRole: infra-maintainer
+      minimumApprovers: 1
+      preventSelfApproval: true
+      expiresMinutes: 30
+    policyChange:
+      decision: ask
+      eligibleRole: security-owner
+      minimumApprovers: 1
+      preventSelfApproval: true
+      expiresMinutes: 30
+  audit:
+    retentionDays: 90
+    recordRawPrompts: false

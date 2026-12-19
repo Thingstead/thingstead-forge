@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: ExtensionLock
+metadata:
+  name: resolved
+  version: 0.1.0
+spec:
+  packages:
+  - name: example/mise
+    version: 0.1.0
+    source: https://example.org/mise
+    digest: sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa

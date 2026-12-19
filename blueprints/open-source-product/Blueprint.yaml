@@ -1,0 +1,11 @@
+apiVersion: factory/v1alpha1
+kind: Blueprint
+metadata:
+  name: thingstead/open-source-product
+  version: 0.1.0
+spec:
+  architecture: modular-monolith
+  designSystem: inherit-workspace
+  workflow: feature
+  requires: [git, repository.provision, project.seed]
+  optional: [website.catalog, website.landing]

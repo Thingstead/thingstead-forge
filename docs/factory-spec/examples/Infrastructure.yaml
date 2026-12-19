@@ -1,0 +1,12 @@
+apiVersion: factory/v1alpha1
+kind: Infrastructure
+metadata:
+  name: provision
+  version: 0.1.0
+spec:
+  provider: example/opentofu
+  repository: demo/infra
+  manifest: repos.json
+  delivery: pull-request
+  capabilities:
+  - repository.provision

@@ -1,0 +1,17 @@
+apiVersion: factory/v1alpha1
+kind: Execution
+metadata:
+  name: routing
+  version: 0.1.0
+spec:
+  routes:
+  - role: engineer
+    provider: local-cli
+    worker: laptop
+    context: interactive
+    fallback: pause
+  limits:
+    maxAttempts: 3
+    timeoutSeconds: 1800
+    monthlyApiCents: 0
+  network: restricted

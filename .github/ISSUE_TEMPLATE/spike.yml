@@ -1,0 +1,24 @@
+name: Spike
+description: Describe a spike for Thingstead Forge.
+body:
+- type: markdown
+  attributes:
+    value: Use synthetic examples. Report security concerns privately.
+- type: textarea
+  id: answer-0
+  attributes:
+    label: Decision to make
+  validations:
+    required: true
+- type: textarea
+  id: answer-1
+  attributes:
+    label: Alternatives and experiment
+  validations:
+    required: true
+- type: textarea
+  id: answer-2
+  attributes:
+    label: Exit criteria and evidence
+  validations:
+    required: true

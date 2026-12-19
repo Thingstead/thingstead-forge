@@ -1,0 +1,14 @@
+apiVersion: factory/v1alpha1
+kind: Initiative
+metadata:
+  name: search
+  version: 0.1.0
+spec:
+  intent: Search events by title
+  workflow: feature
+  product: demo-product
+  requirements:
+  - id: R1
+    description: Filter by event title
+    acceptance:
+    - Matching events are returned

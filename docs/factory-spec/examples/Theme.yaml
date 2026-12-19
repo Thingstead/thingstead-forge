@@ -1,0 +1,12 @@
+apiVersion: factory/v1alpha1
+kind: Theme
+metadata:
+  name: compact
+  version: 0.1.0
+spec:
+  extends: builtin/base
+  tokens:
+  - name: color.primary
+    value: '#2563eb'
+  - name: spacing.row
+    value: 8px

@@ -51,6 +51,17 @@ def plan(seed, rows):
             if parent not in issues or issues[parent]["type"] != "Initiative":
                 raise ValueError(f"Invalid parent on {key}")
             graph.add(parent, key)
+    parents = {i["parent"] for i in issues.values() if i["parent"]}
+    views = [
+        {"name": "Delivery board", "layout": "board", "groupBy": "Status",
+         "expectedSeedKeys": list(issues)},
+        {"name": milestone["key"], "layout": "table",
+         "filter": "milestone:" + json.dumps(milestone["title"], ensure_ascii=False),
+         "expectedSeedKeys": [k for k, i in issues.items() if i["milestone"]]},
+        {"name": "Initiative roadmap", "layout": "roadmap",
+         "filter": "has:sub-issues-progress",
+         "expectedSeedKeys": [k for k in issues if k in parents]},
+    ]
     return {
         "mode": "offline-preview", "owner": seed["owner"], "blueprint": seed["blueprint"],
         "inventory": {repo: {"description": seed["description"], "visibility": "public",
@@ -61,6 +72,7 @@ def plan(seed, rows):
                                "STEAD phase": ["Specify", "Translate", "Execute", "Assess", "Deliver"],
                                "Component": [], "Size": ["XS", "S", "M", "L", "XL"],
                                "Risk": ["Low", "Moderate", "High", "Critical"]},
+                    "viewDefinitions": views,
                     "views": ["Board by Status", "Table for " + milestone["title"], "Initiative roadmap"]},
         "milestone": milestone, "issues": issues,
         "completionOrder": list(graph.static_order()),

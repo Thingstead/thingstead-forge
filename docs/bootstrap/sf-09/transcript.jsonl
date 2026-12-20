@@ -1,0 +1,12 @@
+{"jsonrpc":"2.0","id":"r1","method":"initialize","params":{"protocol":"steadkit/0.1","capability":"release.inspect"}}
+{"jsonrpc":"2.0","id":"r1","result":{"protocol":"steadkit/0.1","capability":"release.inspect"}}
+{"jsonrpc":"2.0","id":"r2","method":"invoke","params":{"capability":"release.inspect","inputRef":"input-2","attempt":"a2"}}
+{"jsonrpc":"2.0","id":"r2","result":{"attempt":"a2","checksum":"match","installation":"unknown","publication":"unknown"}}
+{"jsonrpc":"2.0","id":"r3","method":"invoke","params":{"capability":"release.inspect","inputRef":"input-3","attempt":"a3"}}
+{"jsonrpc":"2.0","id":"r3","result":{"attempt":"a3","checksum":"mismatch","installation":"unknown","publication":"unknown"}}
+{"jsonrpc":"2.0","id":"r4","method":"invoke","params":{"capability":"release.inspect","inputRef":"input-4","attempt":"a4"}}
+{"jsonrpc":"2.0","id":"r5","method":"cancel","params":{"requestId":"r4"}}
+{"jsonrpc":"2.0","id":"r4","error":{"code":-32800,"message":"cancelled"}}
+{"jsonrpc":"2.0","id":"r5","result":{"cancelled":true}}
+{"jsonrpc":"2.0","id":"r6","method":"shutdown","params":{}}
+{"jsonrpc":"2.0","id":"r6","result":{"stopped":true}}

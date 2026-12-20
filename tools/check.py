@@ -12,6 +12,7 @@ from preview import BACKLOG, BLUEPRINT, ROOT, SEED, plan, preview
 
 contracts = ROOT / "docs/factory-spec"
 runpy.run_path(str(contracts / "validate.py"))
+runpy.run_path(str(ROOT / "docs/bootstrap/sf-09/check.py"))
 for path in [*sorted((ROOT / "docs/bootstrap").glob("*.yaml")), BLUEPRINT / "Blueprint.yaml"]:
     doc = yaml.safe_load(path.read_text())
     schema = contracts / "schemas" / (doc["kind"] + ".schema.json")

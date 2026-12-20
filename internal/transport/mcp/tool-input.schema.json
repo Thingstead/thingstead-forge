@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "subject": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "maxLength": 63,
+      "not": { "pattern": "[^a-z0-9-]" }
+    }
+  },
+  "required": ["subject"],
+  "additionalProperties": false
+}

@@ -19,7 +19,7 @@ Follow the [code of conduct](CODE_OF_CONDUCT.md) and [private reporting guidance
 
 ## Run the offline Go slice
 
-Use Go 1.26.4 on macOS or Linux. The module uses the standard library. Other platforms fail closed on filesystem reads until their containment behavior is verified. Run from the checkout root in a disposable shell. The race detector needs a supported host and a C compiler.
+Use Go 1.26.12 on macOS or Linux. Go dependencies are vendored for offline builds. See the [third-party notices](THIRD_PARTY_NOTICES.md). Other platforms fail closed on filesystem reads until their containment behavior is verified. Run from the checkout root in a disposable shell. The race detector needs a supported host and a C compiler.
 
 ```sh
 set -eu

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verification",
+  "$defs": {
+    "unbound": {
+      "const": {
+        "status": "unavailable",
+        "reason": "unbound",
+        "digest": "unknown",
+        "reference": "unknown",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "unreadable": {
+      "const": {
+        "status": "unavailable",
+        "reason": "unreadable",
+        "digest": "unknown",
+        "reference": "unknown",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "identical": {
+      "const": {
+        "status": "confirmed",
+        "reason": "identical",
+        "digest": "same",
+        "reference": "confirmed",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "missing": {
+      "const": {
+        "status": "stale",
+        "reason": "missing",
+        "digest": "missing",
+        "reference": "unknown",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "changed": {
+      "const": {
+        "status": "stale",
+        "reason": "content_changed",
+        "digest": "changed",
+        "reference": "changed",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "retained": {
+      "const": {
+        "status": "stale",
+        "reason": "content_changed",
+        "digest": "changed",
+        "reference": "confirmed",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "unrelated": {
+      "const": {
+        "status": "stale",
+        "reason": "unrelated",
+        "digest": "changed",
+        "reference": "unknown",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "unsupported": {
+      "const": {
+        "status": "stale",
+        "reason": "unsupported",
+        "digest": "changed",
+        "reference": "unknown",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    },
+    "inconsistent": {
+      "const": {
+        "status": "stale",
+        "reason": "inconsistent_record",
+        "digest": "same",
+        "reference": "unknown",
+        "installation": "unknown",
+        "publication": "unknown"
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/unbound"
+    },
+    {
+      "$ref": "#/$defs/unreadable"
+    },
+    {
+      "$ref": "#/$defs/identical"
+    },
+    {
+      "$ref": "#/$defs/missing"
+    },
+    {
+      "$ref": "#/$defs/changed"
+    },
+    {
+      "$ref": "#/$defs/retained"
+    },
+    {
+      "$ref": "#/$defs/unrelated"
+    },
+    {
+      "$ref": "#/$defs/unsupported"
+    },
+    {
+      "$ref": "#/$defs/inconsistent"
+    }
+  ]
+}

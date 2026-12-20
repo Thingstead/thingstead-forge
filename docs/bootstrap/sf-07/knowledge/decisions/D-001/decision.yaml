@@ -1,0 +1,26 @@
+apiVersion: factory/v1alpha1
+kind: Decision
+metadata:
+  name: D-001
+  title: Preserve Git Shelf distribution compatibility
+  version: 1
+spec:
+  status: accepted
+  scope:
+    product: git-shelf
+  rationale: rationale.md
+  evidence:
+    - kind: homebrew-release-reference
+      subject: git-shelf
+      consumer: homebrew-tap
+      source: Thingstead/git-shelf
+      location:
+        repository: homebrew-tap
+        path: Formula/git-shelf.rb
+        line: 2
+      digest:
+        algorithm: sha256
+        value: e3311ceba8c81276602c9d28d72a63241689e3628e623347d2b19e97d4d5e5b9
+      observation:
+        tag: v1.0.0
+        archive: git-shelf.tar.gz

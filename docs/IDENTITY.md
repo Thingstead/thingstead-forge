@@ -53,7 +53,7 @@ The proposed palette uses charcoal surfaces, ivory text, muted gold for focus an
 
 ## Forge mark
 
-**S3C Rounded** is the Thingstead Forge mark. The left half of the T forms the tapered peen. The two straight arms of the F align to form the flat striking face. Preserve the 18° tilt, rounded corners and open gap between the parallel handle strokes.
+**Contour** is the Thingstead Forge mark. A rounded border follows the silhouette of the S3C Rounded hammer. The left half of the T forms the tapered peen. The two straight arms of the F align to form the flat striking face. Preserve the 18° tilt, spacing between the border and hammer, rounded corners and open gap between the parallel handle strokes.
 
 Use the [gold SVG](brand/forge-gold.svg) on dark backgrounds and the [ink SVG](brand/forge-ink.svg) on light backgrounds. Pair it with **Forge** when the Thingstead name is already visible. Give standalone uses the accessible name **Thingstead Forge**.
 

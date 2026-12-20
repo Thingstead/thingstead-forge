@@ -247,6 +247,8 @@ or readback cannot be proven, prefer a stopped operation to duplicate writes.
 
 ## Persistence and recovery
 
+Run the [Increment R qualification](recovery.md) to exercise the disposable adapters.
+
 Evaluate SQLite on one host with a restricted writer, local disk and private
 files. Sync staged bytes, atomically install without replacement and sync the
 parent before referencing them. Evaluate PostgreSQL with serializable claims

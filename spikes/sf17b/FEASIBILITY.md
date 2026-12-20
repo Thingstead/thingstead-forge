@@ -82,3 +82,5 @@ to [SF-17B](../../docs/bootstrap/sf-17/handoff.md). Even a feasible result
 requires independent M05–M08 acceptance and a fresh same-revision A/B run
 before C. Keep Linux inventory unchanged. To reverse, withdraw the proposal,
 discard disposable media and revoke any separately approved trial access.
+
+See the [hosted evidence and source assessment](ASSESSMENT.md) for the pending decision.

@@ -130,6 +130,8 @@ jobs:
           out=$(mktemp -d "$RUNNER_TEMP/preview.XXXXXXXX")
           .venv/bin/python -m tools.sf08.candidate rehearse "$EXPECTED_SHA" v0.1.0-alpha.1 "$out/candidate"
           (cd "$out/candidate/assets" && sha256sum --check --strict SHA256SUMS)
+          .venv/bin/python -m unittest -v tools.sf08.test_verify tools.sf08.test_demos
+          .venv/bin/python -m tools.sf08.verify "$EXPECTED_SHA" "$out/candidate" --rehearse
       - name: Check the standalone Linux harness
         if: runner.os == 'Linux'
         run: |

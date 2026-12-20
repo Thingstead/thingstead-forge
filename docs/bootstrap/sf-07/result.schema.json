@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recall result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "decision",
+    "rationale",
+    "current",
+    "verification",
+    "authority"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "v1alpha1"
+    },
+    "decision": {
+      "$ref": "decision.schema.json"
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 65536
+    },
+    "current": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "../sf-04/result.schema.json"
+        }
+      ]
+    },
+    "verification": {
+      "$ref": "verification.schema.json"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grantsRestored"
+      ],
+      "properties": {
+        "grantsRestored": {
+          "const": false
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "verification": {
+        "properties": {
+          "status": {
+            "const": "unavailable"
+          }
+        }
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "current": {
+        "type": "null"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "current": {
+        "type": "object"
+      }
+    }
+  }
+}

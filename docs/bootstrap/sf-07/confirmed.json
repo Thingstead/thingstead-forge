@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "v1alpha1",
+  "decision": {
+    "apiVersion": "factory/v1alpha1",
+    "kind": "Decision",
+    "metadata": {
+      "name": "D-001",
+      "title": "Preserve Git Shelf distribution compatibility",
+      "version": 1
+    },
+    "spec": {
+      "status": "accepted",
+      "scope": {
+        "product": "git-shelf"
+      },
+      "rationale": "rationale.md",
+      "evidence": [
+        {
+          "kind": "homebrew-release-reference",
+          "subject": "git-shelf",
+          "consumer": "homebrew-tap",
+          "source": "Thingstead/git-shelf",
+          "location": {
+            "repository": "homebrew-tap",
+            "path": "Formula/git-shelf.rb",
+            "line": 2
+          },
+          "digest": {
+            "algorithm": "sha256",
+            "value": "e3311ceba8c81276602c9d28d72a63241689e3628e623347d2b19e97d4d5e5b9"
+          },
+          "observation": {
+            "tag": "v1.0.0",
+            "archive": "git-shelf.tar.gz"
+          }
+        }
+      ]
+    }
+  },
+  "rationale": "# Preserve Git Shelf distribution compatibility\n\nThe Homebrew tap refers to the Git Shelf release archive. Review downstream\nconsumers before changing the archive name or layout. A formula reference\nalone cannot establish successful installation or publication.\n",
+  "current": {
+    "schemaVersion": "v1alpha1",
+    "subject": "git-shelf",
+    "tap": "homebrew-tap",
+    "observation": "matched",
+    "relationships": [
+      {
+        "from": "homebrew-tap",
+        "to": "git-shelf",
+        "kind": "distributes",
+        "evidence": [
+          {
+            "repository": "homebrew-tap",
+            "path": "Formula/git-shelf.rb",
+            "line": 2,
+            "sha256": "e3311ceba8c81276602c9d28d72a63241689e3628e623347d2b19e97d4d5e5b9",
+            "source": "Thingstead/git-shelf",
+            "tag": "v1.0.0",
+            "archive": "git-shelf.tar.gz"
+          }
+        ]
+      }
+    ],
+    "verification": {
+      "reference": "confirmed",
+      "installation": "unknown",
+      "publication": "unknown"
+    }
+  },
+  "verification": {
+    "status": "confirmed",
+    "reason": "identical",
+    "digest": "same",
+    "reference": "confirmed",
+    "installation": "unknown",
+    "publication": "unknown"
+  },
+  "authority": {
+    "grantsRestored": false
+  }
+}

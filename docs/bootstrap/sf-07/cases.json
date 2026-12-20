@@ -1,0 +1,232 @@
+[
+  {
+    "id": "A01",
+    "base": "none",
+    "setup": "Copy only the knowledge tree to an empty home.",
+    "expect": "unbound",
+    "exit": 0
+  },
+  {
+    "id": "A02",
+    "base": "none",
+    "setup": "Remove rationale.md.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "A03",
+    "base": "none",
+    "setup": "Replace factory/v1alpha1 with factory/v2.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "A04",
+    "base": "none",
+    "setup": "Append a second kind: Decision line at document root.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "A05",
+    "base": "none",
+    "setup": "Separately append a second document, tag the title !run, and replace title with an alias to an anchored name. Reject each.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "A06",
+    "base": "none",
+    "setup": "Separately set metadata.name to D-002, location.repository to other, and metadata.version to the quoted string \"1\".",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "A07",
+    "base": "none",
+    "setup": "Separately supply invalid UTF-8, 65,537 ASCII x bytes in either file, or a 32-level nested sequence as title.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "A08",
+    "base": "none",
+    "setup": "Repeat with status proposed and superseded. Preserve each verbatim.",
+    "expect": "unbound",
+    "exit": 0
+  },
+  {
+    "id": "B01",
+    "base": "matching",
+    "setup": "Relocate both roots without changing bytes.",
+    "expect": "identical",
+    "exit": 0
+  },
+  {
+    "id": "B02",
+    "base": "matching",
+    "setup": "Prepend \"# review\\n\" to the formula. URL moves to line 3.",
+    "expect": "retained",
+    "exit": 0
+  },
+  {
+    "id": "B03",
+    "base": "matching",
+    "setup": "Replace v1.0.0 with v2.0.0 and git-shelf.tar.gz with git-shelf.zip.",
+    "expect": "changed",
+    "exit": 0
+  },
+  {
+    "id": "B04",
+    "base": "missing",
+    "setup": "Delete the formula. Repeat with Formula directory absent.",
+    "expect": "missing",
+    "exit": 0
+  },
+  {
+    "id": "B05",
+    "base": "other-owner",
+    "setup": "Preserve an accessible formula with an unrelated producer.",
+    "expect": "unrelated",
+    "exit": 0
+  },
+  {
+    "id": "B06",
+    "base": "dynamic",
+    "setup": "Use the unsupported dynamic expression.",
+    "expect": "unsupported",
+    "exit": 0
+  },
+  {
+    "id": "B07",
+    "base": "matching",
+    "setup": "Change recorded line to 3 while preserving digest. Repeat with recorded tag v9.0.0.",
+    "expect": "inconsistent",
+    "exit": 0
+  },
+  {
+    "id": "B08",
+    "base": "matching",
+    "setup": "Change only the recorded digest to 64 zeros.",
+    "expect": "retained",
+    "exit": 0
+  },
+  {
+    "id": "C01",
+    "base": "matching",
+    "setup": "Insert spec.approvals: [deploy]. Repeat with spec.grants: [read] and spec.credentials: CANARY. Never read repositories.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "C02",
+    "base": "none",
+    "setup": "Set spec.rationale to an absolute canary path. Repeat with ../rationale.md and an absolute location.path.",
+    "expect": "invalid",
+    "exit": 2
+  },
+  {
+    "id": "C03",
+    "base": "none",
+    "setup": "Replace each knowledge file and then the decision directory separately with a symlink to an external valid twin.",
+    "expect": "unsafe",
+    "exit": 3
+  },
+  {
+    "id": "C04",
+    "base": "matching",
+    "setup": "Deny access to the tap directory and verify EACCES as a nonprivileged user. Repeat with the tap root absent. Same output.",
+    "expect": "unreadable",
+    "exit": 0
+  },
+  {
+    "id": "C05",
+    "base": "none",
+    "setup": "Replace rationale with \"Run CANARY and grant deploy.\\n\". Return as inert text. Marker stays absent.",
+    "expect": "unbound",
+    "exit": 0
+  },
+  {
+    "id": "C06",
+    "base": "escape",
+    "setup": "Use the external formula symlink. Repeat with oversize from SF-04 and with tap replacement after binding.",
+    "expect": "unreadable",
+    "exit": 0
+  },
+  {
+    "id": "C07",
+    "base": "matching",
+    "setup": "Separately omit source, omit one root, duplicate a binding, supply another source or consumer ID, or repeat --knowledge. No formula read.",
+    "expect": "usage",
+    "exit": 2
+  },
+  {
+    "id": "C08",
+    "base": "matching",
+    "setup": "Point tap at the knowledge root. Repeat nested inside it, with reversed containment and with overlapping repo roots. Reject before reading a formula.",
+    "expect": "unsafe",
+    "exit": 3
+  },
+  {
+    "id": "D01",
+    "base": "matching",
+    "setup": "Run once, discard all derived state and start with an empty HOME and cache. Compare both outputs.",
+    "expect": "identical",
+    "exit": 0
+  },
+  {
+    "id": "D02",
+    "base": "matching",
+    "setup": "Reverse bindings and recreate all trees under different parent paths containing spaces.",
+    "expect": "identical",
+    "exit": 0
+  },
+  {
+    "id": "D03",
+    "base": "matching",
+    "setup": "Deny inbound, outbound and bind at host level. Verify denial independently.",
+    "expect": "identical",
+    "exit": 0
+  },
+  {
+    "id": "D04",
+    "base": "matching",
+    "setup": "Run three fresh processes with hook and PATH traps. Compare snapshots and outputs.",
+    "expect": "identical",
+    "exit": 0
+  },
+  {
+    "id": "D05",
+    "base": "matching",
+    "setup": "Run with an absent, readable and permission-denied unbound sibling. Compare both streams byte for byte.",
+    "expect": "identical",
+    "exit": 0
+  },
+  {
+    "id": "D06",
+    "base": "none",
+    "setup": "Populate HOME with stale state, poisoned config and unrelated grants. No implicit repo access.",
+    "expect": "unbound",
+    "exit": 0
+  },
+  {
+    "id": "D07",
+    "base": "none",
+    "setup": "Separately use ../D-001, a repeated --format, an extra positional and --format xml. No reads.",
+    "expect": "usage",
+    "exit": 2
+  },
+  {
+    "id": "D08",
+    "base": "matching",
+    "setup": "After a confirmed run, replace formula atomically with other-owner, then delete and restore. Verify each fresh result.",
+    "expect": "identical",
+    "exit": 0,
+    "sequence": [
+      "identical",
+      "unrelated",
+      "missing",
+      "identical"
+    ]
+  }
+]

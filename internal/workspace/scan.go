@@ -3,6 +3,7 @@ package workspace
 import (
 	"errors"
 	"io"
+	"maps"
 	"os"
 	"path"
 	"regexp"
@@ -51,44 +52,60 @@ type binding struct {
 	dir directory
 }
 
-func bind(bindings []string) ([]binding, error) {
+// Selection pins the identities used for both profile exclusion and traversal.
+type Selection struct{ roots []binding }
+
+func Bind(bindings []string) (Selection, error) {
 	if len(bindings) == 0 {
-		return nil, ErrInvalidBinding
+		return Selection{}, ErrInvalidBinding
 	}
-	var roots []binding
-	seen := map[string]bool{}
+	paths := map[string]string{}
 	for _, raw := range bindings {
 		id, name, ok := strings.Cut(raw, "=")
-		if !ok || name == "" || !repoID.MatchString(id) || seen[id] {
-			return nil, ErrInvalidBinding
+		if !ok || name == "" || !repoID.MatchString(id) || paths[id] != "" {
+			return Selection{}, ErrInvalidBinding
 		}
-		seen[id] = true
-		dir, err := resolve(name)
+		paths[id] = name
+	}
+	if !supported {
+		return Selection{}, errUnsafe
+	}
+	var roots []binding
+	for _, id := range slices.Sorted(maps.Keys(paths)) {
+		dir, err := resolve(paths[id])
 		if err != nil {
-			return nil, errUnsafe
+			return Selection{}, errUnsafe
 		}
 		for _, other := range roots {
 			if overlaps(dir, other.dir) || overlaps(other.dir, dir) {
-				return nil, errUnsafe
+				return Selection{}, errUnsafe
 			}
 		}
 		roots = append(roots, binding{id, dir})
 	}
-	slices.SortFunc(roots, func(a, b binding) int { return strings.Compare(a.id, b.id) })
-	return roots, nil
+	return Selection{roots}, nil
 }
 
 func scan(bindings []string, limits Limits, beforeOpen func(string, string)) ([]Inventory, error) {
+	selection, err := Bind(bindings)
+	if err != nil {
+		return nil, err
+	}
+	return selection.scan(limits, beforeOpen)
+}
+
+func (s Selection) Scan(limits Limits) ([]Inventory, error) {
+	return s.scan(limits, nil)
+}
+
+func (selection Selection) scan(limits Limits, beforeOpen func(string, string)) ([]Inventory, error) {
+	roots := selection.roots
 	max := DefaultLimits()
-	if !supported || limits.Depth < 0 || limits.Depth > max.Depth ||
+	if len(roots) == 0 || limits.Depth < 0 || limits.Depth > max.Depth ||
 		limits.Entries < 0 || limits.Entries > max.Entries ||
 		limits.FileBytes < 0 || limits.FileBytes > max.FileBytes ||
 		limits.TotalBytes < 0 || limits.TotalBytes > max.TotalBytes {
 		return nil, errUnsafe
-	}
-	roots, err := bind(bindings)
-	if err != nil {
-		return nil, err
 	}
 	results := make([]Inventory, 0, len(roots))
 	for _, b := range roots {

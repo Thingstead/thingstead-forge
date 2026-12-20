@@ -1,4 +1,4 @@
-// Package cli adapts the offline explanation query to command-line streams.
+// Package cli adapts offline queries to command-line streams.
 package cli
 
 import (
@@ -15,6 +15,14 @@ import (
 const usage = "Usage: thingstead-forge explain SUBJECT --repo ID=PATH --repo ID=PATH --source OWNER/REPO [--format text|json]"
 
 func Run(args []string, out, diag io.Writer) int {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(out, usage)
+		fmt.Fprintln(out, discoverUsage)
+		return 0
+	}
+	if len(args) > 0 && args[0] == "discover" {
+		return runDiscover(args[1:], out, diag)
+	}
 	for _, arg := range args {
 		if arg == "--help" || arg == "-h" {
 			fmt.Fprintln(out, usage)

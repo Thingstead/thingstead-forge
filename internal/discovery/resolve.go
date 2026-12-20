@@ -54,6 +54,10 @@ func Resolve(observations []Repository, profile []byte) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	return resolve(observations, p)
+}
+
+func resolve(observations []Repository, p conventions.Profile) (Result, error) {
 	if len(observations) == 0 {
 		return Result{}, invalidInventory
 	}

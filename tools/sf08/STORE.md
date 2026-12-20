@@ -6,6 +6,8 @@ The simulator cannot serve as a production store.
 
 [D25](../../docs/decisions/D25-approval-store.md) proposes policy and identity requirements. Existing checks remain in force during review.
 
+See the proposed [implementation specification](../../docs/bootstrap/approval-store/README.md) and [publisher App design](../../docs/bootstrap/approval-store/publisher.md).
+
 ## What survives a crash
 
 Use a private object store for immutable bytes and a transactional database

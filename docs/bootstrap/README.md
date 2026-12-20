@@ -38,3 +38,5 @@ For changes to Thingstead Forge itself, the last trusted release or an external 
 [Product](Product.yaml) → [Milestone](Milestone.yaml) → [Discovery](Initiative.discovery.yaml), [explanation](Initiative.explain.yaml) and [recovery](Initiative.recover.yaml). These draft records use the existing alpha schemas and reference the [feature workflow](../factory-spec/examples/Workflow.yaml). The workflow names describe manual steps until handlers exist. Metadata versions identify document revisions.
 
 [Engineering conventions](ENGINEERING.md) · [Milestone walkthrough](M1.md) · [Handbook](../README.md)
+
+[SF-06 specification](sf-06/README.md) · [Acceptance cases](sf-06/cases.json) · [SDK review](sf-06/dependencies.md) · [Increment handoffs](sf-06/handoff.md)

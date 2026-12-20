@@ -84,3 +84,73 @@ bytes, rerun the demos and verify the live authority before freeze. A failed
 run or a stale review invalidates the entire output. Discard it and restart
 in a new directory. To reverse this tooling change, revert the PR and discard
 private rehearsals. No repository, tag or publishing state requires migration.
+
+## SF-08B · Independent offline acceptance
+
+Use the trusted verifier checkout at the intended revision. The current
+backend supports the Linux x64 standalone subset. An empty set, extra target,
+transformation, missing proof or changed bytes block this path. A reviewed
+SF-17C row requires a new provisional inventory and native distribution
+verification before inclusion. Leave macOS and Windows excluded for now.
+
+Run the unit controls with the prepared cache and the same tool versions as
+A. The runner-only rehearsal consumes the private output of the example above.
+
+```sh
+uv run --offline --frozen python -m unittest -v tools.sf08.test_verify tools.sf08.test_demos
+uv run --offline --frozen python -m tools.sf08.verify "$sha" "$work/linux" --rehearse
+```
+
+Rehearsal uses an untrusted snapshot of the synthetic files for consistency
+and exercises the controls on a disposable GitHub-hosted Linux x64 runner.
+It cannot produce accepted evidence. Use a separate clean runner for actual
+acceptance. The verifier requires Docker, a static C compiler setup and the
+pinned Go toolchain. It never executes candidate scripts on the host.
+
+- **S05 and V01** check every digest, revision, recipe, ELF header and member
+  before staging. Reconcile ordinary source with Git and the offline copy
+  with the ordinary tree plus vendor. Check the module and license inventory.
+- **S06–S08** mount the staged source and Go tree read-only into a scratch
+  image. Each build or test gets a new temporary filesystem and empty caches.
+  Require the missing SDK control to fail specifically under vendor mode,
+  then build and run uncached tests with the complete tree. Replay the demos
+  on the resulting executable in the toolchain-free runtime.
+- **V02–V07** use the [SF-09E guard](../../spikes/sf09e/linux/guard.c)
+  in independent network-disabled scratch containers. Require socket and
+  connect probes to die with SIGSYS under the inherited syscall policy.
+  Recheck help, discovery, explanation, both MCP protocols and relocated
+  recall with and without hook files. Fixture mounts and binaries are
+  read-only. Require clean exits, no hook markers, no surviving children
+  and unchanged inputs. Preserve the report and hosted job log together.
+- **V08** compares final files to external pins and both generation records.
+  The unsigned recipe is the only supported path. Changed or signed bytes
+  require fresh evidence and a separately reviewed transformation path.
+
+### Protected handoff
+
+Obtain an independently reviewed JSON object mapping every candidate-relative
+file path to its lowercase SHA-256, including the complete assets directory,
+recipe, build record and reviewed qualification. Obtain its exact byte digest
+from the protected reviewer channel. Never compute the trusted value from
+the candidate delivery. Verify an up-to-date main checkout and run
+
+```sh
+uv run --offline --frozen python -m tools.sf08.verify "$sha" "$candidate" \
+  --pins "$pins" --sha256 "$pins_digest" > "$work/observation.json"
+```
+
+Stop for independent review of the observation, controls, evidence origin
+and current authority. Only after explicit acceptance, supply the reviewed
+observation digest from the protected channel. The reviewer owns these pins.
+The verifier does not authenticate the reviewer or grant publication rights.
+
+```sh
+uv run --offline --frozen python -m tools.sf08.verify "$sha" "$candidate" \
+  --pins "$pins" --sha256 "$pins_digest" --freeze-report "$work/observation.json" \
+  --accepted-sha256 "$accepted_digest" > "$work/frozen.json"
+```
+
+Retain the frozen record, exact input files and accepted report together for
+C. If any check fails, withdraw the candidate, preserve sanitized diagnostics
+and repeat from a fresh directory. Revert the B tools and CI calls together
+to remove the verifier. No release or tag needs to be reversed.

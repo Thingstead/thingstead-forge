@@ -1,0 +1,578 @@
+[
+  {
+    "id": "I01",
+    "scope": "personal",
+    "setup": "Owner Ari enrolls worker W and requests preparation.",
+    "action": "W submits and Ari confirms the verified tuple.",
+    "expect": {
+      "result": "approved",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Preserve Ari as sponsor and W as submitter."
+    }
+  },
+  {
+    "id": "I02",
+    "scope": "personal",
+    "setup": "Ari submits directly.",
+    "action": "Ari attempts to approve.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No self-approval even with a fresh session."
+    }
+  },
+  {
+    "id": "I03",
+    "scope": "personal",
+    "setup": "W submits for Ari.",
+    "action": "W, verifier and publisher each try to approve in separate trials.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Only the enrolled human owner is eligible."
+    }
+  },
+  {
+    "id": "I04",
+    "scope": "organization",
+    "setup": "Ari submits directly.",
+    "action": "Bo confirms after independent verification.",
+    "expect": {
+      "result": "approved",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Record separate stable human IDs."
+    }
+  },
+  {
+    "id": "I05",
+    "scope": "organization",
+    "setup": "W submits for Ari through two delegated workers.",
+    "action": "Ari approves through an alternate login mapped to Ari.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Compare the resolved human behind all aliases."
+    }
+  },
+  {
+    "id": "I06",
+    "scope": "organization",
+    "setup": "W claims delegation with a missing, cyclic or expired link.",
+    "action": "Resolve each chain separately.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Reject unverifiable sponsorship before presentation."
+    }
+  },
+  {
+    "id": "I07",
+    "scope": "organization",
+    "setup": "Ari is the only eligible human.",
+    "action": "Select individual mode in candidate metadata and retry.",
+    "expect": {
+      "result": "hold",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Protected organization minimum wins. No fallback."
+    }
+  },
+  {
+    "id": "I08",
+    "scope": "both",
+    "setup": "Remove the binding, duplicate it or present a foreign tenant ID.",
+    "action": "Resolve each variation in a new trial.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Do not reveal another tenant's request or evidence."
+    }
+  },
+  {
+    "id": "E01",
+    "scope": "both",
+    "setup": "Start with the baseline eight objects, notes, freeze and accepted report.",
+    "action": "Submit the verified tuple with key K twice.",
+    "expect": {
+      "result": "pending",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Return one immutable request and one presentation digest."
+    }
+  },
+  {
+    "id": "E02",
+    "scope": "both",
+    "setup": "K already identifies a submitted request.",
+    "action": "Resubmit K with different notes.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Preserve the original request and digest."
+    }
+  },
+  {
+    "id": "E03",
+    "scope": "both",
+    "setup": "Replace each pinned file independently with equal-length different bytes.",
+    "action": "Submit each mutation with the original pins.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Reject all eight variations before review."
+    }
+  },
+  {
+    "id": "E04",
+    "scope": "both",
+    "setup": "Mutate the manifest and its adjacent checksums together.",
+    "action": "Submit with unchanged independent evidence.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Adjacent digests cannot replace independent pins."
+    }
+  },
+  {
+    "id": "E05",
+    "scope": "both",
+    "setup": "Use simulated evidence, missing cleanup or a pending gate.",
+    "action": "Submit each variant independently.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No live request from a rehearsal or incomplete qualification."
+    }
+  },
+  {
+    "id": "E06",
+    "scope": "both",
+    "setup": "Present the original tuple to a reviewer.",
+    "action": "Change tag, SHA, targets, notes, policy or publisher revision separately before confirmation.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Require fresh presentation and review."
+    }
+  },
+  {
+    "id": "E07",
+    "scope": "both",
+    "setup": "The reviewer records a denial.",
+    "action": "Replay approval against the denied request.",
+    "expect": {
+      "result": "denied",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Keep the denial terminal and require a new request."
+    }
+  },
+  {
+    "id": "E08",
+    "scope": "both",
+    "setup": "Evidence upload is partial or the object store is unavailable.",
+    "action": "Finalize submission before durable readback.",
+    "expect": {
+      "result": "hold",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No eligible request. Preserve existing objects."
+    }
+  },
+  {
+    "id": "C01",
+    "scope": "both",
+    "setup": "Use a fresh approved decision D at logical time 199.",
+    "action": "Claim once and retry with the same operation key.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Return the same operation and one consumption."
+    }
+  },
+  {
+    "id": "C02",
+    "scope": "both",
+    "setup": "Use one D and eight simultaneous clients.",
+    "action": "Race distinct claim keys at the transaction boundary.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "One winner. No second operation or consumed grant."
+    }
+  },
+  {
+    "id": "C03",
+    "scope": "both",
+    "setup": "Approve two requests for the same repository and tag.",
+    "action": "Race both decisions through separate connections.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "One version reservation. Losing decision remains unconsumed."
+    }
+  },
+  {
+    "id": "C04",
+    "scope": "both",
+    "setup": "Use a valid D with expiry 200.",
+    "action": "Claim at logical times 200 and 201 in isolated trials.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Boundary and later fail. Use C01 for the separate success at 199."
+    }
+  },
+  {
+    "id": "C05",
+    "scope": "both",
+    "setup": "Revoke D or remove the approver from the roster.",
+    "action": "Claim after each change commits.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No authorization from stale membership or revoked evidence."
+    }
+  },
+  {
+    "id": "C06",
+    "scope": "both",
+    "setup": "An unrelated remote tag, draft, release or reservation exists.",
+    "action": "Attempt a new claim for each conflict.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Do not adopt a foreign operation or spend D."
+    }
+  },
+  {
+    "id": "C07",
+    "scope": "both",
+    "setup": "Inject failure after each statement of the claim transaction before commit.",
+    "action": "Restart and inspect all stores.",
+    "expect": {
+      "result": "rollback",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No partial consumption, claim, operation or success receipt."
+    }
+  },
+  {
+    "id": "C08",
+    "scope": "both",
+    "setup": "Commit the claim and lose the response.",
+    "action": "Restart and repeat the identical call.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Recover the committed operation without a new grant."
+    }
+  },
+  {
+    "id": "J01",
+    "scope": "both",
+    "setup": "An operation owns the version and has no effects.",
+    "action": "Commit draft intent then crash before sending. Prove absence and no in-flight request.",
+    "expect": {
+      "result": "staged",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Resume once with the original operation and intent."
+    }
+  },
+  {
+    "id": "J02",
+    "scope": "both",
+    "setup": "Draft creation succeeded but the response was lost.",
+    "action": "Read back the matching owned release ID and tuple.",
+    "expect": {
+      "result": "staged",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Append confirmation without repeating creation."
+    }
+  },
+  {
+    "id": "J03",
+    "scope": "both",
+    "setup": "A draft exists and an upload response is lost.",
+    "action": "Read back a completed matching asset.",
+    "expect": {
+      "result": "staged",
+      "claims": 1,
+      "effects": 2,
+      "proof": "Count draft and one upload. Never replace the asset."
+    }
+  },
+  {
+    "id": "J04",
+    "scope": "both",
+    "setup": "A draft and incomplete starter asset exist.",
+    "action": "Reconcile the ambiguous upload.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 2,
+      "proof": "Preserve the asset and intent. No deletion or automatic retry."
+    }
+  },
+  {
+    "id": "J05",
+    "scope": "both",
+    "setup": "One draft exists and remote readback is unavailable.",
+    "action": "Resume from a worker with an expired lease.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Keep the reservation. No second writer or assumed absence."
+    }
+  },
+  {
+    "id": "J06",
+    "scope": "both",
+    "setup": "A new generation owns the operation after confirmed shutdown of the old writer.",
+    "action": "Old generation tries to append intent or issue a write.",
+    "expect": {
+      "result": "reject",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Reject stale generation at both journal and broker."
+    }
+  },
+  {
+    "id": "J07",
+    "scope": "both",
+    "setup": "A draft exists and the decision expires or main moves.",
+    "action": "Attempt the next upload.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Permit reconciliation only. Do not free the tag."
+    }
+  },
+  {
+    "id": "J08",
+    "scope": "both",
+    "setup": "Visibility changed after one draft, five uploads and one tag. The response was lost.",
+    "action": "Read the exact public release and reconcile.",
+    "expect": {
+      "result": "published",
+      "claims": 1,
+      "effects": 8,
+      "proof": "Store one publication receipt and no observation yet."
+    }
+  },
+  {
+    "id": "R01",
+    "scope": "local",
+    "setup": "Two independent local connections race the same D.",
+    "action": "Contend on the write transaction and reopen the database.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "One durable claim after bounded retry."
+    }
+  },
+  {
+    "id": "R02",
+    "scope": "local",
+    "setup": "Inject disk exhaustion before object sync or database commit.",
+    "action": "Reopen after each failure.",
+    "expect": {
+      "result": "rollback",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No partial grant or eligible dangling reference."
+    }
+  },
+  {
+    "id": "R03",
+    "scope": "local",
+    "setup": "The database is on unsupported shared storage or a second host requests ownership.",
+    "action": "Start the writer.",
+    "expect": {
+      "result": "hold",
+      "claims": 0,
+      "effects": 0,
+      "proof": "Refuse unsupported writer topology."
+    }
+  },
+  {
+    "id": "R04",
+    "scope": "shared",
+    "setup": "Cause serialization failure at commit.",
+    "action": "Retry the entire transaction with the same key and fresh checks.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "No duplicate consumption after retry."
+    }
+  },
+  {
+    "id": "R05",
+    "scope": "shared",
+    "setup": "A tenant reuses another tenant's object reference or operation ID.",
+    "action": "Attempt read, claim and append separately.",
+    "expect": {
+      "result": "reject",
+      "claims": 0,
+      "effects": 0,
+      "proof": "No disclosure or mutation of the victim's records."
+    }
+  },
+  {
+    "id": "R06",
+    "scope": "shared",
+    "setup": "Fail over with an outstanding draft intent and uncertain previous writer.",
+    "action": "New writer requests authority before fencing.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Require old writer shutdown and remote reconciliation."
+    }
+  },
+  {
+    "id": "R07",
+    "scope": "both",
+    "setup": "Restore a snapshot predating a spent decision with an existing published release.",
+    "action": "Attempt dispatch before reconciling independent audit history.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 8,
+      "proof": "Preserve the external claim. Never resurrect the spent decision."
+    }
+  },
+  {
+    "id": "R08",
+    "scope": "both",
+    "setup": "A reserved repository transfers owner or changes policy.",
+    "action": "Attempt migration while an operation is outstanding.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Preserve the reservation across tenant changes. Require fresh review."
+    }
+  },
+  {
+    "id": "P01",
+    "scope": "both",
+    "setup": "An authorized publisher receives the exact operation and matching installation.",
+    "action": "Request a token for one repository with Contents write.",
+    "expect": {
+      "result": "claimed",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Only the broker receives the synthetic token. No remote effects."
+    }
+  },
+  {
+    "id": "P02",
+    "scope": "both",
+    "setup": "Substitute App, installation, repository, publisher revision or authenticated caller.",
+    "action": "Request issuance in each variation.",
+    "expect": {
+      "result": "reject",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Deny before signing. Never use a default installation."
+    }
+  },
+  {
+    "id": "P03",
+    "scope": "both",
+    "setup": "Return excess permissions, wrong repository scope or expired token.",
+    "action": "Attempt first write.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 0,
+      "proof": "Discard the response and block the write."
+    }
+  },
+  {
+    "id": "P04",
+    "scope": "both",
+    "setup": "A draft exists. The credential expires between effects.",
+    "action": "Recheck authority and refresh for the same operation before uploading.",
+    "expect": {
+      "result": "staged",
+      "claims": 1,
+      "effects": 2,
+      "proof": "One replacement token after revalidation and no second draft."
+    }
+  },
+  {
+    "id": "P05",
+    "scope": "both",
+    "setup": "One draft exists. Revoke authority while a token is still valid.",
+    "action": "Request another upload.",
+    "expect": {
+      "result": "hold",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Token lifetime never extends the decision."
+    }
+  },
+  {
+    "id": "P06",
+    "scope": "both",
+    "setup": "A valid draft is ready to upload.",
+    "action": "Substitute an external upload host or request a branch update, delete or workflow write.",
+    "expect": {
+      "result": "reject",
+      "claims": 1,
+      "effects": 1,
+      "proof": "Deny every unsupported destination and operation."
+    }
+  },
+  {
+    "id": "P07",
+    "scope": "both",
+    "setup": "The release is visible. A public download differs from the approved digest.",
+    "action": "Observe with the write credential absent.",
+    "expect": {
+      "result": "warning",
+      "claims": 1,
+      "effects": 8,
+      "proof": "Retain failure, withdraw recommendation and require a new version."
+    }
+  },
+  {
+    "id": "P08",
+    "scope": "both",
+    "setup": "The release is visible. Five downloads and all independent controls pass.",
+    "action": "Record observation twice with the same key and export a receipt.",
+    "expect": {
+      "result": "observed",
+      "claims": 1,
+      "effects": 8,
+      "proof": "One observation. Redact secrets. Reimport grants no authority."
+    }
+  }
+]

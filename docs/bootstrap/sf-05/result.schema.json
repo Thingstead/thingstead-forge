@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profileSha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "pointer": {
+          "type": "string",
+          "pattern": "^/spec/"
+        },
+        "role": {
+          "enum": [
+            "override",
+            "allow",
+            "default"
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "profileSha256",
+        "pointer",
+        "role",
+        "values"
+      ]
+    },
+    "practice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "observed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "configured": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "effective": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "resolution": {
+          "enum": [
+            "override",
+            "declared",
+            "observed",
+            "default",
+            "unknown",
+            "blocked",
+            "ambiguous",
+            "unsupported"
+          ]
+        },
+        "conflict": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "observed",
+        "configured",
+        "effective",
+        "resolution",
+        "conflict"
+      ],
+      "if": {
+        "properties": {
+          "resolution": {
+            "enum": [
+              "blocked",
+              "ambiguous",
+              "unknown",
+              "unsupported"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "effective": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "effective": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "evidence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\x00-\\x1f]+$"
+            },
+            "kind": {
+              "enum": [
+                "lock"
+              ]
+            },
+            "manager": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "path",
+            "kind",
+            "manager"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\x00-\\x1f]+$"
+            },
+            "kind": {
+              "enum": [
+                "manifest"
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "path",
+            "kind",
+            "sha256"
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "manifest": {
+          "type": "string",
+          "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\x00-\\x1f]+$"
+        },
+        "stack": {
+          "enum": [
+            "node",
+            "dotnet"
+          ]
+        },
+        "manager": {
+          "$ref": "#/$defs/practice"
+        },
+        "tests": {
+          "$ref": "#/$defs/practice"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "manifest",
+        "stack",
+        "manager",
+        "tests",
+        "evidence"
+      ]
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}(/[a-z][a-z0-9-]{0,62})?$"
+        },
+        "complete": {
+          "type": "boolean"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component"
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "markers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\x00-\\x1f]+$"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "kind"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?!/|[A-Za-z]:)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\\\\\x00-\\x1f]+$"
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "path",
+              "code"
+            ]
+          },
+          "uniqueItems": true,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "id",
+        "complete",
+        "components",
+        "markers",
+        "diagnostics"
+      ],
+      "if": {
+        "properties": {
+          "complete": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "components": {
+            "maxItems": 0
+          },
+          "diagnostics": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "v1alpha1"
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/repository"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "complete",
+    "repositories"
+  ],
+  "if": {
+    "properties": {
+      "complete": {
+        "const": false
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "repositories": {
+        "contains": {
+          "properties": {
+            "complete": {
+              "const": false
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "repositories": {
+        "not": {
+          "contains": {
+            "properties": {
+              "complete": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

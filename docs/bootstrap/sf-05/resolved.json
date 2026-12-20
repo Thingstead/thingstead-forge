@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "v1alpha1",
+  "complete": true,
+  "repositories": [
+    {
+      "id": "demo/app",
+      "complete": true,
+      "components": [
+        {
+          "manifest": "web/package.json",
+          "stack": "node",
+          "manager": {
+            "observed": [
+              "npm",
+              "pnpm"
+            ],
+            "configured": [
+              {
+                "profileSha256": "354bc8cf690994b58d2efb9a4d6e0027910fbfe89a41e87f5fb28e19f373a85b",
+                "pointer": "/spec/overrides/0/manager",
+                "role": "override",
+                "values": [
+                  "pnpm"
+                ]
+              },
+              {
+                "profileSha256": "354bc8cf690994b58d2efb9a4d6e0027910fbfe89a41e87f5fb28e19f373a85b",
+                "pointer": "/spec/practices/0/allowedManagers",
+                "role": "allow",
+                "values": [
+                  "npm",
+                  "pnpm"
+                ]
+              },
+              {
+                "profileSha256": "354bc8cf690994b58d2efb9a4d6e0027910fbfe89a41e87f5fb28e19f373a85b",
+                "pointer": "/spec/practices/0/defaultManager",
+                "role": "default",
+                "values": [
+                  "pnpm"
+                ]
+              }
+            ],
+            "effective": [
+              "pnpm"
+            ],
+            "resolution": "override",
+            "conflict": true
+          },
+          "tests": {
+            "observed": [],
+            "configured": [
+              {
+                "profileSha256": "354bc8cf690994b58d2efb9a4d6e0027910fbfe89a41e87f5fb28e19f373a85b",
+                "pointer": "/spec/practices/0/testFrameworks",
+                "role": "allow",
+                "values": [
+                  "jest",
+                  "vitest"
+                ]
+              }
+            ],
+            "effective": [],
+            "resolution": "unknown",
+            "conflict": false
+          },
+          "evidence": [
+            {
+              "path": "web/package-lock.json",
+              "kind": "lock",
+              "manager": "npm"
+            },
+            {
+              "path": "web/package.json",
+              "kind": "manifest",
+              "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+            },
+            {
+              "path": "web/pnpm-lock.yaml",
+              "kind": "lock",
+              "manager": "pnpm"
+            }
+          ]
+        }
+      ],
+      "markers": [],
+      "diagnostics": []
+    }
+  ]
+}

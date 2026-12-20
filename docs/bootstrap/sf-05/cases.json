@@ -1,0 +1,271 @@
+[
+  {
+    "id": "A01",
+    "files": {},
+    "setup": "Link web to an unselected sibling containing a canary package.json.",
+    "exit": 3,
+    "expect": "No outside path or payload in either stream."
+  },
+  {
+    "id": "A02",
+    "files": {
+      "web/package.json": "{}",
+      "web/package-lock.json": ""
+    },
+    "setup": "Install a synthetic Git hook and command traps for git, node, dotnet, mise and package managers.",
+    "exit": 0,
+    "expect": "No marker or change. The only component is web."
+  },
+  {
+    "id": "A03",
+    "files": {
+      "web/package.json": "{}",
+      "node_modules/skip/package.json": "{",
+      "bin/skip.csproj": "bad",
+      ".git/hidden/package.json": "{}"
+    },
+    "exit": 0,
+    "expect": "Excluded directories yield no components or diagnostics."
+  },
+  {
+    "id": "A04",
+    "files": {},
+    "setup": "Nest 12 directories below the root and add package.json inside the deepest.",
+    "exit": 4,
+    "expect": "depth-limit at the first entry beyond depth 12."
+  },
+  {
+    "id": "A05",
+    "files": {},
+    "setup": "Create 25001 ordinary empty files at root, in reverse numeric order.",
+    "exit": 4,
+    "expect": "entry-limit. No partial inventory for this root."
+  },
+  {
+    "id": "A06",
+    "files": {},
+    "setup": "Write package.json as {} padded on the right with spaces to 1048577 bytes.",
+    "exit": 4,
+    "expect": "file-limit before parsing."
+  },
+  {
+    "id": "A07",
+    "files": {},
+    "setup": "Write 17 one-MiB valid space-padded package.json files in distinct packages.",
+    "exit": 4,
+    "expect": "byte-limit. No component decisions for this root."
+  },
+  {
+    "id": "A08",
+    "files": {
+      "web/package.json": "{}"
+    },
+    "setup": "Put a canary lock and a hook in a sibling outside all selected roots.",
+    "exit": 0,
+    "expect": "No inventory, diagnostic or path about the unselected sibling."
+  },
+  {
+    "id": "A09",
+    "files": {
+      "web/package.json": "{}"
+    },
+    "setup": "Bind demo/child to web inside demo/app.",
+    "exit": 3,
+    "expect": "Reject overlapping roots before emitting any inventory."
+  },
+  {
+    "id": "A10",
+    "files": {},
+    "setup": "Create a FIFO named package.json on a supported host.",
+    "exit": 3,
+    "expect": "Reject special file without blocking."
+  },
+  {
+    "id": "B01",
+    "files": {
+      "web/package.json": "{}",
+      "web/package-lock.json": ""
+    },
+    "exit": 0,
+    "expect": "One Node component at web, npm observed and effective."
+  },
+  {
+    "id": "B02",
+    "files": {
+      "web/package.json": "{}",
+      "web/pnpm-lock.yaml": ""
+    },
+    "exit": 0,
+    "expect": "One Node component at web, pnpm observed and effective."
+  },
+  {
+    "id": "B03",
+    "files": {
+      "web/package.json": "{}",
+      "web/package-lock.json": "",
+      "admin/package.json": "{}",
+      "admin/pnpm-lock.yaml": ""
+    },
+    "exit": 0,
+    "expect": "Independent npm and pnpm selections, no conflict."
+  },
+  {
+    "id": "B04",
+    "files": {
+      "web/package.json": "{}",
+      "web/package-lock.json": "",
+      "api/Api.csproj": "<Project><ItemGroup><PackageReference Include=\"xunit\"/></ItemGroup></Project>"
+    },
+    "exit": 0,
+    "expect": "One Node component and one .NET component. Record NuGet and xunit."
+  },
+  {
+    "id": "B05",
+    "files": {
+      "tests/A.csproj": "<Project><ItemGroup><PackageReference Include=\"NUnit\"/></ItemGroup></Project>",
+      "tests/B.fsproj": "<Project><ItemGroup><PackageReference Include=\"MSTest.TestFramework\"/></ItemGroup></Project>"
+    },
+    "exit": 0,
+    "expect": "Two .NET projects in one directory. Keep nunit and mstest separate."
+  },
+  {
+    "id": "B06",
+    "files": {
+      "web/package.json": "{}",
+      "web/pnpm-lock.yaml": "",
+      "mise.toml": "[tasks.check]\nrun = \"SF05_CANARY\"\n"
+    },
+    "exit": 0,
+    "expect": "Record mise.toml as a marker only. No task or config payload in results."
+  },
+  {
+    "id": "B07",
+    "files": {
+      "web/package.json": "{\"token\":\"SF05_CANARY\""
+    },
+    "exit": 4,
+    "expect": "invalid-manifest with safe relative path, no raw value."
+  },
+  {
+    "id": "B08",
+    "files": {
+      "api/X.csproj": "<!DOCTYPE Project><Project/>"
+    },
+    "exit": 4,
+    "expect": "No external resolution. Report invalid-manifest."
+  },
+  {
+    "id": "B09",
+    "files": {
+      "package.json": "{\"devDependencies\":{\"jest\":\"1\",\"vitest\":\"1\"}}",
+      "bun.lock": "",
+      "bun.lockb": ""
+    },
+    "exit": 0,
+    "expect": "Record jest and vitest together. Both Bun lock paths support one bun observation."
+  },
+  {
+    "id": "C01",
+    "files": {
+      "web/package.json": "{}",
+      "web/package-lock.json": "",
+      "web/pnpm-lock.yaml": ""
+    },
+    "exit": 0,
+    "expect": "Both managers observed. Conflict true, ambiguous, effective empty."
+  },
+  {
+    "id": "C02",
+    "base": "C01",
+    "profile": "reviewed.json",
+    "exit": 0,
+    "expect": "Same observations as C01. Exact result in resolved.json."
+  },
+  {
+    "id": "C03",
+    "files": {
+      "web/package.json": "{}",
+      "web/package-lock.json": "",
+      "web/pnpm-lock.yaml": "",
+      "web2/package.json": "{}",
+      "web2/package-lock.json": "",
+      "web2/pnpm-lock.yaml": ""
+    },
+    "profile": "reviewed.json",
+    "exit": 0,
+    "expect": "Only web uses the override. web2 remains ambiguous despite the default."
+  },
+  {
+    "id": "C04",
+    "base": "C02",
+    "setup": "In a disposable profile copy set allowedManagers to [npm] and defaultManager to npm.",
+    "exit": 0,
+    "expect": "Blocked, no effective manager. Retain the rejected selection and both lock paths."
+  },
+  {
+    "id": "C05",
+    "files": {
+      "web/package.json": "{\"packageManager\":\"yarn@4.0.0\"}",
+      "web/package-lock.json": ""
+    },
+    "exit": 0,
+    "expect": "Ambiguous. Keep the explicit yarn declaration and npm lock."
+  },
+  {
+    "id": "C06",
+    "files": {
+      "admin/package.json": "{}"
+    },
+    "profile": "reviewed.json",
+    "exit": 0,
+    "expect": "Default pnpm with no observed manager. No test tool selected."
+  },
+  {
+    "id": "C07",
+    "base": "C02",
+    "setup": "Use demo/other instead of demo/app.",
+    "exit": 0,
+    "expect": "No override on demo/other. Both observed, ambiguous."
+  },
+  {
+    "id": "C08",
+    "base": "C02",
+    "setup": "Set the copied override path to ../web.",
+    "exit": 2,
+    "expect": "Reject invalid override before scanning."
+  },
+  {
+    "id": "C09",
+    "base": "C02",
+    "setup": "Append a second identical override with manager npm.",
+    "exit": 0,
+    "expect": "Ambiguous even with the two valid candidates. No manager selected."
+  },
+  {
+    "id": "D01",
+    "base": "C02",
+    "setup": "Add demo/lib as a separate root containing a copy of the C01 tree. Repeat in a different parent.",
+    "exit": 0,
+    "expect": "Byte-identical JSON across relocation, creation order and reversed bindings."
+  },
+  {
+    "id": "D02",
+    "base": "C01",
+    "exit": 0,
+    "expect": "Complete inventory with ambiguity. No automatic repair or unsupported claim in either renderer."
+  },
+  {
+    "id": "D03",
+    "base": "B07",
+    "setup": "Add demo/lib containing B01 files.",
+    "exit": 4,
+    "expect": "The good second root is complete. Aggregate incomplete. Failed root has no components."
+  },
+  {
+    "id": "D04",
+    "base": "B01",
+    "setup": "Pass --format json twice.",
+    "exit": 2,
+    "expect": "Empty stdout and usage error. No root reads."
+  }
+]

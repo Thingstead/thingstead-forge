@@ -22,33 +22,31 @@ CASES = {
     "grandchild": ("D07", "timeout"), "crash": ("D08", "exit"),
 }
 
-# sandbox-exec receives parameters separately from the fixed profile. No shell.
-PROFILE = """
-(version 1)
-(deny default)
-(allow process-exec (literal (param "PYTHON")))
-(allow sysctl-read)
-(allow file-read-metadata)
-(allow file-map-executable (subpath "/System") (subpath "/usr/lib")
-                           (subpath "/private/var/db/dyld") (subpath (param "RUNTIME")))
-(allow file-read* (subpath "/System") (subpath "/usr") (subpath "/Library/Apple")
-                  (subpath "/private/var/db/dyld") (subpath (param "RUNTIME"))
-                  (literal "/dev/null") (literal "/dev/urandom"))
-(allow file-read* file-write* (subpath (param "WORK")))
-"""
-
-# Refuse unknown query results. Check the same restrictions again inside the
-# actual interpreter before executing the fixed fault script.
+# Load the trusted interpreter and stdlib before applying the inner sandbox.
+# The responder needs no executable mappings, library reads or further exec.
+# Use a parameter for the path so it cannot introduce profile expressions.
 PROBE = """
-import ctypes as c, os, sys
-check = c.CDLL('/usr/lib/libsandbox.dylib').sandbox_check
+import ctypes as c, os, signal, sys, time
+lib = c.CDLL('/usr/lib/libsandbox.dylib')
+apply = lib.sandbox_init_with_parameters
+apply.argtypes = [c.c_char_p, c.c_uint64, c.POINTER(c.c_char_p), c.POINTER(c.c_char_p)]
+params = (c.c_char_p * 3)(b'WORK', os.fsencode(os.getcwd()), None)
+profile = b'(version 1)(deny default)(allow file-read* file-write* (subpath (param "WORK")))'
+if sys.argv[2] == 'grandchild':
+    profile += b'(allow process-fork)'
+error = c.c_char_p()
+if apply(profile, 0, params, c.byref(error)) != 0:
+    sys.exit(72)
+check = lib.sandbox_check
 check.argtypes = [c.c_int, c.c_char_p, c.c_int]
-for op in (b'network-inbound', b'network-outbound', b'network-bind'):
+for op in (b'network-inbound', b'network-outbound', b'network-bind', b'process-exec'):
     if check(os.getpid(), op, 0) != 1:
         sys.exit(73)
 for op in (b'file-read-data', b'file-write-data'):
     if check(os.getpid(), op, 1, c.c_char_p(os.fsencode(sys.argv[1]))) != 1:
         sys.exit(74)
+if check(os.getpid(), b'process-fork', 0) != int(sys.argv[2] != 'grandchild'):
+    sys.exit(75)
 """
 
 
@@ -58,31 +56,19 @@ def settings(work, fork):
     work = work.resolve(strict=True)
     if work.stat().st_uid != os.getuid() or work.stat().st_mode & 0o077 or any(work.iterdir()):
         raise Unavailable("requires fresh private scratch")
-    runtime = Path(sys.base_prefix).resolve()
-    python = Path(sys.executable).resolve()
-    if runtime == Path("/") or not python.is_relative_to(runtime):
-        raise Unavailable("unsupported interpreter layout")
-    profile = PROFILE + ("(allow process-fork)\n" if fork else "")
-    args = ["/usr/bin/sandbox-exec", "-D", f"WORK={work}", "-D", f"RUNTIME={runtime}",
-            "-D", f"PYTHON={python}", "-p", profile, str(python), "-I", "-S", "-B", "-c"]
+    args = [str(Path(sys.executable).resolve()), "-I", "-S", "-B", "-c"]
     env = {"HOME": str(work), "TMPDIR": str(work), "PATH": ""}
     # Query a file outside scratch without opening it.
     outside = str(Path(__file__).resolve())
     try:
-        result = subprocess.run([*args, PROBE, outside], cwd=work, env=env, timeout=5,
+        result = subprocess.run([*args, PROBE, outside, "grandchild" if fork else "probe"], cwd=work, env=env, timeout=5,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.PIPE)
+                                stderr=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired):
         raise Unavailable("sandbox probe unavailable") from None
     if result.returncode:
-        # Classify the fixed startup probe only. Never echo raw loader messages.
-        reason = "probe"
-        for token, category in ((b"dyld", "loader"), (b"Library not loaded", "library"),
-                                (b"Fatal Python error", "interpreter"), (b"ImportError", "import"),
-                                (b"sandbox_apply", "nested policy"), (b"Operation not permitted", "policy")):
-            if token in result.stderr:
-                reason = category
-                break
+        category = {72: "application", 73: "network or exec", 74: "workspace", 75: "fork"}
+        reason = category.get(result.returncode, "startup")
         raise Unavailable(f"sandbox {reason} denied ({result.returncode})")
     return args, env, outside
 

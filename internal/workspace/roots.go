@@ -63,32 +63,109 @@ func overlaps(child, other directory) bool {
 	}
 }
 
-// ReadFormula returns nil data for an absent formula and an error for any
-// other read failure. An existing empty file produces a non-nil slice.
-func ReadFormula(producer, tap, subject string) ([]byte, error) {
-	if !supported || strings.ContainsAny(subject, "/\\") || subject == "" {
-		return nil, errUnsafe
+// Keeping both handles open prevents inode reuse after deletion. Re-resolve the
+// launch spelling too, so redirecting an ancestor cannot silently change scope.
+type pinnedRoot struct {
+	name string
+	root *os.Root
+}
+
+func pin(name string) (pinnedRoot, error) {
+	if name == "" {
+		return pinnedRoot{}, errUnsafe
 	}
-	p, err := resolve(producer)
+	if !filepath.IsAbs(name) {
+		cwd, err := os.Getwd()
+		if err != nil {
+			return pinnedRoot{}, errUnsafe
+		}
+		// Preserve link/.. until resolve checks the caller's original path.
+		name = cwd + string(filepath.Separator) + name
+	}
+	d, err := resolve(name)
 	if err != nil {
-		return nil, err
+		return pinnedRoot{}, errUnsafe
 	}
-	t, err := resolve(tap)
+	root, err := os.OpenRoot(d.path)
 	if err != nil {
-		return nil, err
+		return pinnedRoot{}, errUnsafe
 	}
-	if overlaps(p, t) || overlaps(t, p) {
-		return nil, errUnsafe
-	}
-	root, err := os.OpenRoot(t.path)
-	if err != nil {
-		return nil, err
-	}
-	defer root.Close()
 	info, err := root.Stat(".")
-	if err != nil || !os.SameFile(t.info, info) {
+	if err != nil || !os.SameFile(info, d.info) {
+		root.Close()
+		return pinnedRoot{}, errUnsafe
+	}
+	return pinnedRoot{name, root}, nil
+}
+
+func (p pinnedRoot) current() (directory, bool) {
+	d, err := resolve(p.name)
+	if err != nil {
+		return directory{}, false
+	}
+	info, err := p.root.Stat(".")
+	return d, err == nil && os.SameFile(info, d.info)
+}
+
+// FormulaRoots owns the two directory handles for an explanation scope.
+type FormulaRoots struct{ producer, tap pinnedRoot }
+
+// BindFormula checks both roots without inspecting any checkout contents.
+func BindFormula(producer, tap string) (*FormulaRoots, error) {
+	if !supported {
 		return nil, errUnsafe
 	}
+	p, err := pin(producer)
+	if err != nil {
+		return nil, err
+	}
+	t, err := pin(tap)
+	if err != nil {
+		p.root.Close()
+		return nil, err
+	}
+	roots := &FormulaRoots{p, t}
+	if !roots.current() {
+		roots.Close()
+		return nil, errUnsafe
+	}
+	return roots, nil
+}
+
+func (r *FormulaRoots) Close() error {
+	return errors.Join(r.producer.root.Close(), r.tap.root.Close())
+}
+
+func (r *FormulaRoots) current() bool {
+	p, ok := r.producer.current()
+	if !ok {
+		return false
+	}
+	t, ok := r.tap.current()
+	return ok && !overlaps(p, t) && !overlaps(t, p)
+}
+
+type openFormula func(string, int, os.FileMode) (*os.File, error)
+
+// ReadFormula returns nil only for an absent formula under still-bound roots.
+// An existing empty file produces a non-nil slice.
+func (r *FormulaRoots) ReadFormula(subject string) ([]byte, error) {
+	return r.readFormula(subject, r.tap.root.OpenFile)
+}
+
+func (r *FormulaRoots) readFormula(subject string, open openFormula) ([]byte, error) {
+	if strings.ContainsAny(subject, "/\\") || subject == "" || !r.current() {
+		return nil, errUnsafe
+	}
+	data, err := r.readFile("Formula/"+subject+".rb", open)
+	if err != nil || !r.current() {
+		return nil, errUnsafe
+	}
+	return data, nil
+}
+
+func (r *FormulaRoots) readFile(path string, open openFormula) ([]byte, error) {
+	root := r.tap.root
 	dir, err := root.Lstat("Formula")
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
@@ -96,7 +173,6 @@ func ReadFormula(producer, tap, subject string) ([]byte, error) {
 	if err != nil || !dir.IsDir() {
 		return nil, errUnsafe
 	}
-	path := "Formula/" + subject + ".rb"
 	before, err := root.Lstat(path)
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
@@ -107,13 +183,13 @@ func ReadFormula(producer, tap, subject string) ([]byte, error) {
 
 	// Root enforces containment across renames. Nonblocking open also handles
 	// the case where a regular file is swapped for a pipe after Lstat.
-	file, err := root.OpenFile(path, readFlags, 0)
+	file, err := open(path, readFlags, 0)
 	if err != nil {
 		return nil, err
 	}
 	defer file.Close()
 	opened, err := file.Stat()
-	if err != nil || !os.SameFile(before, opened) || !opened.Mode().IsRegular() {
+	if err != nil || !r.current() || !os.SameFile(before, opened) || !opened.Mode().IsRegular() {
 		return nil, errUnsafe
 	}
 	for name, want := range map[string]os.FileInfo{"Formula": dir, path: before} {

@@ -41,27 +41,57 @@ type Verification struct {
 }
 
 var ErrInvalidQuery = errors.New("invalid repository bindings or source")
+var ErrUnavailable = errors.New("explanation unavailable")
 var id = regexp.MustCompile(`^[a-z][a-z0-9-]{0,62}$`)
 
-// Query inspects the selected tap. Source is a caller assertion about the
-// producer. No repository configuration is read to infer that identity.
-func Query(subject, source string, roots map[string]string) (Result, error) {
+type formulaReader interface {
+	ReadFormula(subject string) ([]byte, error)
+	Close() error
+}
+
+// Scope authorizes one producer and one tap across repeated queries.
+type Scope struct {
+	subject, source, tap string
+	reader               formulaReader
+}
+
+// Bind fixes the roles and asserted source for one launch without reading a formula.
+// The caller must close the scope when all queries have finished.
+func Bind(subject, source string, roots map[string]string) (*Scope, error) {
 	if len(roots) != 2 || roots[subject] == "" || !homebrew.ValidSource(source) {
-		return Result{}, ErrInvalidQuery
+		return nil, ErrInvalidQuery
 	}
 	var tap string
 	for name, path := range roots {
 		if !id.MatchString(name) || path == "" {
-			return Result{}, ErrInvalidQuery
+			return nil, ErrInvalidQuery
 		}
 		if name != subject {
 			tap = name
 		}
 	}
-	data, err := workspace.ReadFormula(roots[subject], roots[tap], subject)
+	reader, err := workspace.BindFormula(roots[subject], roots[tap])
 	if err != nil {
-		return Result{}, err
+		return nil, ErrUnavailable
 	}
+	return &Scope{subject: subject, source: source, tap: tap, reader: reader}, nil
+}
+
+func (s *Scope) Close() error { return s.reader.Close() }
+
+// Query checks the requested subject before any filesystem access.
+func (s *Scope) Query(subject string) (Result, error) {
+	if !id.MatchString(subject) {
+		return Result{}, ErrInvalidQuery
+	}
+	if subject != s.subject {
+		return Result{}, ErrUnavailable
+	}
+	data, err := s.reader.ReadFormula(s.subject)
+	if err != nil {
+		return Result{}, ErrUnavailable
+	}
+	tap, source := s.tap, s.source
 	result := Result{
 		SchemaVersion: "v1alpha1", Subject: subject, Tap: tap, Observation: "missing",
 		Relationships: []Relationship{},

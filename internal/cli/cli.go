@@ -51,7 +51,12 @@ func Run(args []string, out, diag io.Writer) int {
 		fmt.Fprintln(diag, usage)
 		return 2
 	}
-	result, err := explain.Query(args[1], source, roots)
+	scope, err := explain.Bind(args[1], source, roots)
+	var result explain.Result
+	if err == nil {
+		defer scope.Close()
+		result, err = scope.Query(args[1])
+	}
 	if errors.Is(err, explain.ErrInvalidQuery) {
 		fmt.Fprintln(diag, usage)
 		return 2

@@ -21,6 +21,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D15](D15-identity.md) | Accepted | Thingstead Forge, optional `tforge` shorthand and `forge.thingstead.io` |
 | [D16](D16-explain.md) | Accepted | Stateless Go explanation query, explicit roots and a built-in literal reader |
 | [D17](D17-discovery.md) | Accepted | Bounded discovery and observed, configured and effective practices |
+| [D18](D18-mcp-query-parity.md) | Accepted | One scoped dependency query for CLI and read-only MCP |
 
 ## Still open
 

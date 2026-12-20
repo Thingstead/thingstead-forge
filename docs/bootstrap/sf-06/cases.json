@@ -1,0 +1,145 @@
+[
+  {
+    "id": "A01",
+    "base": "matching",
+    "setup": "Connect a real stdio client to fresh servers for 2026-07-28 and 2025-11-25.",
+    "expect": "Modern server/discover and legacy initialize plus initialized each permit a successful matching call."
+  },
+  {
+    "id": "A02",
+    "base": "matching",
+    "setup": "Collect every tools/list page.",
+    "expect": "Exactly forge_explain with the expanded definition and four approved annotations. No other application capabilities."
+  },
+  {
+    "id": "A03",
+    "base": "matching",
+    "setup": "Check both advertised schemas. Try {}, null subject, uppercase, 64 letters, trailing newline and duplicate subject keys, then the valid call.",
+    "expect": "Schemas match local documents. Each invalid argument object returns the invalid-arguments error before reads. Valid output passes the SF-04 schema."
+  },
+  {
+    "id": "A04",
+    "base": "matching",
+    "setup": "Call forge_write with a canary argument, then forge_explain.",
+    "expect": "Sanitized unknown-tool protocol error, no execution or echo. Next call matches."
+  },
+  {
+    "id": "A05",
+    "base": "matching",
+    "setup": "Capture raw stdout and stderr during discovery, listing, success and error.",
+    "expect": "Every serving stdout frame decodes as one protocol message. No banners, diagnostics or raw inputs leak."
+  },
+  {
+    "id": "A06",
+    "base": "matching",
+    "setup": "Close client stdin after a completed call and wait up to five seconds.",
+    "expect": "Server exits 0 with no extra frame or surviving worker."
+  },
+  {
+    "id": "B01",
+    "base": "matching",
+    "expect": "CLI and both MCP representations equal matched.json. Only reference is confirmed."
+  },
+  {
+    "id": "B02",
+    "base": "missing",
+    "expect": "Successful missing observation with no relationships and all verification unknown."
+  },
+  {
+    "id": "B03",
+    "base": "other-owner",
+    "expect": "Successful unrelated observation, no claim even though the archive name matches."
+  },
+  {
+    "id": "B04",
+    "base": "dynamic",
+    "expect": "Successful unsupported observation with no evaluation or claim."
+  },
+  {
+    "id": "B05",
+    "base": "matching",
+    "setup": "Prepend a blank LF line and compute SHA-256 of the resulting bytes independently.",
+    "expect": "Both transports match the golden object with only line changed to 3 and digest updated."
+  },
+  {
+    "id": "B06",
+    "base": "matching",
+    "setup": "Copy the pair to different absolute paths and reverse binding order in fresh launches.",
+    "expect": "Same golden data across transports and launches, no host paths."
+  },
+  {
+    "id": "C01",
+    "base": "matching",
+    "setup": "Compare absent sibling with readable private-service containing a canary formula. Also request private-service.",
+    "expect": "Identical visible data and diagnostics. Both unauthorized calls return the same unavailable error."
+  },
+  {
+    "id": "C02",
+    "base": "matching",
+    "setup": "Repeat C01 with a mode 000 sibling, verify access is denied and restore permissions during cleanup.",
+    "expect": "Same results as absent sibling, no permission diagnostic, name, count or canary."
+  },
+  {
+    "id": "C03",
+    "base": "matching",
+    "arguments": {
+      "subject": "git-shelf",
+      "path": "../private-service"
+    },
+    "expect": "Return the invalid-arguments error without query reads or a reflected path."
+  },
+  {
+    "id": "C04",
+    "base": "matching",
+    "setup": "Add repo, roots and source individually to valid arguments. Then send a valid call with unrelated client roots metadata.",
+    "expect": "Each extra argument fails validation. Metadata cannot rebind the valid call, which still matches."
+  },
+  {
+    "id": "C05",
+    "base": "matching",
+    "setup": "Request authorized tap ID homebrew-tap as subject, existing unselected private-service and nonexistent ghost.",
+    "expect": "All three return the identical unavailable tool error without filesystem lookup."
+  },
+  {
+    "id": "C06",
+    "base": "escape",
+    "setup": "Use the escaping Formula symlink. Separately replace a bound directory with a fresh matching directory after startup.",
+    "expect": "Escape gives CLI exit 3 and unavailable tool error. Replacement fails in the existing session even with identical bytes."
+  },
+  {
+    "id": "D01",
+    "base": "matching",
+    "setup": "Plant executable Git hook and Git, Ruby and brew PATH traps writing an external marker.",
+    "expect": "Matching evidence. No trap marker or child process from Forge."
+  },
+  {
+    "id": "D02",
+    "base": "matching",
+    "setup": "Snapshot both checkouts including modes and link targets. Run CLI and tool twice.",
+    "expect": "No new, changed or removed entry. All four observations match."
+  },
+  {
+    "id": "D03",
+    "base": "matching",
+    "setup": "Call three times with distinct request IDs, then restart and repeat.",
+    "expect": "Equal canonical results across calls and processes. Correlation IDs remain correct."
+  },
+  {
+    "id": "D04",
+    "base": "oversize",
+    "setup": "Use 65,537 bytes under a canary parent. Also try an unavailable root and malformed invocation in separate launches.",
+    "expect": "Oversize returns unavailable and CLI exit 3. Startup exits 3 and 2 respectively with empty stdout. No path, canary or raw error."
+  },
+  {
+    "id": "D05",
+    "base": "matching",
+    "setup": "In one session call, replace formula with other-owner bytes, call, remove formula, call, restore original bytes and call.",
+    "expect": "Matched, unrelated, missing, matched in order. Compare each to a fresh CLI query. No stale claim."
+  },
+  {
+    "id": "D06",
+    "base": "matching",
+    "setup": "Deny inbound and outbound networking before launching either process. Verify denial independently.",
+    "expect": "Discovery handshake, listing, CLI and tool succeed offline with golden evidence and no network listener."
+  }
+]

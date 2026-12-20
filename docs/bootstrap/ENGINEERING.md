@@ -30,3 +30,28 @@ Use GitHub Actions with minimal read permissions for untrusted PRs, isolated dis
 Start with SemVer prereleases such as `v0.1.0-alpha.1`. Generate draft notes from merged changes and have a maintainer review compatibility and migration notes. Version YAML, plugin and output contracts independently. For each preview retain source revision, platform archives, checksums and smoke-test results. Approve the exact artifacts, publish those bytes, then download and repeat the offline smoke test. If verification fails, flag the preview, recommend the last verified version if one exists and issue a corrected version under a new tag. Keep Homebrew automation outside M1.
 
 References include the [Go race detector](https://go.dev/doc/articles/race_detector), [GitHub Actions secure use guide](https://docs.github.com/en/actions/reference/security/secure-use) and [Semantic Versioning](https://semver.org/).
+
+## Offline source bundle
+
+[SF-08](https://github.com/Thingstead/thingstead-forge/issues/8) applies [D19](../decisions/D19-hybrid-dependencies.md). From a trusted checkout of the exact candidate, follow [dependency preparation](../../CONTRIBUTING.md#run-the-offline-go-slice). Generate a separate archive from HEAD with the following commands.
+
+```sh
+archive=$(sh tools/offline-source.sh)
+shasum -a 256 "$archive"
+```
+
+The script prints a temporary archive path. It excludes uncommitted files and generates vendor from the prepared module cache. Compare the extracted tree with an independent generation and check the [license inventory](../../THIRD_PARTY_NOTICES.md). Record revision, toolchain, module inventory, checksums and test results. Include the archive beside ordinary source and native binaries in the release approval set.
+
+On each advertised target, verify the checksum before extraction. Use a clean machine with the documented Go toolchain and platform prerequisites, no network, no shared cache and no Forge installation. From the extracted source directory run:
+
+```sh
+set -eu
+tmp=$(mktemp -d)
+export GOTOOLCHAIN=local GOWORK=off GOPROXY=off GONOPROXY=none
+export GOCACHE="$tmp/build" GOMODCACHE="$tmp/modules"
+go build -mod=vendor -o "$tmp/thingstead-forge" ./cmd/thingstead-forge
+go test -mod=vendor -count=1 ./...
+"$tmp/thingstead-forge" mcp serve --help
+```
+
+Run the contributor examples, retain evidence, and repeat on the published download. A changed checksum, missing notice or required download blocks acceptance. CI only creates disposable test archives.

@@ -19,11 +19,22 @@ Follow the [code of conduct](CODE_OF_CONDUCT.md) and [private reporting guidance
 
 ## Run the offline Go slice
 
-Use Go 1.26.12 on macOS or Linux. Go dependencies are vendored for offline builds. See the [third-party notices](THIRD_PARTY_NOTICES.md). Other platforms fail closed on filesystem reads until their containment behavior is verified. Run from the checkout root in a disposable shell. The race detector needs a supported host and a C compiler.
+Use Go 1.26.12 on macOS or Linux. For a Git checkout, prepare the module cache once and repeat after dependency changes. Only this step requires access to the public Go module proxy and checksum service.
+
+```sh
+export GOTOOLCHAIN=local GOWORK=off GONOPROXY=none
+GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org go mod download
+GOPROXY=off go mod verify
+git diff --exit-code HEAD -- go.mod go.sum
+```
+
+For an offline machine, verify the published checksum and unpack the offline source bundle. Skip dependency preparation. Its included vendor directory supplies the reviewed modules. Both paths use the commands below. See [D19](docs/decisions/D19-hybrid-dependencies.md) and the [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Other platforms fail closed on filesystem reads until their containment behavior is verified. Run from the checkout root in a disposable shell. The race detector needs a supported host and a C compiler.
 
 ```sh
 set -eu
-export GOTOOLCHAIN=local GOPROXY=off
+export GOTOOLCHAIN=local GOWORK=off GOPROXY=off GONOPROXY=none
 test -z "$(gofmt -l cmd internal)"
 go vet ./...
 go test -count=1 ./...

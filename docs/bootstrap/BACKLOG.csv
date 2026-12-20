@@ -6,7 +6,7 @@ SF-04,Delivery,Explain one Homebrew formula reference,SF-02,,M1,A matching URL y
 SF-05,Delivery,Bound discovery and identify Node and .NET conventions,SF-01,SF-04,M1,Reject path escapes. Preserve conflicting locks and scoped overrides.
 SF-06,Delivery,Share the read-only query across CLI and MCP,SF-02,SF-05,M1,Equivalent access produces matching results. Hidden roots stay hidden.
 SF-07,Delivery,Restore a decision and recheck evidence,SF-03,SF-06,M1,Knowledge alone restores rationale. Fresh snapshots confirm or invalidate it. No grants restored.
-SF-08,Delivery,Verify and package the offline preview,,SF-01 SF-02 SF-03 SF-09,M1,Smoke test every advertised archive. Attach evidence and seek release approval.
+SF-08,Delivery,Verify and package the offline preview,,SF-01 SF-02 SF-03 SF-09,M1,Smoke test every advertised archive. Verify the checksummed offline source bundle builds and tests with empty Go caches and network access denied. Attach evidence and seek release approval.
 SF-09,Spike,Evaluate native packaging and SteadKit interoperability,,,M1,Publish platform matrix and isolation results. Unsupported modes fail closed.
 SF-10,Spike,Compare Keel recovery implementations,,,,Record all four backend combinations and broker failure scenarios before M2.
 SF-11,Delivery,Establish public repository and governance,,,M1,"Verify the license, DCO instructions, review ownership and a working private reporting path."

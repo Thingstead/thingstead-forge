@@ -9,6 +9,7 @@ spec:
   - Discover two repositories without running their code or changing their files.
   - Return the same scoped evidence through CLI and MCP.
   - Restore a reviewed decision and flag stale evidence.
+  - Verify the checksummed offline source bundle builds and tests with empty Go caches and network access denied.
   - Verify public governance, introductory documentation, automated checks and a tested installation and recovery walkthrough.
   - Confirm the landing page is accessible from a single public catalog entry.
   initiatives:

@@ -29,6 +29,10 @@ An agent can fill multiple roles during a solo project. CI or a separately invok
 
 For changes to Thingstead Forge itself, the last trusted release or an external CI harness verifies the candidate. New checks can provide supplementary evidence. A candidate cannot make its own weaker policy authoritative. If Thingstead Forge breaks, continue with the manual checklist and direct Go commands. Preserve the failed run for diagnosis.
 
+## Workspace discovery
+
+[SF-05 specification](sf-05/README.md) · [Acceptance cases](sf-05/cases.json) · [Increment handoffs](sf-05/handoff.md)
+
 ## Planning records
 
 [Product](Product.yaml) → [Milestone](Milestone.yaml) → [Discovery](Initiative.discovery.yaml), [explanation](Initiative.explain.yaml) and [recovery](Initiative.recover.yaml). These draft records use the existing alpha schemas and reference the [feature workflow](../factory-spec/examples/Workflow.yaml). The workflow names describe manual steps until handlers exist. Metadata versions identify document revisions.

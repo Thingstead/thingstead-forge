@@ -1,0 +1,33 @@
+{
+  "apiVersion": "factory/v1alpha1",
+  "kind": "Profile",
+  "metadata": {
+    "name": "reviewed",
+    "version": "0.1.0"
+  },
+  "spec": {
+    "practices": [
+      {
+        "stack": "node",
+        "path": "**",
+        "allowedManagers": [
+          "npm",
+          "pnpm"
+        ],
+        "defaultManager": "pnpm",
+        "testFrameworks": [
+          "jest",
+          "vitest"
+        ]
+      }
+    ],
+    "overrides": [
+      {
+        "repository": "demo/app",
+        "path": "web",
+        "manager": "pnpm",
+        "tests": []
+      }
+    ]
+  }
+}

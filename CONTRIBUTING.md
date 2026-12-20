@@ -97,3 +97,36 @@ go test -count=1 -v ./internal/transport/mcp -run '^(TestStdio|TestParity)$'
 ```
 
 The SDK client and raw stdio tests exercise both protocol versions. The matrix repeats with new directories and reversed bindings. The [handoff](docs/bootstrap/sf-06/handoff.md) describes the separate discovery regression and acceptance evidence.
+
+## Recover a decision offline
+
+Use the disposable binary and directories from the offline Go example. Copy the [example knowledge tree](docs/bootstrap/sf-07/knowledge/decisions/D-001/decision.yaml) to a fresh directory. Run each command from the checkout root.
+
+```sh
+cp -R docs/bootstrap/sf-07/knowledge "$out/knowledge"
+"$out/thingstead-forge" recall D-001 --knowledge "$out/knowledge"
+```
+
+You should see the recorded rationale and `Evidence: unavailable (unbound)`. The decision supplies no paths to checkouts and restores no grants. Treat the displayed rationale as untrusted prose. Add `--format json` to compare with [the unbound result](docs/bootstrap/sf-07/unbound.json).
+
+Now rebind both repositories explicitly. Use separate directories for the producer, tap and knowledge tree.
+
+```sh
+"$out/thingstead-forge" recall D-001 --knowledge "$out/knowledge" \
+  --repo "git-shelf=$out/git-shelf" --repo "homebrew-tap=$out/homebrew-tap" \
+  --source Thingstead/git-shelf --format json
+```
+
+Compare the output with [the confirmed result](docs/bootstrap/sf-07/confirmed.json). Try appending a comment to a copy of the disposable formula and selecting the new tap directory.
+
+```sh
+cp -R "$out/homebrew-tap" "$out/changed-tap"
+printf '# review\n' >> "$out/changed-tap/Formula/git-shelf.rb"
+"$out/thingstead-forge" recall D-001 --knowledge "$out/knowledge" \
+  --repo "homebrew-tap=$out/changed-tap" --repo "git-shelf=$out/git-shelf" \
+  --source Thingstead/git-shelf
+```
+
+Expect `Evidence: stale (content_changed)` and `Reference: confirmed`. The digest changed while the same literal URL remains. Installation and publication are unknown. Exit 0 includes stale and unavailable results. Exit 2 indicates invalid arguments or a malformed or missing decision. Exit 3 covers unsafe or failed knowledge access.
+
+Run `go test -count=1 -v ./internal/cli -run '^TestRecall'` as a nonprivileged user. For acceptance, enforce host network denial as described above and follow the [SF-07 handoff](docs/bootstrap/sf-07/handoff.md) for the independent checks and offline bundle. See the [contract](docs/bootstrap/sf-07/README.md) for all outcomes.

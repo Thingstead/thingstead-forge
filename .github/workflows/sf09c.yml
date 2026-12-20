@@ -129,6 +129,11 @@ jobs:
               raise SystemExit("scratch CLI differs from extracted CLI")
           print("Verified CLI SHA-256", digest)
           PYTHON
+      - name: Test synthetic release boundaries without publishing
+        if: runner.os == 'Linux'
+        run: |
+          .venv/bin/python -m unittest -v tools.sf08.test_retention tools.sf08.test_rehearsal
+          .venv/bin/python -m tools.sf08.rehearsal
       - name: Rehearse provisional preview assembly
         if: runner.os == 'Linux'
         shell: bash
@@ -138,7 +143,8 @@ jobs:
           .venv/bin/python -m tools.sf08.candidate rehearse "$EXPECTED_SHA" v0.1.0-alpha.1 "$out/candidate"
           (cd "$out/candidate/assets" && sha256sum --check --strict SHA256SUMS)
           .venv/bin/python -m unittest -v tools.sf08.test_verify tools.sf08.test_demos
-          .venv/bin/python -m tools.sf08.verify "$EXPECTED_SHA" "$out/candidate" --rehearse
+          .venv/bin/python -m tools.sf08.verify "$EXPECTED_SHA" "$out/candidate" --rehearse | tee "$out/observation.json"
+          .venv/bin/python -m tools.sf08.retention "$out" "$EXPECTED_SHA"
       - name: Check the standalone Linux harness
         if: runner.os == 'Linux'
         run: |

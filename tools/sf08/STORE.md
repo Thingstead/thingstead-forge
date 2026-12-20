@@ -4,6 +4,8 @@
 or settings are provisioned. Follow the [publication design](PUBLICATION.md).
 The simulator cannot serve as a production store.
 
+[D25](../../docs/decisions/D25-approval-store.md) proposes policy and identity requirements. Existing checks remain in force during review.
+
 ## What survives a crash
 
 Use a private object store for immutable bytes and a transactional database

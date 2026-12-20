@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "v1alpha1",
+  "subject": "git-shelf",
+  "tap": "homebrew-tap",
+  "observation": "matched",
+  "relationships": [
+    {
+      "from": "homebrew-tap",
+      "to": "git-shelf",
+      "kind": "distributes",
+      "evidence": [
+        {
+          "repository": "homebrew-tap",
+          "path": "Formula/git-shelf.rb",
+          "line": 2,
+          "sha256": "e3311ceba8c81276602c9d28d72a63241689e3628e623347d2b19e97d4d5e5b9",
+          "source": "Thingstead/git-shelf",
+          "tag": "v1.0.0",
+          "archive": "git-shelf.tar.gz"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "reference": "confirmed",
+    "installation": "unknown",
+    "publication": "unknown"
+  }
+}

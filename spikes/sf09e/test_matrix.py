@@ -37,3 +37,24 @@ class FilterTests(unittest.TestCase):
                            ("cliSHA256", "f"*64), ("status", "unsupported"),
                            ("status", "failed"), ("status", "pending")):
             self.assertFalse(eligible([dict(ROW, **{key: value})], SHA, REVIEW), key)
+
+    def test_missing_observations(self):
+        from spikes.sf09e.matrix import correlate
+        build = dict(ROW, secondCLI=ROW["cliSHA256"], secondArchive=ROW["archiveSHA256"],
+                     Q01="pass", Q02="pass", Q03="pass")
+        runtime = dict(ROW["gates"], target=TARGET, cliSHA256=ROW["cliSHA256"],
+                       controls={"socket": "SIGSYS", "connect": "SIGSYS"},
+                       networkAttempts=0, fixtureChanges=0, hookFired=False, cleanup="ok",
+                       refusedLaunchCount=0, mcp="parity", helpForms=5, hookVariants=2,
+                       recall=["unbound", "confirmed"], E01="denied", E08="byte-identical",
+                       E07=["backend-unavailable backend", "backend-unavailable network"],
+                       invocationMs={"clean": [1]*18, "planted": [2]*18})
+        cli = dict(sha256=ROW["cliSHA256"], elapsedMs=[1]*10, firstMs=1,
+                   medianNextNineMs=1, directLibraries=[], peakRSSBytes=123)
+        pack = dict(revision=SHA, target=TARGET.split("/"), cli=cli, offlineSHA256="d"*64)
+        self.assertEqual(correlate(build, runtime, pack)["Q10"], "pass")
+        for field in ("controls", "E01", "E07", "E08", "invocationMs"):
+            with self.subTest(field=field), self.assertRaises((KeyError, RuntimeError)):
+                correlate(build, {k: v for k, v in runtime.items() if k != field}, pack)
+        with self.assertRaisesRegex(RuntimeError, "unrelated"):
+            correlate(build, runtime, dict(pack, cli=dict(cli, sha256="e"*64)))

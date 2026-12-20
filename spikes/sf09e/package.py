@@ -15,7 +15,7 @@ from time import monotonic
 import zipfile
 import zlib
 
-from spikes.sf09a.run import EXT, WINDOWS, check, command, digest, inspect
+from spikes.sf09a.run import EXT, ROOT, WINDOWS, check, command, digest, inspect
 
 
 def identity(revision):
@@ -70,19 +70,25 @@ def extract(archive, dest, archive_sha, cli_sha):
     return path
 
 
+def verify_stamp(metadata, revision):
+    fields = {line.strip() for line in metadata.splitlines()}
+    check(f"build\tvcs.revision={revision}" in fields and "build\tvcs.modified=false" in fields,
+          "missing, dirty or stale Go VCS stamp")
+
+
 def build(revision, folder):
-    # Detached worktrees retain the same VCS metadata as the A01–08 recipe.
+    # Go can omit VCS stamps when .git is a worktree pointer. Use independent
+    # Git directories like the A-series Actions checkout. Never fetch a remote.
     source = folder / "src"
     binary = folder / ("thingstead-forge" + EXT)
     archive = folder / ("cli.zip" if WINDOWS else "cli.tar.gz")
-    command("git", "worktree", "add", "--quiet", "--detach", source, revision)
-    try:
-        check(command("git", "rev-parse", "HEAD", cwd=source) == revision and
-              not command("git", "status", "--porcelain", cwd=source), "build checkout")
-        command("go", "build", "-trimpath", "-mod=readonly", "-o", binary,
-                "./cmd/thingstead-forge", cwd=source)
-    finally:
-        command("git", "worktree", "remove", source)
+    command("git", "clone", "--quiet", "--local", "--no-hardlinks", "--no-checkout", ROOT, source)
+    command("git", "checkout", "--quiet", "--detach", revision, cwd=source)
+    check(command("git", "rev-parse", "HEAD", cwd=source) == revision and
+          not command("git", "status", "--porcelain", cwd=source), "build checkout")
+    command("go", "build", "-trimpath", "-mod=readonly", "-o", binary,
+            "./cmd/thingstead-forge", cwd=source)
+    verify_stamp(command("go", "version", "-m", binary), revision)
     create(binary, archive)
     return archive, digest(archive), digest(binary)
 
@@ -109,7 +115,7 @@ def run(revision, dest):
                 raise RuntimeError("accepted wrong digest")
         executable = extract(archive, dest, packed, cli)
         check(digest(executable) == cli, "staged digest")
-        result = dict(revision=revision, tree=tree, target=target.replace("\n", "/"),
+        result = dict(revision=revision, vcsRevision=revision, vcsModified=False, tree=tree, target=target.replace("\n", "/"),
                       image=os.getenv("ImageOS", "local"), imageVersion=os.getenv("ImageVersion"),
                       host=platform.platform(), cpu=platform.machine(), go=command("go", "version"),
                       cgo=command("go", "env", "CGO_ENABLED"), compiler=command("go", "env", "CC"),

@@ -27,7 +27,7 @@ Use the job log's attempt and revision to identify each observation.
 
 ## Evidence map
 
-- **Q01–03** compare two detached, clean source directories with the same
+- **Q01–03** compare two detached local clones with independent Git directories. Verify the embedded Go revision and clean stamp. Both builds share the same
   prepared dependency and Go caches. The test archives contain a single
   normalized regular executable. Inspect with readelf, otool/lipo or dumpbin.
   The A-series archives have different metadata. Correlate executable digests

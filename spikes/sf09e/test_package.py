@@ -6,13 +6,21 @@ import unittest
 import zipfile
 
 from spikes.sf09a.run import digest
-from spikes.sf09e.package import create, extract, identity
+from spikes.sf09e.package import create, extract, identity, verify_stamp
 
 
 class ArchiveTests(unittest.TestCase):
     def test_wrong_revision(self):
         with self.assertRaisesRegex(RuntimeError, "revision"):
             identity("0" * 40)
+
+    def test_embedded_identity(self):
+        revision = "a" * 40
+        clean = f"build\tvcs.revision={revision}\nbuild\tvcs.modified=false"
+        verify_stamp(clean, revision)
+        for data in ("", clean.replace(revision, "b"*40), clean.replace("false", "true")):
+            with self.assertRaises(RuntimeError):
+                verify_stamp(data, revision)
 
     def test_two_recipes(self):
         for ext, suffix in [("", ".tar.gz"), (".exe", ".zip")]:

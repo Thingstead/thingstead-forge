@@ -68,3 +68,5 @@ The final command prints a receipt like this one.
 Exit discards all simulated state. To withdraw the exercise, remove the
 driver, tests and this guide together. There is no remote tag, upload or
 live approval to undo.
+
+See the [SF-08D publication proposal](PUBLICATION.md) for the durable handoff, recovery rules and independent observation plan.

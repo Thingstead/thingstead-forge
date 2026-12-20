@@ -39,9 +39,11 @@ if apply(profile, 0, params, c.byref(error)) != 0:
     sys.exit(72)
 check = lib.sandbox_check
 check.argtypes = [c.c_int, c.c_char_p, c.c_int]
-for op in (b'network-inbound', b'network-outbound', b'network-bind', b'process-exec'):
+# The bare process-exec alias returns EINVAL from sandbox_check on macOS.
+for code, op in enumerate((b'network-inbound', b'network-outbound', b'network-bind',
+                           b'process-exec*', b'process-exec-interpreter'), 80):
     if check(os.getpid(), op, 0) != 1:
-        sys.exit(73)
+        sys.exit(code)
 for op in (b'file-read-data', b'file-write-data'):
     if check(os.getpid(), op, 1, c.c_char_p(os.fsencode(sys.argv[1]))) != 1:
         sys.exit(74)
@@ -67,7 +69,8 @@ def settings(work, fork):
     except (OSError, subprocess.TimeoutExpired):
         raise Unavailable("sandbox probe unavailable") from None
     if result.returncode:
-        category = {72: "application", 73: "network or exec", 74: "workspace", 75: "fork"}
+        category = {72: "application", 74: "workspace", 75: "fork", 80: "inbound",
+                    81: "outbound", 82: "bind", 83: "exec", 84: "interpreter"}
         reason = category.get(result.returncode, "startup")
         raise Unavailable(f"sandbox {reason} denied ({result.returncode})")
     return args, env, outside

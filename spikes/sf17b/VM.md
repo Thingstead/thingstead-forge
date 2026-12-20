@@ -78,3 +78,5 @@ itself cannot resolve this gap.
 **Handoff.** Only after independent M05–M08 acceptance can [SF-17C](../../docs/bootstrap/sf-17/handoff.md)
 repeat A and B on the exact main revision, bind the verified extracted CLI
 and complete Q01–Q12. A frozen Linux inventory remains unchanged.
+
+See the [observer feasibility spike](FEASIBILITY.md) for the decision criteria and STEAD handoff.

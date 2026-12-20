@@ -1,0 +1,98 @@
+[
+  {
+    "id": "M01",
+    "handoff": "SF-17A",
+    "action": "Verify the pinned main SHA, native ARM64 header, clean Go revision and verified extraction twice.",
+    "expect": "Q01–Q03 match two builds. Reject a substituted image, translated execution or a stale SHA."
+  },
+  {
+    "id": "M02",
+    "handoff": "SF-17A",
+    "action": "Start a disposable session with a new home, private temporary directory and workspace paths containing spaces.",
+    "expect": "Record unprivileged identity, supported OS build and explicit runtime dependencies. Reject elevated execution."
+  },
+  {
+    "id": "M03",
+    "handoff": "SF-17A",
+    "action": "Probe tool paths directly with the same policy as Forge and test an empty PATH alone as a negative control.",
+    "expect": "Only the enforced boundary qualifies. Go, Python, Node, mise, installed Forge and plugins remain unreachable."
+  },
+  {
+    "id": "M04",
+    "handoff": "SF-17A",
+    "action": "Plant synthetic credential and private descriptor controls outside the allowed view.",
+    "expect": "The observer confirms the parent can see both and the confined process receives neither. No secret values enter logs."
+  },
+  {
+    "id": "M05",
+    "handoff": "SF-17B",
+    "action": "Observe a controlled attempt against a disposable local listener from inside the boundary.",
+    "expect": "Correlate the denied attempt with the initiating process and timestamp. The listener receives no probe connection."
+  },
+  {
+    "id": "M06",
+    "handoff": "SF-17B",
+    "action": "Connect from the allowed control process, then disable the event observer in a separate trial.",
+    "expect": "The listener receives exactly the allowed control. A silent observer cannot prove zero attempts and blocks qualification."
+  },
+  {
+    "id": "M07",
+    "handoff": "SF-17B",
+    "action": "Read the allowed fixture and scratch then probe a private canary and forbidden workspace writes with the same policy.",
+    "expect": "Positive controls succeed, denied operations are observed independently and all fixture hashes remain unchanged."
+  },
+  {
+    "id": "M08",
+    "handoff": "SF-17B",
+    "action": "Delay policy activation, drop observation events or omit the process identity separately.",
+    "expect": "Block the run or mark it pending for incomplete observation. Never infer coverage from lack of output."
+  },
+  {
+    "id": "M09",
+    "handoff": "SF-17C",
+    "action": "Run five help forms and repeated discovery from the extracted CLI under both hook variants.",
+    "expect": "Q04 and discovery match the Linux contract. No unexpected stderr, installation or hook."
+  },
+  {
+    "id": "M10",
+    "handoff": "SF-17C",
+    "action": "Explain the matching formula twice and compare complete SF-04 output before and after relocation.",
+    "expect": "Q05 returns stable evidence, no absolute path leakage and unchanged checkouts."
+  },
+  {
+    "id": "M11",
+    "handoff": "SF-17C",
+    "action": "Recall D-001 unbound and with matching bindings using only the copied knowledge fixture.",
+    "expect": "Q06 matches both SF-07 examples and restores no execution grants."
+  },
+  {
+    "id": "M12",
+    "handoff": "SF-17C",
+    "action": "Initialize, list and call the read-only MCP tool then close stdin.",
+    "expect": "Q07 matches the CLI observation with no out-of-scope evidence, trailing messages or surviving processes."
+  },
+  {
+    "id": "M13",
+    "handoff": "SF-17C",
+    "action": "Correlate all command sessions with the independent network observer and filesystem snapshots.",
+    "expect": "Q08 shows zero Forge attempts, zero startup markers and no unexpected writes. A denied Forge attempt fails."
+  },
+  {
+    "id": "M14",
+    "handoff": "SF-17C",
+    "action": "Repeat replacement, missing backend and missing network guarantee conditions, then cancel a controlled session.",
+    "expect": "Q09 observes zero unauthorized launches, byte-identical built-in fallback and confirmed cleanup. Quarantine any survivor."
+  },
+  {
+    "id": "M15",
+    "handoff": "SF-17C",
+    "action": "Join A01–A08 measurements and all 40 prior case dispositions to this candidate.",
+    "expect": "Q10 and Q11 require exact executable identity, ten launch observations, offline build, removal evidence and honest mode labels."
+  },
+  {
+    "id": "M16",
+    "handoff": "SF-17C",
+    "action": "Submit a complete reviewed row, then repeat with missing evidence, changed bytes and a late result.",
+    "expect": "Q12 admits only a complete main record with matching independent pins. Late qualification cannot change a frozen release."
+  }
+]

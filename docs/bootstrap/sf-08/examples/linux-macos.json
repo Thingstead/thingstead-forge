@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "v1alpha1",
+  "product": "thingstead-forge",
+  "version": "0.1.0-alpha.1",
+  "channel": "alpha",
+  "source": {
+    "repository": "Thingstead/thingstead-forge",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "toolchain": {
+    "go": "1.26.12"
+  },
+  "recipeSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "artifacts": [
+    {
+      "kind": "binary",
+      "os": "linux",
+      "architecture": "amd64",
+      "qualificationSha256": "5555555555555555555555555555555555555555555555555555555555555555",
+      "executableSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "filename": "thingstead-forge_0.1.0-alpha.1_linux_amd64.tar.gz",
+      "bytes": 6612700,
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "kind": "binary",
+      "os": "darwin",
+      "architecture": "arm64",
+      "qualificationSha256": "6666666666666666666666666666666666666666666666666666666666666666",
+      "executableSha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "filename": "thingstead-forge_0.1.0-alpha.1_darwin_arm64.tar.gz",
+      "bytes": 6394700,
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "kind": "source",
+      "filename": "thingstead-forge_0.1.0-alpha.1_source.tar.gz",
+      "bytes": 345678,
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "kind": "source-offline",
+      "filename": "thingstead-forge_0.1.0-alpha.1_source-offline.tar.gz",
+      "bytes": 26123456,
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ]
+}

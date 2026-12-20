@@ -33,6 +33,8 @@ References include the [Go race detector](https://go.dev/doc/articles/race_detec
 
 ## Offline source bundle
 
+See the [preview specification](sf-08/README.md) and [tooling assessment](sf-08/tooling.md) for proposed release packaging and independent verification.
+
 [SF-08](https://github.com/Thingstead/thingstead-forge/issues/8) applies [D19](../decisions/D19-hybrid-dependencies.md). From a trusted checkout of the exact candidate, follow [dependency preparation](../../CONTRIBUTING.md#run-the-offline-go-slice). Generate a separate archive from HEAD with the following commands.
 
 ```sh

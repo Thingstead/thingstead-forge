@@ -1,0 +1,290 @@
+[
+  {
+    "id": "R01",
+    "handoff": "SF-08A",
+    "action": "Resolve v0.1.0-alpha.1 against a clean pinned checkout and embedded build identity.",
+    "expect": "Record the full revision, clean stamp and version 0.1.0-alpha.1 without the tag prefix."
+  },
+  {
+    "id": "R02",
+    "handoff": "SF-08A",
+    "action": "Try a leading zero, alpha.0, stable tag, build metadata and malformed version separately.",
+    "expect": "Reject each before build or tag creation."
+  },
+  {
+    "id": "R03",
+    "handoff": "SF-08A",
+    "action": "Change HEAD after selection, dirty the checkout and omit the embedded revision in separate trials.",
+    "expect": "Reject every trial and retain no eligible candidate."
+  },
+  {
+    "id": "R04",
+    "handoff": "SF-08A",
+    "action": "Present a reviewed Linux row from a prior revision or with swapped digest pins.",
+    "expect": "Reject both and require refreshed evidence at the intended revision."
+  },
+  {
+    "id": "R05",
+    "handoff": "SF-08A",
+    "action": "Offer a Windows ZIP and a simulated-only macOS row separately.",
+    "expect": "Exclude both from the eligible set and reject any manifest listing either."
+  },
+  {
+    "id": "R06",
+    "handoff": "SF-08A",
+    "action": "Provide no qualified core or two conflicting reviewed rows for the sole target.",
+    "expect": "Block candidate creation and report the missing or ambiguous target."
+  },
+  {
+    "id": "R07",
+    "handoff": "SF-08A",
+    "action": "Supply qualified Linux alone, then qualified Linux and macOS before freeze.",
+    "expect": "Select exactly the reviewed subset in canonical order and require final distribution tests for each."
+  },
+  {
+    "id": "R08",
+    "handoff": "SF-08A",
+    "action": "Add a newly qualified target after the approved set freezes.",
+    "expect": "Preserve the frozen inventory. Defer the target or invalidate approval and restart candidate verification."
+  },
+  {
+    "id": "P01",
+    "handoff": "SF-08A",
+    "action": "Build twice from independent clean clones of the same pinned revision with the same recipe.",
+    "expect": "Match executable and unsigned archive hashes and the embedded clean revision."
+  },
+  {
+    "id": "P02",
+    "handoff": "SF-08A",
+    "action": "Vary checkout location, filesystem timestamps, user IDs and source traversal order.",
+    "expect": "Normalized member paths, modes, owners, timestamps and compression produce identical bytes."
+  },
+  {
+    "id": "P03",
+    "handoff": "SF-08A",
+    "action": "Inspect a native archive and verify each member against the packaging inventory.",
+    "expect": "Exactly one product root contains the CLI, license, notices and installation guide with expected modes."
+  },
+  {
+    "id": "P04",
+    "handoff": "SF-08A",
+    "action": "Inject traversal, absolute paths, a link, duplicate member and an unexpected file separately.",
+    "expect": "Reject each inventory before extraction. No write outside staging."
+  },
+  {
+    "id": "P05",
+    "handoff": "SF-08A",
+    "action": "Flip an archive byte and separately substitute an extracted executable.",
+    "expect": "Reject at the respective digest boundary before unpacking or execution."
+  },
+  {
+    "id": "P06",
+    "handoff": "SF-08A",
+    "action": "Validate both example inventories and compare artifact filenames to manifest version and target.",
+    "expect": "Accept consistent examples structurally. Reject a well-formed filename naming another version."
+  },
+  {
+    "id": "P07",
+    "handoff": "SF-08A",
+    "action": "Insert an unknown field, duplicate key, invalid digest, repeated target or missing source entry separately.",
+    "expect": "Reject each document and grant no authority."
+  },
+  {
+    "id": "P08",
+    "handoff": "SF-08A",
+    "action": "Generate SHA256SUMS twice and inject a missing, extra or duplicated line separately.",
+    "expect": "Match canonical bytes covering every archive and manifest once. Reject each altered list."
+  },
+  {
+    "id": "S01",
+    "handoff": "SF-08A",
+    "action": "Export ordinary source from the chosen commit with unrelated local files present outside the checkout.",
+    "expect": "Inventory matches the committed export without local state, VCS metadata or generated vendor."
+  },
+  {
+    "id": "S02",
+    "handoff": "SF-08A",
+    "action": "Generate the offline tree twice from the same ordinary export and verified module cache.",
+    "expect": "Base files agree byte for byte. Only reviewed vendor content differs from ordinary source. Repeated offline archives match."
+  },
+  {
+    "id": "S03",
+    "handoff": "SF-08A",
+    "action": "Alter a pinned module checksum and separately introduce go.mod or go.sum drift.",
+    "expect": "Preparation fails before packaging, with no direct fallback or rewritten pins."
+  },
+  {
+    "id": "S04",
+    "handoff": "SF-08A",
+    "action": "Remove a module license or applicable third-party notice separately.",
+    "expect": "Block both candidates and report the affected inventory entry."
+  },
+  {
+    "id": "S05",
+    "handoff": "SF-08B",
+    "action": "Check both source digests before extracting on each advertised native target.",
+    "expect": "Safe inventories and expected root names match. A corrupted bundle is rejected before extraction."
+  },
+  {
+    "id": "S06",
+    "handoff": "SF-08B",
+    "action": "Start without shared caches on an egress-denied host with the documented Go toolchain.",
+    "expect": "Vendored build and uncached tests pass. Record zero module downloads or connection attempts."
+  },
+  {
+    "id": "S07",
+    "handoff": "SF-08B",
+    "action": "Remove a required vendored package and separately simulate a registry request.",
+    "expect": "Fail the incomplete build and detect the controlled request. No online repair."
+  },
+  {
+    "id": "S08",
+    "handoff": "SF-08B",
+    "action": "Run the contributor examples and MCP help using the offline-built CLI.",
+    "expect": "Match the documented outputs without a provider or installed Forge. Keep the source tree unchanged."
+  },
+  {
+    "id": "V01",
+    "handoff": "SF-08B",
+    "action": "Use an independent clean native runner to check the frozen inventory, digests and OS header of each target.",
+    "expect": "Only matching extracted binaries run. Reject a wrong architecture before execution."
+  },
+  {
+    "id": "V02",
+    "handoff": "SF-08B",
+    "action": "Run all five help forms under a path containing spaces with no development tools installed or reachable.",
+    "expect": "Each exits zero with correct usage and empty stderr."
+  },
+  {
+    "id": "V03",
+    "handoff": "SF-08B",
+    "action": "Repeat discovery with the SF-05 mixed practices and conflicting lock fixtures.",
+    "expect": "Match identities, ambiguous Node tooling and separate .NET evidence. A reviewed path override resolves selection while preserving conflict history. No hook fires."
+  },
+  {
+    "id": "V04",
+    "handoff": "SF-08B",
+    "action": "Explain the SF-04 matching formula then replace the URL with an unrelated producer.",
+    "expect": "The expected relationship appears only for the matching source. No implied installation or publication."
+  },
+  {
+    "id": "V05",
+    "handoff": "SF-08B",
+    "action": "Initialize the SF-06 stdio session, list and call the tool, then close stdin.",
+    "expect": "Match CLI evidence and scope, reject sibling disclosure and leave no trailing frames or processes."
+  },
+  {
+    "id": "V06",
+    "handoff": "SF-08B",
+    "action": "Remove derived state and relocate knowledge. Repeat unbound, rebound, changed and deleted formula cases.",
+    "expect": "Match SF-07 outcomes and restore no grants. Together with V03 cover all four M1 demo rows."
+  },
+  {
+    "id": "V07",
+    "handoff": "SF-08B",
+    "action": "Repeat the command suite with and without a startup hook, a monitored denial boundary and a controlled connection.",
+    "expect": "Detect the control and record zero Forge attempts, writes, hook executions or survivors."
+  },
+  {
+    "id": "V08",
+    "handoff": "SF-08B",
+    "action": "Present the final signed or otherwise transformed distribution bytes with only pre-transform evidence.",
+    "expect": "Reject stale evidence. Repeat integrity, launch and user-path checks on the final bytes before acceptance."
+  },
+  {
+    "id": "G01",
+    "handoff": "SF-08C",
+    "action": "Run the entire approval and publication rehearsal against a local recorder with synthetic identities.",
+    "expect": "No network, real token, remote tag, public upload or approval is created."
+  },
+  {
+    "id": "G02",
+    "handoff": "SF-08C",
+    "action": "Request publication from a PR job, fork or untrusted branch separately.",
+    "expect": "No write capability or release secrets reach those jobs. Reject all requests."
+  },
+  {
+    "id": "G03",
+    "handoff": "SF-08C",
+    "action": "Present a candidate-supplied policy, self-approval or an unknown approver.",
+    "expect": "Ignore candidate policy and reject authorization outside the trusted maintainer set."
+  },
+  {
+    "id": "G04",
+    "handoff": "SF-08C",
+    "action": "Remove approval, revoke it or replay it against a different candidate.",
+    "expect": "Deny every write and record the reason without sensitive data."
+  },
+  {
+    "id": "G05",
+    "handoff": "SF-08C",
+    "action": "Change tag, commit, target set, notes, evidence, manifest, checksums or one asset independently after approval.",
+    "expect": "Invalidate authorization for every change. Require a new review of the exact candidate."
+  },
+  {
+    "id": "G06",
+    "handoff": "SF-08C",
+    "action": "Substitute a mutable artifact reference or attempt a rebuild in the simulated publisher.",
+    "expect": "Reject before writing. Publisher accepts only the immutable approved inventory."
+  },
+  {
+    "id": "G07",
+    "handoff": "SF-08C",
+    "action": "Reserve an already used version or race two simulated publishers for the same tag.",
+    "expect": "Existing versions remain untouched. At most one publisher acquires the reservation."
+  },
+  {
+    "id": "G08",
+    "handoff": "SF-08C",
+    "action": "Approve a complete synthetic tuple and exercise the separate publisher against the recorder.",
+    "expect": "Record the exact tag, commit and asset bytes once. No build step or permission inheritance."
+  },
+  {
+    "id": "O01",
+    "handoff": "SF-08D",
+    "action": "Compare the staged release with the approved asset list before making it visible.",
+    "expect": "Reject missing, extra or renamed managed assets and a mismatched tag target."
+  },
+  {
+    "id": "O02",
+    "handoff": "SF-08D",
+    "action": "Simulate an interrupted upload with an unknown outcome.",
+    "expect": "Read back the draft and reconcile identity before retry. Never overwrite conflicting bytes."
+  },
+  {
+    "id": "O03",
+    "handoff": "SF-08D",
+    "action": "Retrieve every published managed asset in a fresh directory through the advertised download path.",
+    "expect": "Match approved names, lengths and trusted hashes, including manifest and checksum list."
+  },
+  {
+    "id": "O04",
+    "handoff": "SF-08D",
+    "action": "Replace a download and its adjacent checksum list together.",
+    "expect": "Detect mismatch against the independent approved record. Stop before extraction."
+  },
+  {
+    "id": "O05",
+    "handoff": "SF-08D",
+    "action": "Replay native offline smoke tests on every downloaded target.",
+    "expect": "All V-series command outcomes and runtime controls agree with the approved candidate."
+  },
+  {
+    "id": "O06",
+    "handoff": "SF-08D",
+    "action": "Rebuild and test the downloaded offline source with fresh caches and network denied.",
+    "expect": "S-series source, notice and offline acceptance results agree with the reviewed inventory."
+  },
+  {
+    "id": "O07",
+    "handoff": "SF-08D",
+    "action": "Induce a post-publication verification failure and simulate a correction.",
+    "expect": "Flag the affected preview, preserve evidence, withdraw the recommendation and require a new version. Never retag."
+  },
+  {
+    "id": "O08",
+    "handoff": "SF-08D",
+    "action": "Record a successful observation and run the optional retrospective with it enabled and disabled.",
+    "expect": "Link exact downloads and verification results to the release. Neither mode changes approval or future policy."
+  }
+]

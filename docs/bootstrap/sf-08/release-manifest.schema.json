@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Thingstead Forge alpha release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "product",
+    "version",
+    "channel",
+    "source",
+    "toolchain",
+    "recipeSha256",
+    "artifacts"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "v1alpha1"
+    },
+    "product": {
+      "const": "thingstead-forge"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-alpha\\.[1-9][0-9]*(?![\\s\\S])"
+    },
+    "channel": {
+      "const": "alpha"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision"
+      ],
+      "properties": {
+        "repository": {
+          "const": "Thingstead/thingstead-forge"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}(?![\\s\\S])"
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "go"
+      ],
+      "properties": {
+        "go": {
+          "const": "1.26.12"
+        }
+      }
+    },
+    "recipeSha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "artifacts": {
+      "type": "array",
+      "oneOf": [
+        {
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/linux"
+            },
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "$ref": "#/$defs/offline"
+            }
+          ]
+        },
+        {
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/mac"
+            },
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "$ref": "#/$defs/offline"
+            }
+          ]
+        },
+        {
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/linux"
+            },
+            {
+              "$ref": "#/$defs/mac"
+            },
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "$ref": "#/$defs/offline"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "linux": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "os",
+        "architecture",
+        "qualificationSha256",
+        "executableSha256",
+        "filename",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "binary"
+        },
+        "os": {
+          "const": "linux"
+        },
+        "architecture": {
+          "const": "amd64"
+        },
+        "qualificationSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "executableSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "filename": {
+          "type": "string",
+          "pattern": "^thingstead-forge_(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-alpha\\.[1-9][0-9]*_linux_amd64\\.tar\\.gz(?![\\s\\S])"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "mac": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "os",
+        "architecture",
+        "qualificationSha256",
+        "executableSha256",
+        "filename",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "binary"
+        },
+        "os": {
+          "const": "darwin"
+        },
+        "architecture": {
+          "const": "arm64"
+        },
+        "qualificationSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "executableSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "filename": {
+          "type": "string",
+          "pattern": "^thingstead-forge_(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-alpha\\.[1-9][0-9]*_darwin_arm64\\.tar\\.gz(?![\\s\\S])"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "filename",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "source"
+        },
+        "filename": {
+          "type": "string",
+          "pattern": "^thingstead-forge_(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-alpha\\.[1-9][0-9]*_source\\.tar\\.gz(?![\\s\\S])"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "offline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "filename",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "const": "source-offline"
+        },
+        "filename": {
+          "type": "string",
+          "pattern": "^thingstead-forge_(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-alpha\\.[1-9][0-9]*_source-offline\\.tar\\.gz(?![\\s\\S])"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

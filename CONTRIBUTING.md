@@ -70,3 +70,30 @@ touch "$out/app/web/package-lock.json" "$out/app/web/pnpm-lock.yaml"
 The first run reports ambiguity. Compare the second with the [expected JSON](docs/bootstrap/sf-05/resolved.json). The reviewed override selects pnpm while preserving both observations and the conflict. Repeat `--repo ID=PATH` for separate checkouts. Supply only a trusted regular JSON profile outside every checkout, up to 1 MiB.
 
 Exit 0 means observation completed, even if a decision is blocked or ambiguous. Exit 2 indicates invalid arguments or profile data. Exit 3 indicates unsafe access or I/O failure. Exit 4 includes partial results and diagnostics. No decision authorizes execution. See the [SF-05 contract](docs/bootstrap/sf-05/README.md) for bounds and the [handoff](docs/bootstrap/sf-05/handoff.md) for acceptance steps.
+
+## Compare an explanation over stdio
+
+Use the same binary, formula and directories from the offline Go example. Launch the server in a terminal.
+
+```sh
+"$out/thingstead-forge" mcp serve git-shelf \
+  --repo "git-shelf=$out/git-shelf" --repo "homebrew-tap=$out/homebrew-tap" \
+  --source Thingstead/git-shelf
+```
+
+The server waits silently for a client. Paste each JSON line separately, press Return and wait for its reply.
+
+```jsonl
+{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"demo","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"demo","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}},"name":"forge_explain","arguments":{"subject":"git-shelf"}}}
+```
+
+Compare the second reply’s `result.structuredContent` and the JSON inside `result.content[0].text` with the [CLI result](docs/bootstrap/sf-04/matched.json). Only the literal reference is confirmed. Repeat the second request with ID 3 and change just the subject to `private-service`. Expect `Explanation unavailable.` whether that sibling exists or not. Press Ctrl-D on an empty line to close the session. To change the authorized pair, start a new server.
+
+Run the [SF-06 cases](docs/bootstrap/sf-06/README.md) and SF-04 mappings as a nonprivileged user. The permission test requires a real access denial. For D06, independently deny and verify inbound and outbound networking on the host before running the tests. Disabling the module proxy alone only prevents module downloads.
+
+```sh
+go test -count=1 -v ./internal/transport/mcp -run '^(TestStdio|TestParity)$'
+```
+
+The SDK client and raw stdio tests exercise both protocol versions. The matrix repeats with new directories and reversed bindings. The [handoff](docs/bootstrap/sf-06/handoff.md) describes the separate discovery regression and acceptance evidence.

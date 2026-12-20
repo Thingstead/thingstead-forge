@@ -39,6 +39,32 @@ only in individual mode. The machine owner remains the local trust root.
 No binding, no eligible reviewer or unreadable policy means no dispatch.
 A candidate cannot choose policy. Thingstead remains in organization mode.
 
+## Exercise Increment I locally
+
+Run `go test -count=1 -v ./internal/approval` from the repository root.
+The tests use synthetic identities and trusted time. The internal Go function
+`approval.Evaluate` expects a resolver to authenticate both actors and supply
+one current binding for the exact host, installation, tenant and repository.
+The resolver also supplies the complete delegation chain for this submission.
+Each worker needs one valid incoming link for the submission audience. Links
+can arrive in any order and expire at the stated Unix second.
+
+For example, when Ari delegates to W, the result preserves W as submitter
+and Ari as initiator. In individual mode Ari can confirm. In organization
+mode even Ari's second login fails the distinct-human check. If Bo is an
+eligible independent reviewer, Bo can confirm.
+
+| Result | Meaning at this stage |
+|---|---|
+| `approved` | The identities satisfy policy. Evidence checks and a human decision remain separate. |
+| `reject` | The binding, sponsorship or supplied reviewer fails policy. Missing and foreign bindings return the same reason. |
+| `hold` | Trusted facts or a suitable reviewer are unavailable. Never switch to individual mode to proceed. |
+
+Only successful results carry identity details. The evaluator has no clock,
+storage or network access and creates no claim or audit record. The CLI and
+publication simulator do not call it. Authentication, evidence verification
+and durable recording remain outside this increment.
+
 ## Records and invariants
 
 | Record | Required fields and constraints |

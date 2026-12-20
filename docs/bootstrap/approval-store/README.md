@@ -65,6 +65,41 @@ storage or network access and creates no claim or audit record. The CLI and
 publication simulator do not call it. Authentication, evidence verification
 and durable recording remain outside this increment.
 
+## Exercise Increment E locally
+
+Run `go test -count=1 -v ./internal/approval` for the identity and evidence
+cases. Start with an empty in-memory `ReviewStore` for each trial. Supply
+the eight original files, freeze, observation and exact notes separately
+from the trusted verifier's pins. Only the synthetic test resolver can
+supply the protected facts in this exercise. Never derive the trusted
+pins from a submission in a real adapter.
+
+1. **Submit.** W submits for Ari with key K. After identity checks and
+   verified readback, the pending receipt identifies the request and exact
+   presentation. Retrying K returns the same receipt. A partial upload
+   waits. A changed file or different notes under K fail review.
+2. **Review.** Check the presentation bytes including the final LF. Resolve
+   the notes and other evidence by digest. In individual mode Ari reviews
+   W's submission. In organization mode Bo reviews it. The named reviewer
+   must authenticate against this request, presentation and challenge.
+3. **Decide.** Reload current policy and evidence before accepting a grant
+   or denial. A change to the reviewed tuple requires a new presentation.
+   A denial stays terminal even if a later confirmation requests approval.
+
+The pilot qualifies a principal by URL query escaping its issuer and
+subject separately and joining them with a colon. To reproduce the
+delegation digest, sort links by qualified recipient and encode each
+with `from`, `to`, `audience`, `issuedAt` and `expiresAt` in the canonical
+array. Scope is checked on every link and appears in the presentation.
+The Go encoding test uses a fixed request ID and a digest computed
+independently with the Python rehearsal encoder.
+
+The model trusts synthetic authentication, qualification and object
+readback results. It cannot establish those facts itself. Discarding the
+store ends the trial. A receipt confers no release authority. Durable
+storage, restart recovery, version claims and publisher effects remain
+outside this exercise.
+
 ## Records and invariants
 
 | Record | Required fields and constraints |

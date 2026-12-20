@@ -49,13 +49,46 @@ func equal(t *testing.T, got, want any) {
 	}
 }
 
-func TestStdio(t *testing.T) {
+func buildForge(t *testing.T) string {
 	bin := filepath.Join(t.TempDir(), "forge")
 	build := exec.CommandContext(t.Context(), "go", "build", "-o", bin, "../../../cmd/thingstead-forge")
 	build.Env = append(os.Environ(), "GOTOOLCHAIN=local", "GOPROXY=off", "GOWORK=off")
 	if b, err := build.CombinedOutput(); err != nil {
 		t.Fatalf("build: %v %s", err, b)
 	}
+	return bin
+}
+
+func resultSchema(t *testing.T) *jsonschema.Resolved {
+	var schema jsonschema.Schema
+	check(t, json.Unmarshal(read(t, "sf-04/result.schema.json"), &schema))
+	resolved, err := schema.Resolve(nil)
+	check(t, err)
+	return resolved
+}
+
+func toolDefinition(t *testing.T) any {
+	definition := parse(t, read(t, "sf-06/tool-definition.json")).(map[string]any)
+	definition["inputSchema"] = parse(t, read(t, "sf-06/tool-input.schema.json"))
+	definition["outputSchema"] = parse(t, read(t, "sf-04/result.schema.json"))
+	return definition
+}
+
+func invalidArguments() []string {
+	return []string{`{}`,
+		`null`,
+		`[]`,
+		`{"subject":null}`,
+		`{"Subject":"git-shelf"}`,
+		`{"subject":"A"}`,
+		`{"subject":"git-shelf\n"}`,
+		`{"subject":"` + strings.Repeat("a", 64) + `"}`,
+		`{"subject":"CANARY","subject":"git-shelf"}`,
+		`{"subject":"git-shelf","\u0073ubject":"git-shelf"}`}
+}
+
+func TestStdio(t *testing.T) {
+	bin := buildForge(t)
 	t.Run("launch", func(t *testing.T) { launch(t, bin) })
 	var fixtures []struct{ ID, Formula string }
 	check(t, json.Unmarshal(read(t, "sf-04/cases.json"), &fixtures))
@@ -63,10 +96,7 @@ func TestStdio(t *testing.T) {
 	for _, f := range fixtures {
 		formulas[f.ID] = f.Formula
 	}
-	var schema jsonschema.Schema
-	check(t, json.Unmarshal(read(t, "sf-04/result.schema.json"), &schema))
-	resolved, err := schema.Resolve(nil)
-	check(t, err)
+	resolved := resultSchema(t)
 	for _, version := range []string{"2026-07-28", "2025-11-25"} {
 		t.Run(version, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
@@ -102,12 +132,9 @@ func TestStdio(t *testing.T) {
 			check(t, err)
 			equal(t, list.NextCursor, "")
 			equal(t, len(list.Tools), 1)
-			definition := parse(t, read(t, "sf-06/tool-definition.json")).(map[string]any)
-			definition["inputSchema"] = parse(t, read(t, "sf-06/tool-input.schema.json"))
-			definition["outputSchema"] = parse(t, read(t, "sf-04/result.schema.json"))
 			got, err := json.Marshal(list.Tools[0])
 			check(t, err)
-			equal(t, parse(t, got), definition)
+			equal(t, parse(t, got), toolDefinition(t))
 			call := func(args string) *sdk.CallToolResult {
 				t.Helper()
 				r, err := session.CallTool(ctx, &sdk.CallToolParams{Name: "forge_explain", Arguments: json.RawMessage(args), Meta: sdk.Meta{"roots": []string{"CANARY"}}})
@@ -147,7 +174,7 @@ func TestStdio(t *testing.T) {
 				}
 			}
 			parity(golden)
-			for _, a := range []string{`{}`, `null`, `[]`, `{"subject":null}`, `{"Subject":"git-shelf"}`, `{"subject":"A"}`, `{"subject":"git-shelf\n"}`, `{"subject":"` + strings.Repeat("a", 64) + `"}`, `{"subject":"CANARY","subject":"git-shelf"}`, `{"subject":"git-shelf","\u0073ubject":"git-shelf"}`} {
+			for _, a := range invalidArguments() {
 				reject(a, "Invalid arguments.")
 			}
 			for _, key := range []string{"path", "roots", "repo", "source"} {
@@ -187,6 +214,8 @@ func TestStdio(t *testing.T) {
 	}
 }
 
+const meta = `{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}`
+
 func rawFrames(t *testing.T, bin string, args []string) {
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
@@ -200,7 +229,7 @@ func rawFrames(t *testing.T, bin string, args []string) {
 	check(t, err)
 	check(t, cmd.Start())
 	lines := bufio.NewScanner(out)
-	const meta = `{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}`
+
 	// Neither an unknown notification nor an ID-less tool request gets a
 	// response. A stray frame would displace the parse error below.
 	for _, notice := range []string{

@@ -10,6 +10,16 @@ from tools.sf08 import packaging, verify as v
 
 
 class Integrity(unittest.TestCase):
+    def test_offline_evidence_includes_approval(self):
+        prefix = "ok\tgithub.com/Thingstead/thingstead-forge/internal/"
+        others = [f"{prefix}{name}\t0.100s" for name in v.PACKAGES if name != "approval"]
+        approval = f"{prefix}approval\t0.100s"
+        with self.assertRaisesRegex(RuntimeError, "missing or repeated"):
+            v.test_evidence(others)
+        v.test_evidence([*others, approval])
+        with self.assertRaisesRegex(RuntimeError, "missing or repeated"):
+            v.test_evidence([*others, approval, approval])
+
     def test_s05_verify_before_unpack(self):
         payload = packaging.pack("root", {"file": (0o644, b"hello")})
         self.assertEqual(v.members(payload, v.sha(payload), "root"), {"file": (0o644, b"hello")})

@@ -2,9 +2,19 @@ name: SF-09 qualification
 on:
   pull_request:
     paths:
+      - 'cmd/**'
+      - 'internal/**'
+      - 'go.mod'
+      - 'go.sum'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - 'tools/**'
       - 'spikes/sf09*/**'
-      - 'docs/bootstrap/sf-09/**'
-      - '.github/workflows/sf09c.yml'
+      - 'docs/bootstrap/sf-*/**'
+      - 'docs/decisions/**'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -12,23 +22,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest]
+        os: [macos-latest, ubuntu-latest, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
       GOTOOLCHAIN: local
       GOWORK: 'off'
       GOPROXY: 'off'
       GONOPROXY: none
       # The scratch image requires a static CLI. The two catalog builds
       # override this independently for their respective drivers.
-      CGO_ENABLED: ${{ matrix.os == 'ubuntu-latest' && '0' || '1' }}
+      CGO_ENABLED: ${{ matrix.os == 'macos-latest' && '1' || '0' }}
       UV_MANAGED_PYTHON: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ env.EXPECTED_SHA }}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: go.mod
@@ -39,17 +53,33 @@ jobs:
           enable-cache: false
       - name: Prepare locked test inputs
         id: prepare
+        shell: bash
         env:
           GOPROXY: https://proxy.golang.org
           GOSUMDB: sum.golang.org
         run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
           uv sync --frozen --python 3.13
           go mod download
           go mod verify
           export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
           (cd spikes/sf09a/catalog && export GOMODCACHE="$CATALOG_CACHE" && go mod download && go mod verify)
           git diff --exit-code HEAD
+      - name: Locate native Windows header inspector
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (!$vs) { throw "Missing C++ tools" }
+          $bin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$bin) { throw "Missing dumpbin" }
+          $bin.DirectoryName >> $env:GITHUB_PATH
+      - name: Exercise archive and promotion rejection controls
+        shell: bash
+        run: |
+          uv run --offline --frozen python -m unittest spikes.sf09e.test_package spikes.sf09e.test_matrix spikes.sf09e.test_platforms
       - name: Verify admission and standalone fallback
+        if: runner.os != 'Windows'
         run: |
           .venv/bin/python -m unittest spikes.sf09d.test_admission spikes.sf09d.test_isolation
           .venv/bin/python -m spikes.sf09d.run
@@ -68,7 +98,7 @@ jobs:
         if: runner.os == 'macOS'
         run: .venv/bin/python -m spikes.sf09d.run --require-native
       - name: Replay packaging, catalog and simulated wire cases
-        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        if: ${{ !cancelled() && runner.os != 'Windows' && steps.prepare.outcome == 'success' }}
         run: |
           export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
           .venv/bin/python spikes/sf09a/run.py > "$RUNNER_TEMP/pack.json"
@@ -85,3 +115,13 @@ jobs:
               raise SystemExit("scratch CLI differs from extracted CLI")
           print("Verified CLI SHA-256", digest)
           PYTHON
+      - name: Check the standalone Linux harness
+        if: runner.os == 'Linux'
+        run: |
+          .venv/bin/python -m unittest spikes.sf09e.linux.test_session spikes.sf09e.linux.test_stage
+          .venv/bin/python -m spikes.sf09e.linux.check --self-test
+      - name: Verify native archive identity and observe extracted CLI
+        shell: bash
+        run: |
+          export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
+          uv run --offline --frozen python -m spikes.sf09e.run "$EXPECTED_SHA"

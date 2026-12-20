@@ -108,10 +108,22 @@ func (p pinnedRoot) current() (directory, bool) {
 }
 
 // FormulaRoots owns the two directory handles for an explanation scope.
-type FormulaRoots struct{ producer, tap pinnedRoot }
+type FormulaRoots struct {
+	producer, tap pinnedRoot
+	exclude       *KnowledgeRoot
+}
 
 // BindFormula checks both roots without inspecting any checkout contents.
 func BindFormula(producer, tap string) (*FormulaRoots, error) {
+	return BindFormulaOutside(producer, tap, nil)
+}
+
+// BindFormulaOutside distinguishes a known overlap from a missing or
+// unreadable checkout when recovery requires three disjoint directories.
+func BindFormulaOutside(producer, tap string, exclude *KnowledgeRoot) (*FormulaRoots, error) {
+	if exclude != nil && exclude.overlap(producer, tap) {
+		return nil, ErrOverlap
+	}
 	if !supported {
 		return nil, errUnsafe
 	}
@@ -124,7 +136,7 @@ func BindFormula(producer, tap string) (*FormulaRoots, error) {
 		p.root.Close()
 		return nil, err
 	}
-	roots := &FormulaRoots{p, t}
+	roots := &FormulaRoots{p, t, exclude}
 	if !roots.current() {
 		roots.Close()
 		return nil, errUnsafe
@@ -142,7 +154,14 @@ func (r *FormulaRoots) current() bool {
 		return false
 	}
 	t, ok := r.tap.current()
-	return ok && !overlaps(p, t) && !overlaps(t, p)
+	if !ok || overlaps(p, t) || overlaps(t, p) {
+		return false
+	}
+	if r.exclude == nil {
+		return true
+	}
+	k, ok := r.exclude.current()
+	return ok && !overlaps(k, p) && !overlaps(p, k) && !overlaps(k, t) && !overlaps(t, k)
 }
 
 type openFormula func(string, int, os.FileMode) (*os.File, error)

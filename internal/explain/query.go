@@ -58,6 +58,12 @@ type Scope struct {
 // Bind fixes the roles and asserted source for one launch without reading a formula.
 // The caller must close the scope when all queries have finished.
 func Bind(subject, source string, roots map[string]string) (*Scope, error) {
+	return BindOutside(subject, source, roots, nil)
+}
+
+// BindOutside additionally excludes the recovery caller's knowledge tree.
+// The caller keeps the exclusion pinned until the scope is closed.
+func BindOutside(subject, source string, roots map[string]string, exclude *workspace.KnowledgeRoot) (*Scope, error) {
 	if len(roots) != 2 || roots[subject] == "" || !homebrew.ValidSource(source) {
 		return nil, ErrInvalidQuery
 	}
@@ -70,7 +76,10 @@ func Bind(subject, source string, roots map[string]string) (*Scope, error) {
 			tap = name
 		}
 	}
-	reader, err := workspace.BindFormula(roots[subject], roots[tap])
+	reader, err := workspace.BindFormulaOutside(roots[subject], roots[tap], exclude)
+	if errors.Is(err, workspace.ErrOverlap) {
+		return nil, err
+	}
 	if err != nil {
 		return nil, ErrUnavailable
 	}
@@ -81,15 +90,22 @@ func (s *Scope) Close() error { return s.reader.Close() }
 
 // Query checks the requested subject before any filesystem access.
 func (s *Scope) Query(subject string) (Result, error) {
+	result, _, err := s.Observe(subject)
+	return result, err
+}
+
+// Observe returns the digest of the exact bytes inspected, even on a
+// nonmatch. Keep this extra value out of the public explanation result.
+func (s *Scope) Observe(subject string) (Result, string, error) {
 	if !id.MatchString(subject) {
-		return Result{}, ErrInvalidQuery
+		return Result{}, "", ErrInvalidQuery
 	}
 	if subject != s.subject {
-		return Result{}, ErrUnavailable
+		return Result{}, "", ErrUnavailable
 	}
 	data, err := s.reader.ReadFormula(s.subject)
 	if err != nil {
-		return Result{}, ErrUnavailable
+		return Result{}, "", ErrUnavailable
 	}
 	tap, source := s.tap, s.source
 	result := Result{
@@ -98,17 +114,18 @@ func (s *Scope) Query(subject string) (Result, error) {
 		Verification:  Verification{Reference: "unknown", Installation: "unknown", Publication: "unknown"},
 	}
 	if data == nil {
-		return result, nil
+		return result, "", nil
 	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(data))
 	ref := homebrew.Inspect(data, source)
 	result.Observation = ref.Observation
 	if ref.Observation == "matched" {
 		result.Verification.Reference = "confirmed"
 		evidence := Evidence{
 			Repository: tap, Path: "Formula/" + subject + ".rb", Line: ref.Line,
-			SHA256: fmt.Sprintf("%x", sha256.Sum256(data)), Source: source, Tag: ref.Tag, Archive: ref.Archive,
+			SHA256: digest, Source: source, Tag: ref.Tag, Archive: ref.Archive,
 		}
 		result.Relationships = []Relationship{{From: tap, To: subject, Kind: "distributes", Evidence: []Evidence{evidence}}}
 	}
-	return result, nil
+	return result, digest, nil
 }

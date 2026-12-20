@@ -9,10 +9,36 @@ uv run --frozen python tools/check.py
 uv run --frozen python tools/preview.py
 ```
 
-The optional mise aliases are `mise run check` and `mise run preview`. The future runtime is Go. No Go compiler, agent account or GitHub token is needed for these checks.
+The optional mise aliases are `mise run check` and `mise run preview`. These bootstrap checks work without Go, an agent account or a GitHub token.
 
 Use a focused branch and a Conventional Commit PR title. Include the user effect, evidence, limitations and reversal instructions. Explain any changed contract and update the docs and examples with it. Link the issue if one exists.
 
 By signing off each commit with `git commit -s`, you certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Only sign if you can make that certification. Check your Git author address before pushing. Contributors retain responsibility for agent-assisted work. Review the generated diff, verify redistribution rights and describe material assistance without sharing private prompts. Contributions use the [project license](LICENSE).
 
 Follow the [code of conduct](CODE_OF_CONDUCT.md) and [private reporting guidance](SECURITY.md).
+
+## Run the offline Go slice
+
+Use Go 1.26.4 on macOS or Linux. The module uses the standard library. Other platforms fail closed on filesystem reads until their containment behavior is verified. Run from the checkout root in a disposable shell. The race detector needs a supported host and a C compiler.
+
+```sh
+set -eu
+export GOTOOLCHAIN=local GOPROXY=off
+test -z "$(gofmt -l cmd internal)"
+go vet ./...
+go test -count=1 ./...
+go test -race -count=1 ./...
+out=$(mktemp -d)
+go build -o "$out/thingstead-forge" ./cmd/thingstead-forge
+mkdir -p "$out/git-shelf" "$out/homebrew-tap/Formula"
+cat > "$out/homebrew-tap/Formula/git-shelf.rb" <<'FORMULA'
+class GitShelf < Formula
+  url "https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz"
+end
+FORMULA
+"$out/thingstead-forge" explain git-shelf \
+  --repo "git-shelf=$out/git-shelf" --repo "homebrew-tap=$out/homebrew-tap" \
+  --source Thingstead/git-shelf --format json
+```
+
+Compare the result with the [expected JSON](docs/bootstrap/sf-04/matched.json). The command checks a literal reference only. Installation and publication remain unknown. Omit `--format json` for text. The [SF-04 contract](docs/bootstrap/sf-04/README.md) describes the narrow grammar, explicit roots, exit codes and limits. The command never evaluates a formula or fetches its URL.

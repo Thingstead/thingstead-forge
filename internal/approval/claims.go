@@ -43,6 +43,7 @@ type operation struct {
 	version   version
 	receipt   ClaimReceipt
 	blocked   bool
+	journal   *journal
 }
 
 type revocation struct {
@@ -123,11 +124,11 @@ func (client memoryClient) Claim(s Snapshot, r Request, key string, e Evidence, 
 	}
 	receipt := ClaimReceipt{Status: "claimed", Reason: "version_reserved", OperationID: rand.Text(), DecisionID: c.DecisionID,
 		Digest: q.terminal.Digest, Generation: b.Generation}
-	return ledger.commit(operation{key: k, requestID: c.RequestID, version: ver, receipt: receipt}, client.fault)
+	return ledger.commit(operation{key: k, requestID: c.RequestID, version: ver, receipt: receipt, journal: newJournal(receipt, v)}, client.fault)
 }
 
 // Stage four independent writes in a private copy. Only the final assignment
-// makes them visible to another client. All rows contain value types.
+// makes them visible to another client. Staging never changes existing journals.
 func (l *claimLedger) commit(op operation, fault ClaimFault) ClaimReceipt {
 	rollback := ClaimReceipt{Status: "rollback", Reason: "transaction_aborted"}
 	next := *l

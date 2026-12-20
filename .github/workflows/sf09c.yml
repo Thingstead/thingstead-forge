@@ -11,6 +11,7 @@ on:
       - 'tools/**'
       - 'spikes/sf09*/**'
       - 'spikes/sf17a/**'
+      - 'spikes/sf17b/**'
       - 'docs/bootstrap/sf-*/**'
       - 'docs/decisions/**'
       - '.github/workflows/**'
@@ -95,6 +96,12 @@ jobs:
         run: |
           .venv/bin/python -m unittest -v spikes.sf17a.test_runtime
           .venv/bin/python -m spikes.sf17a.run "$EXPECTED_SHA" "$ImageOS" "$ImageVersion"
+      - name: Exercise macOS observer controls
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          .venv/bin/python -m unittest -v spikes.sf17b.test_observation
+          .venv/bin/python -m spikes.sf17b.run "$EXPECTED_SHA" "$ImageOS" "$ImageVersion"
       - name: Verify supervision on a disposable host
         if: runner.os == 'macOS'
         run: |

@@ -10,6 +10,7 @@ on:
       - 'uv.lock'
       - 'tools/**'
       - 'spikes/sf09*/**'
+      - 'spikes/sf17a/**'
       - 'docs/bootstrap/sf-*/**'
       - 'docs/decisions/**'
       - '.github/workflows/**'
@@ -88,6 +89,12 @@ jobs:
         id: scratch
         shell: bash
         run: python3 spikes/sf09d/linux/check.py | tee "$RUNNER_TEMP/scratch.json"
+      - name: Check native macOS runtime prerequisites
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          .venv/bin/python -m unittest -v spikes.sf17a.test_runtime
+          .venv/bin/python -m spikes.sf17a.run "$EXPECTED_SHA" "$ImageOS" "$ImageVersion"
       - name: Verify supervision on a disposable host
         if: runner.os == 'macOS'
         run: |

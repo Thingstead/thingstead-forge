@@ -38,6 +38,7 @@ const (
 // Binding contains protected enrollment facts. Rosters use stable human IDs
 // so multiple logins for one person cannot supply independent review.
 type Binding struct {
+	Generation                             uint64
 	Scope                                  Scope
 	Mode                                   Mode
 	OrganizationOwned, RequireOrganization bool

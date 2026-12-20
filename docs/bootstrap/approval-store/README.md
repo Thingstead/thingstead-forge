@@ -100,6 +100,34 @@ store ends the trial. A receipt confers no release authority. Durable
 storage, restart recovery, version claims and publisher effects remain
 outside this exercise.
 
+## Exercise Increment C locally
+
+Run `go test -race -count=1 -v -run '^TestC0[1-8]' ./internal/approval`
+to exercise claims in both modes. Each trial starts with an empty review
+store. Enroll the publisher and set the protected binding generation before
+submitting evidence. Use the decision returned by Increment E.
+
+1. **Claim.** Open a client with `store.Claims("")`. Supply the authenticated
+   publisher, request and decision IDs, a stable operation key, current
+   evidence and a fresh remote observation. The version belongs to the
+   host, stable repository ID and tag across tenant or installation changes.
+   A successful transaction reserves the version, consumes one grant,
+   creates one operation and records the receipt together.
+2. **Recover.** At time 199 a grant expiring at 200 can be claimed. Retry
+   the same key after a lost response to recover the original operation.
+   A new claim at 200 fails. Inspect the reservation, consumption, operation
+   and receipt counts together with `InspectClaims` in the test harness.
+3. **Revoke.** The reviewer can withdraw a grant with a reason. Revocation
+   before claim prevents consumption. Revocation after claim blocks further
+   work and preserves the reservation and its history.
+
+For rollback tests inject a failure after `reserve`, `consume`, `operation`
+or `receipt`. Each leaves all four counts at zero. With `lost_response`
+the commit survives and all four counts are one. The in-memory model
+supports fresh clients against a surviving store. Discard the store after
+the trial. Persistent recovery belongs to Increment R. No remote writes
+or release credentials are involved.
+
 ## Records and invariants
 
 | Record | Required fields and constraints |

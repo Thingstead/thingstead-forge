@@ -1,0 +1,106 @@
+name: Observe reviewed Linux preview
+on:
+  workflow_dispatch:
+    inputs:
+      revision: {description: 'Current protected main SHA', type: string, required: true}
+      artifact: {description: 'Retained artifact ID', type: string, required: true}
+      transport: {description: 'Reviewed transport SHA-256', type: string, required: true}
+      qualification: {description: 'Public technical D22 row JSON only', type: string, required: true}
+      review: {description: 'Public technical assembly pins JSON only', type: string, required: true}
+      review_sha: {description: 'Independent canonical assembly pins SHA-256', type: string, required: true}
+      pins: {description: 'Reviewed eight-file SHA-256 map JSON', type: string, required: true}
+      pins_sha: {description: 'Independent canonical final file map SHA-256', type: string, required: true}
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  observe:
+    if: >-
+      github.repository == 'Thingstead/thingstead-forge' &&
+      github.ref == 'refs/heads/main' && github.ref_protected &&
+      inputs.revision == github.sha && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOPROXY: 'off'
+      GONOPROXY: none
+      CGO_ENABLED: '0'
+      UV_MANAGED_PYTHON: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check selected revision and local tag snapshot
+        env:
+          EXPECTED: ${{ inputs.revision }}
+        run: |
+          test "$EXPECTED" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse refs/remotes/origin/main)" = "$GITHUB_SHA"
+          test -z "$(git tag --list v0.1.0-alpha.1)"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: '0.11.21'
+          enable-cache: false
+      - name: Prepare trusted verifier
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: |
+          uv sync --frozen --python 3.13
+          go mod download
+          go mod verify
+          .venv/bin/python -m unittest tools.sf08.test_acceptance
+      - name: Read one retained artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          [[ "$ARTIFACT" =~ ^[1-9][0-9]{0,19}$ ]] || exit 1
+          mkdir -m 700 "$RUNNER_TEMP/acceptance"
+          cd "$RUNNER_TEMP/acceptance"
+          api="repos/$GITHUB_REPOSITORY/actions"
+          gh api "$api/artifacts/$ARTIFACT" > meta
+          jq -e '.expired == false and .size_in_bytes <= 134217728' meta
+          run=$(jq -er '.workflow_run.id | numbers' meta)
+          gh api "$api/runs/$run" > run.json
+          gh api "$api/artifacts/$ARTIFACT/zip" > bundle.zip
+      - name: Check origin and assemble against reviewer digests
+        env:
+          ARTIFACT: ${{ inputs.artifact }}
+          TRANSPORT: ${{ inputs.transport }}
+          QUALIFICATION: ${{ inputs.qualification }}
+          REVIEW: ${{ inputs.review }}
+          PINS: ${{ inputs.pins }}
+          REVIEW_SHA: ${{ inputs.review_sha }}
+          PINS_SHA: ${{ inputs.pins_sha }}
+        run: .venv/bin/python -m tools.sf08.acceptance
+      - name: Observe the pinned files on disposable Linux
+        env:
+          PINS_SHA: ${{ inputs.pins_sha }}
+        run: |
+          work="$RUNNER_TEMP/acceptance"
+          .venv/bin/python -m tools.sf08.verify "$GITHUB_SHA" "$work/final" \
+            --pins "$work/pins.json" --sha256 "$PINS_SHA" > "$work/report.json"
+      - name: Recheck freshness and report for independent review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ inputs.artifact }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
+          gh api "$api/git/matching-refs/tags/v0.1.0-alpha.1" | jq -e 'length == 0'
+          gh api "$api/actions/artifacts/$ARTIFACT" | jq -e '.expired == false'
+          cd "$RUNNER_TEMP/acceptance"
+          cat report.json
+          sha256sum report.json

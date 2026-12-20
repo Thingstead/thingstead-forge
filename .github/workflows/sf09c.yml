@@ -1,0 +1,47 @@
+name: SF-09C supervision
+on:
+  pull_request:
+    paths:
+      - 'spikes/sf09c/**'
+      - '.github/workflows/sf09c.yml'
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      GOTOOLCHAIN: local
+      GOWORK: 'off'
+      GOPROXY: 'off'
+      GONOPROXY: none
+      UV_MANAGED_PYTHON: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e
+        with:
+          version: "0.11.21"
+          enable-cache: false
+      - name: Prepare locked test inputs
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: |
+          uv sync --frozen --python 3.13
+          go mod download
+          go mod verify
+          export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
+          (cd spikes/sf09a/catalog && export GOMODCACHE="$CATALOG_CACHE" && go mod download && go mod verify)
+          git diff --exit-code HEAD
+      - name: Verify supervision on a disposable host
+        run: |
+          export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
+          .venv/bin/python -m unittest spikes.sf09c.test_supervisor spikes.sf09c.test_containment
+          .venv/bin/python -m spikes.sf09c.run --require-native

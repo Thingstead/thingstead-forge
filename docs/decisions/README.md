@@ -19,6 +19,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D13](D13-open.md) | Accepted | Complete open-source and independently self-hostable factory |
 | [D14](D14-stewardship.md) | Accepted | Apache-2.0, Thingstead stewardship, DCO, decentralized extensions, Thingstead Forge Cloud and GitHub tracking |
 | [D15](D15-identity.md) | Accepted | Thingstead Forge, optional `tforge` shorthand and `forge.thingstead.io` |
+| [D16](D16-explain.md) | Accepted | Stateless Go explanation query, explicit roots and a built-in literal reader |
 
 ## Still open
 

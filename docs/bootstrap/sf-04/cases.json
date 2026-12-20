@@ -1,0 +1,123 @@
+[
+  {
+    "id": "matching",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "matched"
+  },
+  {
+    "id": "unrelated-host",
+    "formula": "class GitShelf < Formula\n  url \"https://example.invalid/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unrelated"
+  },
+  {
+    "id": "other-owner",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Example/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unrelated"
+  },
+  {
+    "id": "similar-name",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf-tools/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unrelated"
+  },
+  {
+    "id": "missing",
+    "formula": null,
+    "exit": 0,
+    "observation": "missing"
+  },
+  {
+    "id": "dynamic",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/#{version}/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "comment",
+    "formula": "class GitShelf < Formula\n  # url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "duplicate",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "query",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz?ref=test\"\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "conditional",
+    "formula": "class GitShelf < Formula\n  if false\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\n  end\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "userinfo",
+    "formula": "class GitShelf < Formula\n  url \"https://user@github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "encoded",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git%2Dshelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 0,
+    "observation": "unsupported"
+  },
+  {
+    "id": "escape",
+    "formula": null,
+    "exit": 3,
+    "observation": null,
+    "setup": "Make Formula a symlink to an outside directory holding the matching git-shelf.rb."
+  },
+  {
+    "id": "oversize",
+    "formula": null,
+    "exit": 3,
+    "observation": null,
+    "repeat": 65537
+  },
+  {
+    "id": "missing-root",
+    "formula": null,
+    "exit": 3,
+    "observation": null,
+    "setup": "Remove the empty producer root before invoking the command."
+  },
+  {
+    "id": "duplicate-id",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 2,
+    "observation": null,
+    "setup": "Replace the tap binding ID with the subject ID."
+  },
+  {
+    "id": "missing-source",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 2,
+    "observation": null,
+    "setup": "Omit --source and its value."
+  },
+  {
+    "id": "invalid-format",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 2,
+    "observation": null,
+    "setup": "Pass --format xml instead of a supported format."
+  },
+  {
+    "id": "overlap",
+    "formula": "class GitShelf < Formula\n  url \"https://github.com/Thingstead/git-shelf/releases/download/v1.0.0/git-shelf.tar.gz\"\nend\n",
+    "exit": 3,
+    "observation": null,
+    "setup": "Bind the producer to the parent directory of the tap."
+  }
+]

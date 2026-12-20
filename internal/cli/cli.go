@@ -2,38 +2,50 @@
 package cli
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 
 	"github.com/Thingstead/thingstead-forge/internal/explain"
+	"github.com/Thingstead/thingstead-forge/internal/transport/mcp"
 )
 
 const usage = "Usage: thingstead-forge explain SUBJECT --repo ID=PATH --repo ID=PATH --source OWNER/REPO [--format text|json]"
+
+const serveUsage = "Usage: thingstead-forge mcp serve SUBJECT --repo ID=PATH --repo ID=PATH --source OWNER/REPO"
 
 func Run(args []string, out, diag io.Writer) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(out, usage)
 		fmt.Fprintln(out, discoverUsage)
+		fmt.Fprintln(out, serveUsage)
 		return 0
 	}
 	if len(args) > 0 && args[0] == "discover" {
 		return runDiscover(args[1:], out, diag)
 	}
+	serving := len(args) > 0 && args[0] == "mcp"
+	help, command := usage, "explain"
+	if serving {
+		help, command = serveUsage, "serve"
+		args = args[1:]
+	}
 	for _, arg := range args {
 		if arg == "--help" || arg == "-h" {
-			fmt.Fprintln(out, usage)
+			fmt.Fprintln(out, help)
 			return 0
 		}
 	}
-	if len(args) < 2 || args[0] != "explain" {
-		fmt.Fprintln(diag, usage)
+	if len(args) < 2 || args[0] != command {
+		fmt.Fprintln(diag, help)
 		return 2
 	}
-	flags := flag.NewFlagSet("explain", flag.ContinueOnError)
+	flags := flag.NewFlagSet(command, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	roots := make(map[string]string)
 	flags.Func("repo", "ID=PATH", func(binding string) error {
@@ -46,19 +58,28 @@ func Run(args []string, out, diag io.Writer) int {
 	})
 	var source, format string
 	flags.Func("source", "OWNER/REPO", once(&source))
-	flags.Func("format", "text or json", once(&format))
-	if err := flags.Parse(args[2:]); err != nil || flags.NArg() != 0 || (format != "" && format != "text" && format != "json") {
-		fmt.Fprintln(diag, usage)
+	if !serving {
+		flags.Func("format", "text or json", once(&format))
+	}
+	if err := flags.Parse(args[2:]); err != nil || flags.NArg() != 0 || (serving && args[len(args)-1] == "--") || (format != "" && format != "text" && format != "json") {
+		fmt.Fprintln(diag, help)
 		return 2
 	}
 	scope, err := explain.Bind(args[1], source, roots)
 	var result explain.Result
 	if err == nil {
 		defer scope.Close()
+		if serving {
+			if err := mcp.Serve(context.Background(), scope, os.Stdin, out); err != nil {
+				fmt.Fprintln(diag, "Cannot serve the explanation.")
+				return 3
+			}
+			return 0
+		}
 		result, err = scope.Query(args[1])
 	}
 	if errors.Is(err, explain.ErrInvalidQuery) {
-		fmt.Fprintln(diag, usage)
+		fmt.Fprintln(diag, help)
 		return 2
 	}
 	if err != nil {

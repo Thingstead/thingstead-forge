@@ -1,0 +1,12 @@
+{
+  "name": "forge_explain",
+  "description": "Explain a release archive reference for the authorized subject using local evidence. Installation and publication remain unknown.",
+  "inputSchema": { "$ref": "tool-input.schema.json" },
+  "outputSchema": { "$ref": "../sf-04/result.schema.json" },
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  }
+}

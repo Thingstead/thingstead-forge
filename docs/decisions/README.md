@@ -22,6 +22,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D16](D16-explain.md) | Accepted | Stateless Go explanation query, explicit roots and a built-in literal reader |
 | [D17](D17-discovery.md) | Accepted | Bounded discovery and observed, configured and effective practices |
 | [D18](D18-mcp-query-parity.md) | Accepted | One scoped dependency query for CLI and read-only MCP |
+| [D19](D19-hybrid-dependencies.md) | Accepted | Verified module preparation and offline source bundles |
 
 ## Still open
 

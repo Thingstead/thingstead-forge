@@ -20,6 +20,7 @@ jobs:
     env:
       GOTOOLCHAIN: local
       GOPROXY: 'off'
+      GONOPROXY: none
       GOWORK: 'off'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,6 +37,15 @@ jobs:
             printf 'Run gofmt on the following files\n%s\n' "$files"
             exit 1
           fi
+      - name: Prepare pinned Go dependencies
+        env:
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: |
+          test ! -e vendor
+          go mod download
+          go mod verify
+          git diff --exit-code HEAD -- go.mod go.sum
       - name: Vet and test
         run: |
           go version
@@ -72,3 +82,13 @@ jobs:
               if result.stderr or json.loads(result.stdout) != expected:
                   raise SystemExit("SF-04 CLI output differs from the approved fixture")
           PY
+      - name: Verify offline source bundle with empty caches
+        run: |
+          archive=$(sh tools/offline-source.sh)
+          dest=$(mktemp -d)
+          tar -xzf "$archive" -C "$dest"
+          cd "$dest/thingstead-forge-offline-source"
+          export GOMODCACHE="$dest/modules" GOCACHE="$dest/build"
+          go build -mod=vendor -o "$dest/forge" ./cmd/thingstead-forge
+          go test -mod=vendor -count=1 ./...
+          "$dest/forge" mcp serve --help

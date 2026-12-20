@@ -31,15 +31,17 @@ type JournalEntry struct {
 }
 
 type journal struct {
-	generation  uint64
-	commit      string
-	steps       []string
-	entries     []JournalEntry
-	completed   int
-	pending     string
-	attempted   bool
-	remote      fakeRelease
-	publication JournalReceipt
+	broker       fakeBroker
+	observations observationLog
+	generation   uint64
+	commit       string
+	steps        []string
+	entries      []JournalEntry
+	completed    int
+	pending      string
+	attempted    bool
+	remote       fakeRelease
+	publication  JournalReceipt
 }
 
 func newJournal(receipt ClaimReceipt, v Verification) *journal {
@@ -162,12 +164,17 @@ func (s *ReviewStore) Send(in JournalInput, key, fault string) JournalReceipt {
 		return fail
 	}
 	j := op.journal
-	if in.Generation != j.generation || j.pending != key {
+	if in.Snapshot.Bindings[0].AppID != "" || in.Generation != j.generation || j.pending != key {
 		return journalReject()
 	}
 	if j.attempted || !j.writable(in, op, q) {
 		return journalHold("reconcile_required")
 	}
+	return j.send(in, op, q, key, fault)
+}
+
+// Caller holds the store lock and has authorized this exact pending step.
+func (j *journal) send(in JournalInput, op operation, q *review, key, fault string) JournalReceipt {
 	effect := j.steps[j.completed]
 	if fault != "" && fault != "lost_response" && !(fault == "starter" && strings.HasPrefix(effect, "assets/")) {
 		return journalReject()
@@ -237,6 +244,7 @@ func (s *ReviewStore) Takeover(in JournalInput, key string) JournalReceipt {
 	if j.attempted || !in.Stopped || !in.NoFlight || !j.writable(in, op, q) {
 		return journalHold("ownership_uncertain")
 	}
+	j.broker.discard()
 	j.generation++
 	j.append(in, op, key, "takeover", j.steps[j.completed])
 	return j.entries[len(j.entries)-1].receipt()

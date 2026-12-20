@@ -204,6 +204,7 @@ func (client memoryClient) Revoke(s Snapshot, r Request, key, requestID, decisio
 	if id, ok := l.consumed[decisionID]; ok {
 		op := l.operations[id]
 		op.blocked = true
+		op.journal.broker.discard()
 		l.operations[id] = op
 	}
 	return receipt

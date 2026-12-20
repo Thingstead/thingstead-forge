@@ -19,7 +19,7 @@ func (s *ReviewStore) InspectJournal(scope Scope, id string) JournalAudit {
 		return JournalAudit{}
 	}
 	j := op.journal
-	a := JournalAudit{Entries: slices.Clone(j.entries), Effects: slices.Clone(j.remote.writes), Generation: j.generation, ReleaseID: j.remote.ReleaseID, AssetIDs: map[string]string{}}
+	a := JournalAudit{Observations: len(j.observations.records), Entries: slices.Clone(j.entries), Effects: slices.Clone(j.remote.writes), Generation: j.generation, ReleaseID: j.remote.ReleaseID, AssetIDs: map[string]string{}}
 	for path, x := range j.remote.Assets {
 		a.AssetIDs[path] = x.ID
 	}

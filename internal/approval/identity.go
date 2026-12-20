@@ -38,6 +38,7 @@ const (
 // Binding contains protected enrollment facts. Rosters use stable human IDs
 // so multiple logins for one person cannot supply independent review.
 type Binding struct {
+	AppID                                  string // Protected synthetic publisher enrollment, empty for journal-only trials.
 	Generation                             uint64
 	Scope                                  Scope
 	Mode                                   Mode

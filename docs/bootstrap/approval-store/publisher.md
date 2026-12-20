@@ -93,3 +93,29 @@ all open operations before resuming. Never delete released bytes or reuse
 a tag. Require an approved disposable integration to demonstrate scope,
 effective rules, denial paths, credential rotation, interruption recovery,
 workflow triggers and independent downloads before proposing production.
+
+## Exercise Increment P locally
+
+Run `go test -race -count=1 -v -run '^TestP0[1-8]' ./internal/approval`.
+The in-memory broker models issuance and expiry with structured facts.
+It generates no bearer string, signs no JWT and makes no network request.
+The ten-second synthetic lifetime makes the refresh boundary deterministic.
+
+1. Enroll the App ID, publisher and independent verifier before submission.
+   Obtain an Increment C claim and begin a journal intent. An App-bound
+   operation must use the broker for writes. The publisher receives only
+   a receipt from `Issue`.
+2. Use `Dispatch` for the exact pending effect. For an upload, supply the
+   approved path, the owned release ID and the fixed upload host. An
+   invalid installation response holds the write. Recheck authorization
+   before refresh, even when the previous credential still has time left.
+   Reconcile the resulting state before beginning another effect.
+3. After visibility changes, discard the writer credential. The separate
+   verifier supplies five synthetic downloads, the three private records
+   and independent check results to `Observe`. A damaged download preserves
+   a warning and requires a new version. An identical successful retry
+   returns the same observation. The exported summary grants no authority.
+
+The tests supply authentication, download bytes and control results.
+They do not exercise an installed App, GitHub delivery, a real signer
+or a live replay. Discard the in-memory trial after inspection.

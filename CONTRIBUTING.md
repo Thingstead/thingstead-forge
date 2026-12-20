@@ -42,3 +42,20 @@ FORMULA
 ```
 
 Compare the result with the [expected JSON](docs/bootstrap/sf-04/matched.json). The command checks a literal reference only. Installation and publication remain unknown. Omit `--format json` for text. The [SF-04 contract](docs/bootstrap/sf-04/README.md) describes the narrow grammar, explicit roots, exit codes and limits. The command never evaluates a formula or fetches its URL.
+
+## Try offline discovery
+
+Use the binary built above with two competing lockfiles. Run from the same checkout root.
+
+```sh
+mkdir -p "$out/app/web"
+printf '{}' > "$out/app/web/package.json"
+touch "$out/app/web/package-lock.json" "$out/app/web/pnpm-lock.yaml"
+"$out/thingstead-forge" discover --repo "demo/app=$out/app"
+"$out/thingstead-forge" discover --repo "demo/app=$out/app" \
+  --profile docs/bootstrap/sf-05/reviewed.json --format json
+```
+
+The first run reports ambiguity. Compare the second with the [expected JSON](docs/bootstrap/sf-05/resolved.json). The reviewed override selects pnpm while preserving both observations and the conflict. Repeat `--repo ID=PATH` for separate checkouts. Supply only a trusted regular JSON profile outside every checkout, up to 1 MiB.
+
+Exit 0 means observation completed, even if a decision is blocked or ambiguous. Exit 2 indicates invalid arguments or profile data. Exit 3 indicates unsafe access or I/O failure. Exit 4 includes partial results and diagnostics. No decision authorizes execution. See the [SF-05 contract](docs/bootstrap/sf-05/README.md) for bounds and the [handoff](docs/bootstrap/sf-05/handoff.md) for acceptance steps.

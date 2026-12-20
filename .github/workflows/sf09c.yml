@@ -132,8 +132,9 @@ jobs:
       - name: Test synthetic release boundaries without publishing
         if: runner.os == 'Linux'
         run: |
-          .venv/bin/python -m unittest -v tools.sf08.test_retention tools.sf08.test_acceptance tools.sf08.test_rehearsal
+          .venv/bin/python -m unittest -v tools.sf08.test_retention tools.sf08.test_acceptance tools.sf08.test_rehearsal tools.sf08.test_publication
           .venv/bin/python -m tools.sf08.rehearsal
+          .venv/bin/python -m tools.sf08.publication
       - name: Rehearse provisional preview assembly
         if: runner.os == 'Linux'
         shell: bash
@@ -145,6 +146,12 @@ jobs:
           .venv/bin/python -m unittest -v tools.sf08.test_verify tools.sf08.test_demos
           .venv/bin/python -m tools.sf08.verify "$EXPECTED_SHA" "$out/candidate" --rehearse | tee "$out/observation.json"
           .venv/bin/python -m tools.sf08.retention "$out" "$EXPECTED_SHA"
+          .venv/bin/python - "$out" "$EXPECTED_SHA" <<'PYTHON'
+          from pathlib import Path
+          import sys
+          from tools.sf08.publication import roundtrip
+          print("Synthetic download replay", roundtrip(Path(sys.argv[1]), sys.argv[2]))
+          PYTHON
       - name: Check the standalone Linux harness
         if: runner.os == 'Linux'
         run: |

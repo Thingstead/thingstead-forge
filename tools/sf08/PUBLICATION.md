@@ -162,3 +162,5 @@ then separately authorized disposable integration and a distinct live decision.
 No live approval follows from passing simulations. To stop, disable dispatch,
 revoke writer access, reconcile outstanding intents and preserve receipts.
 Reverting this proposal changes no remote resources.
+
+[Run the local fault simulator](SIMULATOR.md) or review the [protected store requirements](STORE.md).

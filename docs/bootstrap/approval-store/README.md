@@ -128,6 +128,31 @@ supports fresh clients against a surviving store. Discard the store after
 the trial. Persistent recovery belongs to Increment R. No remote writes
 or release credentials are involved.
 
+## Exercise Increment J locally
+
+Run `go test -race -count=1 -v -run '^TestJ0[1-8]' ./internal/approval`.
+Start from an Increment C claim. The synthetic publisher models one draft,
+five uploads in sorted asset path order, one tag and a visibility change.
+No GitHub account or release credential is involved.
+
+1. **Begin** records the intended effect under a stable key before a write.
+2. **Send** checks current authority and writer generation again. A lost
+   response leaves the outcome uncertain. Keep the key and reservation.
+3. **Reconcile** checks the remote result against the reviewed operation.
+   For example, after an upload timeout, confirm a completed matching
+   asset by its ID and bytes. Leave an incomplete starter asset in place
+   and hold the operation. Never delete it or retry blindly.
+
+For a crash before draft creation, prove the old writer stopped, no request
+is in flight and the draft is absent. Only then transfer ownership and
+resume the original intent. Lease expiry alone cannot establish those facts.
+A stale generation cannot append an intent or send a write.
+
+After visibility changes, exact readback records one publication receipt.
+The release still awaits independent observation. The journal and remote
+are in memory. Discard both after the trial. These tests cover interrupted
+commands while the store survives. Increment R covers durable recovery.
+
 ## Records and invariants
 
 | Record | Required fields and constraints |

@@ -95,6 +95,14 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 os.fstat(fd)
 
+    def test_startup_diagnostics_are_sanitized(self):
+        for raw, category in [(b"dyld: /private/sentinel", "loader"),
+                              (b"/private/sentinel", "launcher or control"),
+                              (b"", "no diagnostic")]:
+            message = str(run.startup_error(-6, raw))
+            self.assertIn(category, message)
+            self.assertNotIn("sentinel", message)
+
     def test_no_admission_on_missing_host(self):
         with patch.dict(os.environ, {}, clear=True), patch.object(run, "build") as build:
             with self.assertRaises(RuntimeError):

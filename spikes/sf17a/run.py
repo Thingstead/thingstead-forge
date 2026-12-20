@@ -142,6 +142,14 @@ def audit(query, pid, inputs, paths):
               "private path visible")
 
 
+def startup_error(status, stderr):
+    # Keep untrusted child text and host paths out of CI.
+    category = "no diagnostic"
+    if stderr:
+        category = "loader" if b"dyld" in stderr else "launcher or control"
+    return RuntimeError(f"control startup unavailable ({status}, {category})")
+
+
 def observe(root, env, binary, paths, fd):
     inputs = root / "workspace"
     args = ["/usr/bin/sandbox-exec", "-D", f"ENTRY={binary}", "-D", f"INPUTS={inputs}",
@@ -153,7 +161,9 @@ def observe(root, env, binary, paths, fd):
     try:
         ready = select.select([child.stdout], [], [], 8)[0] and child.stdout.read(1) == b"!"
         if not ready:
-            raise RuntimeError(f"control startup unavailable ({child.poll()})")
+            status = child.poll()
+            os.set_blocking(child.stderr.fileno(), False)
+            raise startup_error(status, child.stderr.read(4096) if status is not None else b"")
         check(os.getpgid(child.pid) == child.pid, "missing private process group")
         audit(policy_check(), child.pid, inputs, paths)
         output, errors = child.communicate(b"+", timeout=5)

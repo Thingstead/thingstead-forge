@@ -41,7 +41,9 @@ against the complete record. Do not infer a supported minimum macOS version.
   its numeric UID. The probe gets its own process group and deny-by-default
   [policy](runtime.sb) before its first instruction. Only the fixed binary,
   system loader and runtime dependencies, read-only synthetic workspace,
-  private home and writable scratch are in scope. There are no extra mounts.
+  private home and writable scratch are in scope. Loader bootstrap permits
+  literal reads of the root directory and OS cryptex ancestors. No recursive
+  root access or additional executable is allowed. There are no extra mounts.
   HOME, TMPDIR and an empty PATH replace the parent environment. Check the
   live fixture read and write policy from the parent while the probe waits.
 - **M03** checks that absolute tool paths remain accessible to the parent

@@ -2,6 +2,20 @@
 (deny default)
 ; The single entry point is the fixed control binary for this preflight.
 (allow process-exec file-read* file-map-executable (literal (param "ENTRY")))
+; libignition opens the root as an openat base and resolves the OS cryptex.
+; Literal matches never grant recursive root or general system access.
+(allow file-read* file-test-existence
+    (literal "/")
+    (literal "/System")
+    (literal "/System/Volumes")
+    (literal "/System/Volumes/Preboot")
+    (literal "/System/Volumes/Preboot/Cryptexes")
+    (literal "/System/Volumes/Preboot/Cryptexes/OS")
+    (literal "/System/Volumes/Preboot/Cryptexes/OS/System")
+    (literal "/System/Volumes/Preboot/Cryptexes/OS/System/Library")
+    (literal "/System/Cryptexes")
+    (literal "/System/Cryptexes/OS")
+    (literal "/System/Library"))
 (allow file-read* file-map-executable
     (literal "/usr/lib/dyld")
     (literal "/usr/lib/libSystem.B.dylib")

@@ -1,0 +1,43 @@
+// Copied into the fixed Go test peer only. No protocol input before confinement.
+package main
+
+/*
+#include <dlfcn.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+static int confine(const char *profile, const char *root, const char *inputs, const char *scratch) {
+    void *lib = dlopen("/usr/lib/libsandbox.dylib", RTLD_NOW);
+    if (!lib) return 70;
+    int (*apply)(const char *, uint64_t, const char *const *, char **) =
+        dlsym(lib, "sandbox_init_with_parameters");
+    int (*check)(pid_t, const char *, int, ...) = dlsym(lib, "sandbox_check");
+    if (!apply || !check) return 71;
+    const char *params[] = {"ROOT", root, "INPUTS", inputs, "SCRATCH", scratch, NULL};
+    char *error = NULL;
+    if (apply(profile, 0, params, &error)) return 72;
+    const char *ops[] = {"network-outbound", "network-inbound", "network-bind",
+                         "process-fork", "process-exec*", "process-exec-interpreter", NULL};
+    for (int i = 0; ops[i]; i++)
+        if (check(getpid(), ops[i], 0) != 1) return 80+i;
+    if (check(getpid(), "file-read-data", 1, inputs) != 0 ||
+        check(getpid(), "file-write-data", 1, inputs) != 1 ||
+        check(getpid(), "file-write-data", 1, scratch) != 0 ||
+        check(getpid(), "file-write-data", 1, root) != 1) return 86;
+    return 0;
+}
+*/
+import "C"
+import "os"
+
+func init() {
+	if len(os.Args) != 4 {
+		os.Exit(69)
+	}
+	code := C.confine(C.CString("PROFILE_PLACEHOLDER"), C.CString(os.Args[1]),
+		C.CString(os.Args[2]), C.CString(os.Args[3]))
+	if code != 0 {
+		os.Exit(int(code))
+	}
+}

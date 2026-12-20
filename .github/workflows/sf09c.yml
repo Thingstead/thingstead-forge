@@ -1,14 +1,19 @@
-name: SF-09C supervision
+name: SF-09 qualification
 on:
   pull_request:
     paths:
-      - 'spikes/sf09c/**'
+      - 'spikes/sf09*/**'
+      - 'docs/bootstrap/sf-09/**'
       - '.github/workflows/sf09c.yml'
 permissions:
   contents: read
 jobs:
   observe:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
       GOTOOLCHAIN: local
@@ -30,6 +35,7 @@ jobs:
           version: "0.11.21"
           enable-cache: false
       - name: Prepare locked test inputs
+        id: prepare
         env:
           GOPROXY: https://proxy.golang.org
           GOSUMDB: sum.golang.org
@@ -40,8 +46,25 @@ jobs:
           export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
           (cd spikes/sf09a/catalog && export GOMODCACHE="$CATALOG_CACHE" && go mod download && go mod verify)
           git diff --exit-code HEAD
+      - name: Verify admission and standalone fallback
+        run: |
+          .venv/bin/python -m unittest spikes.sf09d.test_admission spikes.sf09d.test_isolation
+          .venv/bin/python -m spikes.sf09d.run
+      - name: Observe the toolchain-free Linux CLI
+        if: runner.os == 'Linux'
+        run: python3 spikes/sf09d/linux/check.py
       - name: Verify supervision on a disposable host
+        if: runner.os == 'macOS'
         run: |
           export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
           .venv/bin/python -m unittest spikes.sf09c.test_supervisor spikes.sf09c.test_containment
           .venv/bin/python -m spikes.sf09c.run --require-native
+      - name: Verify isolation and confined peer parity
+        if: runner.os == 'macOS'
+        run: .venv/bin/python -m spikes.sf09d.run --require-native
+      - name: Replay packaging, catalog and simulated wire cases
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: |
+          export CATALOG_CACHE="$RUNNER_TEMP/catalog-modules"
+          .venv/bin/python spikes/sf09a/run.py
+          .venv/bin/python -m spikes.sf09b.run

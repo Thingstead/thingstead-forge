@@ -1,0 +1,74 @@
+name: Go CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Go (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      GOTOOLCHAIN: local
+      GOPROXY: 'off'
+      GOWORK: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check formatting
+        run: |
+          files=$(gofmt -l cmd internal)
+          if [ -n "$files" ]; then
+            printf 'Run gofmt on the following files\n%s\n' "$files"
+            exit 1
+          fi
+      - name: Vet and test
+        run: |
+          go version
+          go vet ./...
+          go test -count=1 ./...
+          go test -race -count=1 ./...
+      - name: Build and check the offline explanation
+        run: |
+          go build -o "$RUNNER_TEMP/thingstead-forge" ./cmd/thingstead-forge
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          fixtures = Path("docs/bootstrap/sf-04")
+          cases = json.loads((fixtures / "cases.json").read_text())
+          matching = next(case for case in cases if case["id"] == "matching")
+          expected = json.loads((fixtures / "matched.json").read_text())
+          binary = Path(os.environ["RUNNER_TEMP"]) / "thingstead-forge"
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp)
+              (root / "git-shelf").mkdir()
+              formula = root / "homebrew-tap/Formula/git-shelf.rb"
+              formula.parent.mkdir(parents=True)
+              formula.write_bytes(matching["formula"].encode())
+              result = subprocess.run([
+                  binary, "explain", "git-shelf",
+                  "--repo", "git-shelf=./git-shelf",
+                  "--repo", "homebrew-tap=./homebrew-tap",
+                  "--source", "Thingstead/git-shelf", "--format", "json",
+              ], cwd=root, capture_output=True, check=True, timeout=15)
+              if result.stderr or json.loads(result.stdout) != expected:
+                  raise SystemExit("SF-04 CLI output differs from the approved fixture")
+          PY

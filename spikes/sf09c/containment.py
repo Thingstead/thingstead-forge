@@ -29,6 +29,8 @@ PROFILE = """
 (allow process-exec (literal (param "PYTHON")))
 (allow sysctl-read)
 (allow file-read-metadata)
+(allow file-map-executable (subpath "/System") (subpath "/usr/lib")
+                           (subpath "/private/var/db/dyld") (subpath (param "RUNTIME")))
 (allow file-read* (subpath "/System") (subpath "/usr") (subpath "/Library/Apple")
                   (subpath "/private/var/db/dyld") (subpath (param "RUNTIME"))
                   (literal "/dev/null") (literal "/dev/urandom"))
@@ -69,11 +71,19 @@ def settings(work, fork):
     try:
         result = subprocess.run([*args, PROBE, outside], cwd=work, env=env, timeout=5,
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL)
+                                stderr=subprocess.PIPE)
     except (OSError, subprocess.TimeoutExpired):
         raise Unavailable("sandbox probe unavailable") from None
     if result.returncode:
-        raise Unavailable(f"sandbox probe denied ({result.returncode})")
+        # Classify the fixed startup probe only. Never echo raw loader messages.
+        reason = "probe"
+        for token, category in ((b"dyld", "loader"), (b"Library not loaded", "library"),
+                                (b"Fatal Python error", "interpreter"), (b"ImportError", "import"),
+                                (b"sandbox_apply", "nested policy"), (b"Operation not permitted", "policy")):
+            if token in result.stderr:
+                reason = category
+                break
+        raise Unavailable(f"sandbox {reason} denied ({result.returncode})")
     return args, env, outside
 
 

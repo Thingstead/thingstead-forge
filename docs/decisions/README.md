@@ -24,6 +24,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D18](D18-mcp-query-parity.md) | Accepted | One scoped dependency query for CLI and read-only MCP |
 | [D19](D19-hybrid-dependencies.md) | Accepted | Verified module preparation and offline source bundles |
 | [D20](D20-recovery.md) | Accepted for specification | Portable decision recovery and evidence revalidation |
+| [D21](D21-qualification.md) | Accepted for specification | Native runtime and SteadKit qualification |
 
 ## Still open
 

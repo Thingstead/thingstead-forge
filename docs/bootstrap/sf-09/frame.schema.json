@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SteadKit spike frame after decoding",
+  "$defs": {
+    "initialize": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "method",
+        "params"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "method": {
+          "const": "initialize"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "protocol",
+            "capability"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "steadkit/0.1"
+            },
+            "capability": {
+              "const": "release.inspect"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ready": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "protocol",
+            "capability"
+          ],
+          "properties": {
+            "protocol": {
+              "const": "steadkit/0.1"
+            },
+            "capability": {
+              "const": "release.inspect"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "invoke": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "method",
+        "params"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "method": {
+          "const": "invoke"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "capability",
+            "inputRef",
+            "attempt"
+          ],
+          "properties": {
+            "capability": {
+              "const": "release.inspect"
+            },
+            "inputRef": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+            },
+            "attempt": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "attempt",
+            "checksum",
+            "installation",
+            "publication"
+          ],
+          "properties": {
+            "attempt": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+            },
+            "checksum": {
+              "enum": [
+                "match",
+                "mismatch"
+              ]
+            },
+            "installation": {
+              "const": "unknown"
+            },
+            "publication": {
+              "const": "unknown"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "cancel": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "method",
+        "params"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "method": {
+          "const": "cancel"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "requestId"
+          ],
+          "properties": {
+            "requestId": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "cancelled": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "cancelled"
+          ],
+          "properties": {
+            "cancelled": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "shutdown": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "method",
+        "params"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "method": {
+          "const": "shutdown"
+        },
+        "params": {
+          "type": "object",
+          "required": [],
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "stopped": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "result"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "result": {
+          "type": "object",
+          "required": [
+            "stopped"
+          ],
+          "properties": {
+            "stopped": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id",
+        "error"
+      ],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,31}(?![\\s\\S])"
+        },
+        "error": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "const": -32800
+                },
+                "message": {
+                  "const": "cancelled"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "const": -32001
+                },
+                "message": {
+                  "const": "input unavailable"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "const": -32002
+                },
+                "message": {
+                  "const": "incompatible"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/initialize"
+    },
+    {
+      "$ref": "#/$defs/ready"
+    },
+    {
+      "$ref": "#/$defs/invoke"
+    },
+    {
+      "$ref": "#/$defs/evidence"
+    },
+    {
+      "$ref": "#/$defs/cancel"
+    },
+    {
+      "$ref": "#/$defs/cancelled"
+    },
+    {
+      "$ref": "#/$defs/shutdown"
+    },
+    {
+      "$ref": "#/$defs/stopped"
+    },
+    {
+      "$ref": "#/$defs/error"
+    }
+  ]
+}

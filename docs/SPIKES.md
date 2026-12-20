@@ -22,6 +22,8 @@ Keep a headless test entry point that accepts explicit endpoints. CI must be abl
 
 ## Spike 1 · Can the released CLI safely use an external plugin?
 
+Use the [SF-09 qualification contract](bootstrap/sf-09/README.md) and its frozen inputs. Platform results are pending.
+
 **Decision** · Select the SQLite driver, process supervision approach and supported isolation backends. Establish the smallest interoperable SteadKit contract. Go and the process protocol are settled.
 
 1. Build the CLI and a Go reference plugin for macOS ARM64, Linux x64 and Windows x64. Test on clean native runners, including a workspace path with spaces. Record artifact size, cold start, peak memory and required dependencies. Verify core discovery without the plugin or language toolchain.

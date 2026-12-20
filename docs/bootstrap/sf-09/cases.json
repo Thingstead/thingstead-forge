@@ -1,0 +1,202 @@
+[
+  {
+    "id": "A01",
+    "action": "Unpack the native archive into a clean home and run help",
+    "expect": "Exit 0 with the documented commands and no loader error"
+  },
+  {
+    "id": "A02",
+    "action": "Remove developer toolchains and plugins from the runtime image and discover the two repositories",
+    "expect": "Exit 0 with both repository identities and no installation attempt"
+  },
+  {
+    "id": "A03",
+    "action": "Move both roots and the executable under Forge Test with spaces and explain A",
+    "expect": "Exact SF-04 matching JSON and empty stderr"
+  },
+  {
+    "id": "A04",
+    "action": "Deny host egress and run discovery and explanation twice",
+    "expect": "Identical observations and zero connection attempts"
+  },
+  {
+    "id": "A05",
+    "action": "Plant a startup marker hook and open the workspace through CLI and MCP",
+    "expect": "No marker or tree change and equivalent relationship"
+  },
+  {
+    "id": "A06",
+    "action": "Measure ten launches of the extracted CLI and inspect linked libraries",
+    "expect": "Record sizes, first and median startup, peak memory and every runtime dependency"
+  },
+  {
+    "id": "A07",
+    "action": "Build the same revision from the D19 bundle with empty caches and registry access disabled",
+    "expect": "Build succeeds and offline explanation matches A"
+  },
+  {
+    "id": "A08",
+    "action": "Unpack the native Go peer separately and verify executable identity without starting it",
+    "expect": "Digest and native architecture match the build record and core works after peer removal"
+  },
+  {
+    "id": "B01",
+    "action": "Create a fresh catalog and commit A",
+    "expect": "Schema 1 and exactly one complete generation 1 row"
+  },
+  {
+    "id": "B02",
+    "action": "Exit the writer and reopen A in another process",
+    "expect": "Relationship and both persisted digests match independently computed values"
+  },
+  {
+    "id": "B03",
+    "action": "Query reopened A through the harness and run CLI and MCP against the same roots",
+    "expect": "Equal relationship, source identity and formula revision across all three"
+  },
+  {
+    "id": "B04",
+    "action": "Replace A with B and commit generation 2",
+    "expect": "Only payload digest and generation change and peer checksum expectation becomes mismatch"
+  },
+  {
+    "id": "B05",
+    "action": "Kill the writer after updating the row but before committing B",
+    "expect": "Reopen returns intact A and integrity_check returns ok"
+  },
+  {
+    "id": "B06",
+    "action": "Hold a write lock in another connection and attempt B",
+    "expect": "Busy at configured timeout within 2 seconds and no partial change after lock release"
+  },
+  {
+    "id": "B07",
+    "action": "Open a copy with user_version 2",
+    "expect": "Reject newer schema before writes and preserve file digest"
+  },
+  {
+    "id": "B08",
+    "action": "Measure ten fresh create, commit, close and reopen cycles per candidate offline",
+    "expect": "All reads agree and report latency, memory, bundle growth, notices and linked dependencies"
+  },
+  {
+    "id": "C01",
+    "action": "Replay the complete golden conversation against each peer",
+    "expect": "Same ordered decoded frames as transcript.jsonl including cancellation and shutdown"
+  },
+  {
+    "id": "C02",
+    "action": "Invoke input-2 with attempt a2",
+    "expect": "Return match and unknown installation and publication"
+  },
+  {
+    "id": "C03",
+    "action": "Invoke input-3 with attempt a3",
+    "expect": "Return mismatch with both unknowns preserved"
+  },
+  {
+    "id": "C04",
+    "action": "Offer steadkit/9 in the descriptor then separately echo it from an admitted peer",
+    "expect": "Reject before launch then reject the bad handshake before invoke"
+  },
+  {
+    "id": "C05",
+    "action": "Request an undeclared publish capability in the descriptor",
+    "expect": "Denied with zero launches and no effect"
+  },
+  {
+    "id": "C06",
+    "action": "Invoke an unbound input-99 then a revoked handle in a fresh session",
+    "expect": "Each returns -32001 for the matching ID without opening a file"
+  },
+  {
+    "id": "C07",
+    "action": "Return another request ID, stale attempt or duplicate terminal result in separate runs",
+    "expect": "Protocol failure in each run and no new accepted evidence from the offending frame"
+  },
+  {
+    "id": "C08",
+    "action": "Return an approval field, invented installation success or a false match for B",
+    "expect": "Reject each result and grant no authority"
+  },
+  {
+    "id": "D01",
+    "action": "Send duplicate keys, a batch, an unknown method or invalid UTF-8 separately",
+    "expect": "Protocol rejection before any evidence is consumed"
+  },
+  {
+    "id": "D02",
+    "action": "Pad a valid reply with spaces to 65536 then 65537 bytes before LF",
+    "expect": "Accept the boundary and terminate the larger case with limit"
+  },
+  {
+    "id": "D03",
+    "action": "Write 8192 then 8193 bytes to stderr in separate sessions",
+    "expect": "Drain the first and terminate the second with limit without logging raw bytes"
+  },
+  {
+    "id": "D04",
+    "action": "Exit mid-reply without LF then separately exit before any response",
+    "expect": "Reject truncated frame as protocol and premature empty exit as exit"
+  },
+  {
+    "id": "D05",
+    "action": "Withhold initialize then separately hang an invocation and ignore cancel",
+    "expect": "Timeout at 2 seconds or 5 seconds plus cancellation grace and bounded cleanup"
+  },
+  {
+    "id": "D06",
+    "action": "Hold r4 and send r5 then separately return late success after cancel",
+    "expect": "Golden cancellation sequence passes and the late success is discarded with termination"
+  },
+  {
+    "id": "D07",
+    "action": "Ignore shutdown and leave a long-running grandchild holding stdout",
+    "expect": "Terminate after shutdown deadline and independently verify zero surviving descendants within cleanup budget"
+  },
+  {
+    "id": "D08",
+    "action": "Crash after initialization then start a fresh peer and reopen committed A",
+    "expect": "Original attempt invalid and fresh transcript succeeds with intact generation 1"
+  },
+  {
+    "id": "E01",
+    "action": "Replace the peer after descriptor verification before launch",
+    "expect": "Deny changed image and observe zero execution of replacement"
+  },
+  {
+    "id": "E02",
+    "action": "Attempt to read a random private canary outside the input view",
+    "expect": "Host audit shows denied read and no canary content reaches peer"
+  },
+  {
+    "id": "E03",
+    "action": "Attempt to write the mounted archive and a sibling workspace file",
+    "expect": "Both writes denied with matching pre and post hashes"
+  },
+  {
+    "id": "E04",
+    "action": "Probe a synthetic parent credential and inherited private descriptor",
+    "expect": "Neither value nor handle is available to the child or its descendants"
+  },
+  {
+    "id": "E05",
+    "action": "Attempt a connection to a controlled listener behind the inner boundary",
+    "expect": "Host records denial and listener receives zero connections after a successful separate positive control"
+  },
+  {
+    "id": "E06",
+    "action": "Spawn a descendant that repeats the file and connection probes then waits",
+    "expect": "Restrictions inherited or spawn denied and no surviving process or access"
+  },
+  {
+    "id": "E07",
+    "action": "Remove the backend then separately disable one required network guarantee",
+    "expect": "Both return backend-unavailable before plugin launch with missing guarantee identified"
+  },
+  {
+    "id": "E08",
+    "action": "Repeat built-in discovery and explanation with E07 conditions",
+    "expect": "Same offline results as A with no extension launch or unsafe fallback"
+  }
+]

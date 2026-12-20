@@ -30,14 +30,14 @@ type commandKey struct {
 }
 
 type review struct {
-	actors           Request
-	identity         Result
-	delegations      []Delegation
-	binding          string
-	created, expires int64
-	objects          Evidence
-	pending          Receipt
-	terminal         Receipt
+	actors                    Request
+	identity                  Result
+	delegations               []Delegation
+	binding                   string
+	created, decided, expires int64
+	objects                   Evidence
+	pending                   Receipt
+	terminal                  Receipt
 }
 
 type decision struct {
@@ -47,12 +47,13 @@ type decision struct {
 
 // ReviewStore is a disposable in-memory model. Its zero value is ready
 // for use. One lock covers idempotency, immutable request installation
-// and terminal decisions. There is no publication or claim operation.
+// and terminal decisions. Claim clients share this lock. No operation publishes anything.
 type ReviewStore struct {
 	mu          sync.Mutex
 	submissions map[commandKey]string
 	requests    map[string]*review
 	decisions   map[commandKey]decision
+	claims      claimLedger
 }
 
 func (e Evidence) clone() Evidence {
@@ -152,5 +153,6 @@ func (store *ReviewStore) Decide(s Snapshot, r Request, key string, e Evidence, 
 	}
 	store.decisions[k] = decision{confirmation: c, receipt: receipt}
 	q.terminal = receipt
+	q.decided = s.Now
 	return receipt
 }

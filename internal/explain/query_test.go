@@ -222,3 +222,32 @@ func TestC06D04UnsafeReads(t *testing.T) {
 	}
 	expect(t, bind(t, roots), golden)
 }
+
+func TestObservationUsesOneRead(t *testing.T) {
+	formulas, _ := inputs(t)
+	roots := pair(t)
+	scope := bind(t, roots)
+	calls := &counter{formulaReader: scope.reader}
+	scope.reader = calls
+	for _, name := range []string{"matching", "other-owner", "dynamic"} {
+		data := formulas[name]
+		put(t, roots[tap], data)
+		calls.reads = 0
+		got, digest, err := scope.Observe(producer)
+		must(t, err)
+		if calls.reads != 1 || digest != fmt.Sprintf("%x", sha256.Sum256([]byte(data))) {
+			t.Fatalf("%s: %d reads, digest %q", name, calls.reads, digest)
+		}
+		if name == "matching" {
+			if got.Relationships[0].Evidence[0].SHA256 != digest {
+				t.Fatal("inconsistent digest")
+			}
+		} else {
+			rendered, err := json.Marshal(got)
+			must(t, err)
+			if strings.Contains(string(rendered), digest) {
+				t.Fatal("unmatched digest leaked into public result")
+			}
+		}
+	}
+}

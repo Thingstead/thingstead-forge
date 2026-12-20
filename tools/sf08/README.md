@@ -154,3 +154,9 @@ Retain the frozen record, exact input files and accepted report together for
 C. If any check fails, withdraw the candidate, preserve sanitized diagnostics
 and repeat from a fresh directory. Revert the B tools and CI calls together
 to remove the verifier. No release or tag needs to be reversed.
+
+## Candidate review
+
+Use the [Linux freeze checklist](FREEZE.md) to move from a disposable run
+to independently reviewed files. The [SF-08C rehearsal](REHEARSAL.md)
+exercises approval and reservation with synthetic inputs only.

@@ -69,3 +69,5 @@ datagram and filesystem visibility through teardown. Repeat the controls
 on the same main revision and policy. If the hosted runner cannot provide
 these guarantees, propose the disposable ARM64 VM and external observer
 for separate review. No new privileges or infrastructure are assumed.
+
+See the [disposable VM and observer proposal](VM.md) for the next capability test.

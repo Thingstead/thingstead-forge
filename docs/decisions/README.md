@@ -28,6 +28,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D22](D22-native-preview.md) | Accepted | Native preview support, qualification and packaging policy |
 | [D23](D23-preview-integrity.md) | Accepted for specification | Preview packaging and release integrity |
 | [D24](D24-macos-qualification.md) | Accepted for specification | macOS ARM64 standalone qualification |
+| [D25](D25-approval-store.md) | Proposed | Protected approval store and individual and organization release policies |
 
 ## Still open
 

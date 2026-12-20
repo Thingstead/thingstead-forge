@@ -25,10 +25,11 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D19](D19-hybrid-dependencies.md) | Accepted | Verified module preparation and offline source bundles |
 | [D20](D20-recovery.md) | Accepted for specification | Portable decision recovery and evidence revalidation |
 | [D21](D21-qualification.md) | Accepted for specification | Native runtime and SteadKit qualification |
+| [D22](D22-native-preview.md) | Accepted | Native preview support, qualification and packaging policy |
 
 ## Still open
 
-Select the SQLite driver, isolation backends and scheduler through the [two spikes](../SPIKES.md). Decide how to authenticate a shared installation, what role mappings to support, and which worker isolation guarantees are available on each OS. Determine recovery targets, retention periods and public package boundaries. Keep these choices provisional until evaluated.
+Confirm the preferred SQLite candidate before production adoption. Evaluate isolation backends and the scheduler through the [two spikes](../SPIKES.md). Decide how to authenticate a shared installation, what role mappings to support, and which worker isolation guarantees are available on each OS. Determine recovery targets, retention periods and public package boundaries. Keep these choices provisional until evaluated.
 
 ## Template for new decisions
 

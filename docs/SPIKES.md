@@ -1,6 +1,6 @@
 # Thingstead Forge · Two technical spikes
 
-**Handbook 0.10 · Experiments planned, no results yet**
+**Handbook 0.10 · Spike 1 assessed, standalone qualification pending**
 
 Use the same synthetic Git Shelf release and Homebrew tap throughout. Fixture A contains a matching tag, archive and formula. Fixture B changes the archive without updating the formula. Keep installation evidence unknown unless a matching test record exists. All publication attempts go to a disposable recorder. No live GitHub write, agent subscription or model call is needed.
 
@@ -22,7 +22,9 @@ Keep a headless test entry point that accepts explicit endpoints. CI must be abl
 
 ## Spike 1 · Can the released CLI safely use an external plugin?
 
-Use the [SF-09 qualification contract](bootstrap/sf-09/README.md) and its frozen inputs. Platform results are pending.
+Use the [SF-09 qualification contract](bootstrap/sf-09/README.md) and its frozen inputs. The [SF-09D assessment](https://github.com/Thingstead/thingstead-forge/issues/9#issuecomment-7889882496) covers 40 fixture IDs across complementary environments. Linux x64 demonstrated offline discovery and explanation without developer tools. Confined macOS ARM64 peers matched the 12-frame transcript. Windows x64 remains pending.
+
+[D22](decisions/D22-native-preview.md) prefers modernc for future catalog work, assigns supervision to the worker and keeps external launch disabled. [SF-09E](bootstrap/sf-09e/README.md) defines the remaining standalone gates and [STEAD handoff](bootstrap/sf-09e/handoff.md). No platform has release approval.
 
 **Decision** · Select the SQLite driver, process supervision approach and supported isolation backends. Establish the smallest interoperable SteadKit contract. Go and the process protocol are settled.
 

@@ -76,11 +76,18 @@ class PipeTest(unittest.TestCase):
         with self.assertRaisesRegex(Refusal, "limit"):
             self.channel.line(monotonic() + 1)
 
+    def test_cleanup_during_exit(self):
+        # Darwin can refuse a group signal while the leader is exiting.
+        child = SimpleNamespace(pid=12345, poll=Mock(side_effect=[None, 1]))
+        with patch("os.killpg", side_effect=[PermissionError, ProcessLookupError]):
+            self.assertEqual(cleanup(child), "ok")
+            self.assertEqual(child.poll.call_count, 2)
+
     def test_cleanup_after_parent_exit(self):
         child = SimpleNamespace(pid=12345, poll=lambda: 0)
-        with patch("os.killpg", side_effect=[None, ProcessLookupError]) as signal_group:
+        with patch("os.killpg", side_effect=[None, None, ProcessLookupError]) as signal_group:
             self.assertEqual(cleanup(child), "ok")
-            self.assertEqual(signal_group.call_count, 2)
+            self.assertEqual(signal_group.call_count, 3)
 
 
 class DialogueTest(unittest.TestCase):

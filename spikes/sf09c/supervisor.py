@@ -110,18 +110,21 @@ def group_exists(pgid):
 def cleanup(child):
     """The trusted launcher creates a new session with PGID equal to PID."""
     deadline = monotonic() + 2
-    try:
-        # A dead leader can leave children holding either output pipe.
+    signalled = False
+    while monotonic() < deadline:
         try:
-            os.killpg(child.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        while monotonic() < deadline:
+            # Reap first on EOF. A leader may already be gone while its
+            # descendants still own the output pipes.
             if child.poll() is not None and not group_exists(child.pid):
                 return "ok"
-            sleep(0.005)
-    except OSError:
-        pass
+            if not signalled:
+                os.killpg(child.pid, signal.SIGKILL)
+                signalled = True
+        except OSError:
+            # A signal racing process exit is inconclusive. Keep checking
+            # until we prove both conditions or exhaust the same budget.
+            pass
+        sleep(0.005)
     return "cleanup"
 
 

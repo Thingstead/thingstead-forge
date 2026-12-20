@@ -73,3 +73,36 @@ and no repository write permissions. Existing PR and push jobs keep their
 test data disposable. To withdraw, disable the manual workflow, invalidate
 any associated review and let test artifacts expire or request authorized
 removal. Revert the workflow and retention verifier together.
+
+## Independent Linux observation
+
+The [manual observer](../../.github/workflows/accept-linux-preview.yml)
+implements the runner portion of step 5. Keep it idle until independent
+review. It has read access to repository contents and Actions. It receives
+no signing keys, uploads nothing and cannot freeze. A successful dispatch
+alone proves neither reviewer identity nor acceptance.
+
+1. After all intended merges, repeat steps 1–4 at the new main SHA. Resolve
+   the feedback window, check drafts and private reservations and retain
+   the reviewed assembly privately. Record the named reviewer and approvals
+   separately. Never dispatch private data, credentials, notes or signatures.
+   Treat all inputs and the resulting observation as public.
+2. Use the independent reviewer's technical qualification row and assembly
+   pin object from [A](README.md#assemble-reviewed-inputs). Supply these as
+   JSON in `qualification` and `review`. Supply B's complete final eight-file
+   map as `pins`. This includes the two Linux-prefixed records. Obtain
+   `review_sha` and `pins_sha` over the protected reviewer channel. Each
+   covers its respective canonical JSON object with sorted keys, compact
+   separators, ASCII escaping and one trailing LF. Use lowercase hex.
+3. Dispatch once on protected main with `revision`, numeric artifact ID
+   `artifact` and bare transport SHA-256 `transport` from step 3. The job
+   checks the retention run, validates the ZIP, assembles a separate copy,
+   checks both digests and runs B with the supplied pins. A new dispatch
+   requires fresh checks. Reruns are excluded.
+4. Save the exact one-line observation including its final LF. Compare its
+   SHA-256 with the last step and verify the run, input digests, controls,
+   main, expiry, releases and reservations independently. Keep the private
+   assembly alongside this record. Stop for explicit acceptance before the
+   [protected handoff](README.md#protected-handoff). Never use a synthetic
+   observation, skipped job or stale snapshot. To withdraw, disable the
+   observer and discard any pending observations.

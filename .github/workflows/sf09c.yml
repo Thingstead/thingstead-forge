@@ -132,7 +132,7 @@ jobs:
       - name: Test synthetic release boundaries without publishing
         if: runner.os == 'Linux'
         run: |
-          .venv/bin/python -m unittest -v tools.sf08.test_retention tools.sf08.test_rehearsal
+          .venv/bin/python -m unittest -v tools.sf08.test_retention tools.sf08.test_acceptance tools.sf08.test_rehearsal
           .venv/bin/python -m tools.sf08.rehearsal
       - name: Rehearse provisional preview assembly
         if: runner.os == 'Linux'

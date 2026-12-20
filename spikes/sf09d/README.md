@@ -32,8 +32,8 @@ status unverified. Never set runner flags to force a local native run.
 
 The workflow records the revision and artifact hashes. A01–08 and B01–08 use
 [the packaging harness](../sf09a/README.md) with separate pure Go and CGO builds.
-Runner caches may be warm. The Linux scratch CLI is a separate CGO-disabled build.
-Do not attribute its observations to a different digest. C01–08 retain
+Runner caches may be warm. The Linux scratch and packaged CLI builds both disable CGO. CI requires
+the scratch digest to match the extracted CLI before combining observations. C01–08 retain
 [the simulated transport](../sf09b/README.md) on both systems. D01–08 use
 [the fixed fault responder](../sf09c/README.md) with an independent observer.
 

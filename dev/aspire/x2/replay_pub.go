@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"os"
 	"strings"
 )
@@ -12,7 +13,13 @@ var publicationProof = map[string]string{
 	"R06": "unfenced", "R07": "published",
 }
 
-func publicationReplay(id string) bool { return publicationProof[id] != "" }
+func publicationReplay(id string) bool {
+	switch id {
+	case "X5-03", "X5-04", "X5-05", "X5-07", "X5-08":
+		return true
+	}
+	return publicationProof[id] != ""
+}
 
 func (d *driver) replayPublication(grant reply) error {
 	if !publicationReplay(d.Case) {
@@ -71,7 +78,7 @@ func (c config) replayDispatch(plan []effect, phase int) (response, error) {
 	}
 	start, end := 0, len(plan)
 	switch c.Case {
-	case "J01", "J02", "J05", "J06", "R06", "P01", "P02", "P03":
+	case "X5-03", "X5-04", "J01", "J02", "J05", "J06", "R06", "P01", "P02", "P03":
 		end = 1
 	case "J03", "J04", "J07", "P04", "P06":
 		end = 2
@@ -81,6 +88,10 @@ func (c config) replayDispatch(plan []effect, phase int) (response, error) {
 	for _, e := range plan[start:end] {
 		m := c.envelope("dispatch", c.Keys["writer"], e)
 		switch c.Case {
+		case "X5-03", "X5-04":
+			if phase == 1 {
+				m.Kind = "reconcile"
+			}
 		case "J01", "J06":
 			if phase == 0 {
 				m.Kind = "reserve"
@@ -119,6 +130,9 @@ func (c config) replayDispatch(plan []effect, phase int) (response, error) {
 			}
 		}
 		r, err := c.exchange("broker", m)
+		if err == io.EOF && phase == 0 && (c.Case == "X5-03" || c.Case == "X5-04") {
+			return response{Status: "interrupted"}, nil
+		}
 		if err != nil || r.Key != "" {
 			return response{}, invalid
 		}
@@ -188,6 +202,8 @@ func (c config) allowedKind(kind string) bool {
 	switch kind {
 	case "dispatch":
 		return true
+	case "reconcile":
+		return c.Case == "X5-03" || c.Case == "X5-04"
 	case "takeover":
 		return c.Case == "R06" || c.Case == "J05"
 	case "reserve":

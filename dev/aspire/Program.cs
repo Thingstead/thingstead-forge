@@ -11,7 +11,9 @@ var publication = args is [("X3-01" or "X3-03" or "X3-04" or "X3-05" or "X3-06" 
 var replay = args is [_, ("local" or "shared"), ("individual" or "organization"), _]
     && System.Text.RegularExpressions.Regex.IsMatch(args[0], @"\A[IECJRP]0[1-8]\z")
     && System.Text.RegularExpressions.Regex.IsMatch(args[3], @"\A[a-z0-9_-]{1,32}\z");
-var persistent = replay || publication || args is [("X2-01" or "X2-02" or "X2-03" or "X2-04" or "X2-05" or "X2-06"
+var recovery = args is [("X5-01" or "X5-02" or "X5-03" or "X5-04" or "X5-05" or "X5-06"
+    or "X5-07" or "X5-08"), ("local" or "shared"), ("individual" or "organization")];
+var persistent = recovery || replay || publication || args is [("X2-01" or "X2-02" or "X2-03" or "X2-04" or "X2-05" or "X2-06"
     or "X2-07" or "X2-08"), ("local" or "shared"), ("individual" or "organization")];
 var key = persistent ? "X2_RUN" : "X1_RUN";
 var run = Environment.GetEnvironmentVariable(key);

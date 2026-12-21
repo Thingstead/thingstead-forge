@@ -65,6 +65,9 @@ func (s *service) effectTransaction(tx *sql.Tx, q command) (reply, error) {
 		w.Claim == "" || w.Epoch != s.Epoch || w.Item.Seq < 1 || w.Item.Seq > 8 || s.f.plan()[w.Item.Seq-1] != w.Item {
 		return deny, nil
 	}
+	if s.Epoch > 1 && (s.Case == "X5-07" || s.Case == "X5-08") && !s.Fenced {
+		return reply{Status: "hold"}, nil
+	}
 	now := logicalTime(s.config, w.Item)
 	main := s.f.Verification.Commit
 	if s.Case == "J07" && s.Variant == "main" && w.Item.Seq > 1 {

@@ -188,18 +188,22 @@ func (c config) stop(role string, cmd *exec.Cmd) error {
 	return c.event(role, cmd.Process.Pid, "exited")
 }
 
-func (d *driver) publication(grant reply) error {
+func (d *driver) startProvider(grant reply) (*exec.Cmd, error) {
 	for _, name := range []string{"admin", "read", "signer", "writer", "provider-stop", "broker-stop"} {
 		d.Keys[name] = rand.Text()
 	}
 	if d.Case != "X3-01" {
 		r, err := d.expect(d.request("claim", "A", grant.Token), "claimed")
 		if err != nil {
-			return err
+			return nil, err
 		}
 		d.Keys["claim"] = r.Token
 	}
-	remote, err := d.subset("provider-stop", "admin", "read", "signer").listen("provider")
+	return d.subset("provider-stop", "admin", "read", "signer").listen("provider")
+}
+
+func (d *driver) publication(grant reply) error {
+	remote, err := d.startProvider(grant)
 	if err != nil {
 		return err
 	}
@@ -251,25 +255,7 @@ func (d *driver) publication(grant reply) error {
 	if d.Case == "J06" {
 		owner.Epoch--
 	}
-	revoked, err := owner.exchange("provider", owner.envelope("retire", d.Keys["admin"], effect{}))
-	if err != nil || revoked.Status != "retired" {
-		return invalid
-	}
-	if err = d.event("provider", remote.Process.Pid, "retired"); err != nil {
-		return err
-	}
-	d.record("capability", "retired")
-	if d.Case == "X3-07" || d.Case == "X3-08" || d.Case == "P07" || d.Case == "P08" {
-		if err = d.readRelease(); err != nil {
-			return err
-		}
-	}
-	if d.Case == "P07" || d.Case == "P08" {
-		if err = d.recordObservation(); err != nil {
-			return err
-		}
-	}
-	if err = owner.stop("provider", remote); err != nil {
+	if err = d.stopProvider(owner, remote); err != nil {
 		return err
 	}
 	d.output.Proof = map[string]string{"X3-01": "unbound", "X3-02": "scope", "X3-03": "duplicate", "X3-04": "lost-reply", "X3-05": "ambiguous", "X3-06": "active-writer", "X3-07": "mismatch", "X3-08": "exact"}[d.Case]
@@ -287,6 +273,10 @@ func (d *driver) readRelease() error {
 }
 
 func (d *driver) writeSession(phase int) error {
+	return d.writerSession(phase, nil)
+}
+
+func (d *driver) writerSession(phase int, interrupt func() error) error {
 	writer := peer("writer")
 	input, err := writer.StdinPipe()
 	if err != nil {
@@ -310,6 +300,11 @@ func (d *driver) writeSession(phase int) error {
 	}
 	if err = json.NewEncoder(input).Encode(launch{Config: actor, Item: effect{Seq: phase}}); err != nil {
 		return err
+	}
+	if interrupt != nil {
+		if err = interrupt(); err != nil {
+			return err
+		}
 	}
 	var r response
 	if err = json.NewDecoder(output).Decode(&r); err != nil {
@@ -360,5 +355,30 @@ func (d *driver) writeSession(phase int) error {
 		return err
 	}
 	d.record("writer", "exited")
+	return nil
+}
+
+func (d *driver) stopProvider(owner config, remote *exec.Cmd) error {
+	revoked, err := owner.exchange("provider", owner.envelope("retire", d.Keys["admin"], effect{}))
+	if err != nil || revoked.Status != "retired" {
+		return invalid
+	}
+	if err = d.event("provider", remote.Process.Pid, "retired"); err != nil {
+		return err
+	}
+	d.record("capability", "retired")
+	if d.Case == "X3-07" || d.Case == "X3-08" || d.Case == "P07" || d.Case == "P08" {
+		if err = d.readRelease(); err != nil {
+			return err
+		}
+	}
+	if d.Case == "P07" || d.Case == "P08" {
+		if err = d.recordObservation(); err != nil {
+			return err
+		}
+	}
+	if err = owner.stop("provider", remote); err != nil {
+		return err
+	}
 	return nil
 }

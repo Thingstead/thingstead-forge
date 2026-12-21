@@ -24,6 +24,8 @@ type command struct {
 func (c config) request(action, key, witness string) command {
 	actor := "P"
 	switch action {
+	case "begin", "authorize", "confirm":
+		actor = "B"
 	case "submit":
 		actor = "W"
 	case "approve", "revoke":
@@ -40,7 +42,7 @@ func (c config) request(action, key, witness string) command {
 }
 
 func (c config) authorized(q command) bool {
-	if q.Action != "submit" && q.Action != "approve" && q.Action != "claim" && q.Action != "revoke" {
+	if q.Action != "begin" && q.Action != "authorize" && q.Action != "confirm" && q.Action != "submit" && q.Action != "approve" && q.Action != "claim" && q.Action != "revoke" {
 		return false
 	}
 	if q.Key == "" || len(q.Key) > 32 {

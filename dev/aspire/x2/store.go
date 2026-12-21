@@ -21,9 +21,9 @@ import (
 var migration string
 
 type config struct {
-	Run, Backend, Mode, Case, Dir string
-	Epoch                         int
-	Keys                          map[string]string
+	Run, Backend, Mode, Case, Dir, Variant string
+	Epoch                                  int
+	Keys                                   map[string]string
 }
 
 type service struct {
@@ -191,6 +191,13 @@ func (s *service) transaction(q command) (reply, error) {
 	// snapshots here, while SQLite has already acquired an immediate writer.
 	if _, err = tx.Exec("UPDATE state SET policy=policy WHERE id=1"); err != nil {
 		return reply{}, err
+	}
+	if q.Actor == "B" {
+		r, err := s.effectTransaction(tx, q)
+		if err != nil {
+			return reply{}, err
+		}
+		return r, tx.Commit()
 	}
 	var payload, result string
 	err = tx.QueryRow("SELECT payload,result FROM receipts WHERE operation=$1", q.Key).Scan(&payload, &result)

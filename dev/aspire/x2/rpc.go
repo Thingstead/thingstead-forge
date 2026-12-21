@@ -42,7 +42,7 @@ func (c config) request(action, key, witness string) command {
 }
 
 func (c config) authorized(q command) bool {
-	if q.Action != "begin" && q.Action != "authorize" && q.Action != "confirm" && q.Action != "submit" && q.Action != "approve" && q.Action != "claim" && q.Action != "revoke" {
+	if !(c.Case == "R07" && (q.Action == "checkpoint" || q.Action == "restore")) && q.Action != "begin" && q.Action != "authorize" && q.Action != "confirm" && q.Action != "submit" && q.Action != "approve" && q.Action != "claim" && q.Action != "revoke" {
 		return false
 	}
 	if q.Key == "" || len(q.Key) > 32 {
@@ -59,7 +59,7 @@ func (c config) authorized(q command) bool {
 // The coordinator owns the independent audit file and acknowledges fsync
 // over an inherited pipe. A missing acknowledgement leaves the outbox held.
 func sendAudit(key string) error {
-	if key != "A" && key != "B" {
+	if len(key) != 1 || key[0] < 'A' || key[0] > 'H' {
 		return invalid
 	}
 	sink, ack := os.NewFile(4, "sink"), os.NewFile(5, "ack")

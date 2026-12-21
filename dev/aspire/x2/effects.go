@@ -61,8 +61,16 @@ func (c config) intentRequest(action string, item effect, claim string) command 
 func (s *service) effectTransaction(tx *sql.Tx, q command) (reply, error) {
 	deny := reply{Status: "denied"}
 	var w witness
-	if !strings.HasPrefix(s.Case, "X3-") || q.Lookup || q.Key != "A" || json.Unmarshal([]byte(q.Witness), &w) != nil ||
+	if (!strings.HasPrefix(s.Case, "X3-") && !publicationReplay(s.Case)) || q.Lookup || q.Key != "A" || json.Unmarshal([]byte(q.Witness), &w) != nil ||
 		w.Claim == "" || w.Epoch != s.Epoch || w.Item.Seq < 1 || w.Item.Seq > 8 || s.f.plan()[w.Item.Seq-1] != w.Item {
+		return deny, nil
+	}
+	now := logicalTime(s.config, w.Item)
+	main := s.f.Verification.Commit
+	if s.Case == "J07" && s.Variant == "main" && w.Item.Seq > 1 {
+		main = "moved"
+	}
+	if main != s.f.Verification.Commit {
 		return deny, nil
 	}
 	var id, display, h string
@@ -71,9 +79,9 @@ func (s *service) effectTransaction(tx *sql.Tx, q command) (reply, error) {
  JOIN consumptions c ON c.decision=d.decision
  JOIN reservations r ON r.operation=c.operation
  WHERE p.status='approved' AND r.operation='A' AND r.receipt=$1
- AND d.issued<=100 AND d.expires>100 AND d.reviewer=$2
+ AND d.issued<=$3 AND d.expires>$3 AND d.reviewer=$2
  AND NOT EXISTS (SELECT 1 FROM revocations v WHERE v.decision=d.decision)`,
-		w.Claim, s.f.actors.Approver.Subject).Scan(&id, &display, &h)
+		w.Claim, s.f.actors.Approver.Subject, now).Scan(&id, &display, &h)
 	if errors.Is(err, sql.ErrNoRows) {
 		return deny, nil
 	}
@@ -87,6 +95,15 @@ func (s *service) effectTransaction(tx *sql.Tx, q command) (reply, error) {
 		return reply{}, err
 	}
 	e := w.Item
+	// An open intent from the old owner prevents dispatch after failover,
+	// even with a fresh service epoch and a valid reservation.
+	var unresolved int
+	if err = tx.QueryRow("SELECT COUNT(*) FROM effects WHERE operation='A' AND epoch<>$1 AND status='intent'", s.Epoch).Scan(&unresolved); err != nil {
+		return reply{}, err
+	}
+	if unresolved != 0 {
+		return reply{Status: "hold"}, nil
+	}
 	var count int
 	if err = tx.QueryRow("SELECT COUNT(*) FROM effects WHERE seq<$1 AND status='confirmed' AND operation='A' AND epoch=$2", e.Seq, s.Epoch).Scan(&count); err != nil {
 		return reply{}, err

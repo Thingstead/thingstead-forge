@@ -47,7 +47,7 @@ def reference():
 
 
 def database(cid, backend, tables=TABLES):
-    require(tables in (TABLES, TABLES + ("effects",)), "unexpected inspection tables")
+    require(tables in (TABLES, TABLES + ("effects",), TABLES + ("effects", "replay_changes")), "unexpected inspection tables")
     if backend == "shared":
         # Only fixed table names. One read-only transaction, no provider-supplied SQL.
         require(docker("exec", cid, "psql", "-XqAt", "-h", "/tmp/x2", "-U", "postgres",
@@ -163,7 +163,7 @@ def snapshot(cid, trial, tables=TABLES):
     report = json.loads(raw)
     db = database(cid, trial["backend"], tables)
     objects = docker("exec", cid, "sh", "-ec",
-                     "cd /tmp/x2/objects && sha256sum -- * && test -z \"$(find . -mindepth 1 -name '.*')\"")
+                     "cd /tmp/x2/objects && { test -z \"$(ls)\" || sha256sum -- *; } && test -z \"$(find . -mindepth 1 -name '.*')\"")
     files = {}
     for line in objects.splitlines():
         digest, name = line.split()
@@ -192,7 +192,7 @@ def run(pin, trial, oracle, pins, inspect=inspect_trial):
     if "variation" in trial:
         command.append(trial["variation"])
     start = time.monotonic()
-    cid = docker("create", "--name", "forge-" + trial["id"][:2].lower() + "-" + trial["run"], "--pull=never", "--network", "none",
+    cid = docker("create", "--name", "forge-" + (trial["id"][:2].lower() if trial["id"].startswith("X") else "x4") + "-" + trial["run"], "--pull=never", "--network", "none",
                  "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                  "--pids-limit", "256", "--memory", "1g", "--env", "X2_RUN=" + trial["run"],
                  *(arg for k, v in TMP.items() for arg in ("--tmpfs", k + ":" + v)), pin, *command)

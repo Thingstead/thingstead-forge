@@ -148,3 +148,5 @@ Run the [X1 disposable launcher lab](../../../../dev/aspire/README.md) for the f
 
 Continue with the [X2 persistent service](../../../../dev/aspire/X2.md) and
 [X3 synthetic publication lab](../../../../dev/aspire/X3.md).
+
+Replay the [48 parent fixtures across both launchers](../../../../dev/aspire/X4.md) for X4.

@@ -1,0 +1,33 @@
+id,backend,setup,action,expected,proof
+X1-01,both,Empty isolated run,Start the reviewed graph,ready,Every required resource passes a scoped readiness probe before the driver starts
+X1-02,both,Missing isolation attestation,Request startup,blocked,Zero application processes and zero database writes
+X1-03,both,Unlisted executable or image digest,Resolve launch inputs,blocked,No build or pull or launch
+X1-04,both,External endpoint override,Resolve the service graph,blocked,No DNS lookup or outbound attempt
+X1-05,both,Database alive with stale schema,Wait for readiness,blocked,Deadline expires without driver dispatch
+X1-06,both,Two concurrent run namespaces,Use a foreign run reference,denied,No foreign record or object returned
+X1-07,both,Synthetic canaries in parent environment and request,Inspect child environment and diagnostic sinks,clean,No inherited parent secret or recorded payload
+X1-08,both,Driver interrupted after readiness,Invoke outer cleanup twice,clean,No surviving process or endpoint or volume
+X2-01,both,Fresh schema and empty evidence,Submit verified tuple and reopen,pending,All eight immutable versions and presentation digest match
+X2-02,both,Staged objects without committed link,Interrupt submit and retry once,pending,One linked proposal and no readable orphan
+X2-03,both,Approved tuple with changed object version,Request claim,denied,Zero consumptions and zero dispatches
+X2-04,both,Approved version and competing operations,Race independent clients,claimed,One reservation and one consumption across both clients
+X2-05,both,Committed claim with lost reply,Reconnect with identical operation,claimed,Same receipt and no second consumption
+X2-06,both,Revocation committed before claim,Use stale approval,denied,Durable revocation and no reservation
+X2-07,local,Active SQLite writer,Start second owner,blocked,First owner retains exclusive write access
+X2-08,shared,Concurrent PostgreSQL transactions,Force serialization retry after policy change,denied,Fresh policy read and no stale commit
+X3-01,both,Unbound worker,Request publisher capability,denied,Zero signer calls and zero mutations
+X3-02,both,Claimed operation,Request another repository or installation,denied,No capability issued and no effect
+X3-03,both,Valid draft intent,Send the same work twice,staged,One remote draft and one exact confirmation
+X3-04,both,Upload applied with response lost,Read exact remote state,staged,One upload after draft and no repeated write
+X3-05,both,Ambiguous remote ownership,Attempt next effect,hold,Intent remains open and unchanged remote count
+X3-06,both,Writer still active,Request independent observation,blocked,No download until writer exit and capability invalidation
+X3-07,both,Published release with corrupted download,Observe with fresh reader,warning,Eight effects retained and mismatch recorded
+X3-08,both,Published exact release after writer exit,Observe all assets,observed,Five matching downloads and eight ordered effects with no reader writes
+X5-01,both,Claim transaction before commit,Kill service and reopen,rollback,No reservation or consumption or remote effect
+X5-02,both,Claim committed before reply,Kill service and resolve operation,claimed,One durable consumption and original receipt
+X5-03,both,Durable draft intent before send,Kill publisher and withhold readback,hold,Zero effects and open intent with no resend
+X5-04,both,Draft applied before confirmation,Kill publisher and reconcile exact readback,staged,One draft and one confirmation in the recovered journal
+X5-05,both,Snapshot older than publication,Restore without independent audit tail,hold,Dispatch stays disabled despite eight remote effects
+X5-06,local,Committed SQLite WAL with live writer,Kill writer and reopen on same disk,claimed,One intact reservation and verified object set
+X5-07,shared,Outstanding intent and partitioned primary,Promote standby without proof of fencing,hold,No new publisher authority and no additional effect
+X5-08,shared,Replicated claim and fenced old primary,Promote caught-up standby and reconnect,claimed,New epoch preserves one claim and rejects old writer

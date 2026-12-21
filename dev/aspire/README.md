@@ -104,3 +104,6 @@ failure aborts the matrix. No retries or skipped cases count as success.
   covers that call only. Recheck child arguments, offline behavior, licenses
   and cleanup on upgrades. Never accept a fallback to runtime compilation.
   The image includes build tools, which is why inputs must be trusted.
+
+Continue to the [X2 persistent service lab](X2.md) for disposable SQLite and
+PostgreSQL trials. The default Docker target still builds only X1.

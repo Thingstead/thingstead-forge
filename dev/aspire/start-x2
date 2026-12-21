@@ -1,0 +1,18 @@
+#!/bin/sh
+# Fixed lab entry point. PostgreSQL is reachable only through the private socket.
+set -eu
+umask 077
+test "$#" = 4
+case "$1" in aspire|headless) ;; *) exit 2 ;; esac
+case "$2:$3" in X2-0[1-6]:local|X2-0[1-6]:shared|X2-07:local|X2-08:shared) ;; *) exit 2 ;; esac
+case "$4" in individual|organization) ;; *) exit 2 ;; esac
+mkdir /tmp/x2
+if test "$3" = shared; then
+    export PGDATA=/tmp/pg
+    initdb --no-locale -E UTF8 -U postgres --auth-local=trust --auth-host=reject >/dev/null
+    pg_ctl -w -t 30 -l /tmp/pg.log -o "-c listen_addresses='' -k /tmp/x2 -c shared_buffers=16MB -c max_connections=20" start >/dev/null
+fi
+if test "$1" = aspire; then
+    exec dotnet bin/Release/net10.0/Lab.dll "$2" "$3" "$4"
+fi
+exec /x2 "$2" "$3" "$4"

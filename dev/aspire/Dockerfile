@@ -12,3 +12,20 @@ RUN --network=none dotnet build --no-restore -c Release && chmod 755 /opt/bundle
 COPY probe /lab
 ENV HOME=/tmp DOTNET_CLI_HOME=/tmp
 USER 1654:1654
+
+# X2 adds only a private, socket-only PostgreSQL installation and the Go lab.
+FROM postgres:17-alpine@sha256:dc17045ccfd343b49600570ea734b9c4991cf1c3f3302e67df51e3b402dd55c4 AS pg
+FROM build AS x2
+USER root
+COPY --from=pg /lib/ld-musl-aarch64.so.1 /lib/ld-musl-aarch64.so.1
+COPY --from=pg /usr/lib/ /pg/lib/
+COPY --from=pg /usr/share/icu/ /usr/share/icu/
+COPY --from=pg /usr/local/ /usr/local/
+RUN --network=none echo '/pg/lib:/lib:/usr/local/lib' > /etc/ld-musl-aarch64.path && postgres --version
+COPY x2/go.mod /src/x2/
+COPY x2-service /x2
+COPY x2-fixture.json start-x2 /
+USER 1654:1654
+
+# Keep the default X1 image free of X2 dependencies.
+FROM build AS x1

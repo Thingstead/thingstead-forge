@@ -6,3 +6,9 @@
 !lab
 lab/*
 !lab/go.mod
+!x2-service
+!x2-fixture.json
+!start-x2
+!x2
+x2/*
+!x2/go.mod

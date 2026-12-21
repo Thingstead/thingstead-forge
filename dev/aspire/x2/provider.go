@@ -268,7 +268,9 @@ func (c config) dispatchWithToken(f fixture, m message, token *response) (resp r
 		}
 	} else if status.Status == "intent" && m.Kind == "reserve" {
 		return response{Status: "intent"}, nil
-	} else if status.Status == "denied" && e.Seq > 1 {
+	} else if status.Status == "denied" && e.Seq > 1 && (c.Case == "J07" || c.Case == "P05") {
+		// Lost authority holds an existing release. A request past an
+		// unresolved intent must instead retain the journal denial (X3-05).
 		if c.Case == "P05" && !token.usable(logicalTime(c, e)) {
 			return deny, invalid
 		}

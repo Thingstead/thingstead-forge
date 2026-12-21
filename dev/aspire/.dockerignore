@@ -1,0 +1,8 @@
+*
+!Lab.csproj
+!packages.lock.json
+!Program.cs
+!probe
+!lab
+lab/*
+!lab/go.mod

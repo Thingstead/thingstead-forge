@@ -143,3 +143,5 @@ of the driver. Record omissions and failures even after successful retries.
 
 Run `uv run --frozen python tools/check.py` for catalog consistency only.
 Follow the [five STEAD handoffs](handoff.md) for implementation and assessment.
+
+Run the [X1 disposable launcher lab](../../../../dev/aspire/README.md) for the first integration gate.

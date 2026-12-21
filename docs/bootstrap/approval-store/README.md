@@ -9,6 +9,7 @@ release are separate decisions.
 
 Start with [the six STEAD handoffs](handoff.md). Use [the fixture catalog](cases.json)
 for conformance and [the publisher design](publisher.md) for GitHub integration.
+See the [X1–X5 integration plan](integration/README.md) for proposed service-level acceptance.
 
 ## Boundary
 

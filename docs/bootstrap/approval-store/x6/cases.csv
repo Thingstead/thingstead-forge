@@ -1,0 +1,35 @@
+id,channel,setup,action,expected,proof
+X6A-01,inspect,Private test repository with pinned owner and main,Read effective permissions and rules,ready,Inventory digest plus head and visibility
+X6A-02,model,Missing private ruleset entitlement,Check readiness,blocked,Missing enforcement and no issuance
+X6A-03,model,Inherited unreviewed draft editor or bypass,Resolve effective access,blocked,Unexpected principal and no issuance
+X6A-04,model,Installation includes a second repository,Compare IDs and grants,blocked,Scope diff before signing
+X6A-05,probe,Non-exempt writer on a sacrificial target,Attempt v-prefixed ref creation,denied,Permission denial and ref absent
+X6A-06,probe,Test App with creation exception,Create sacrificial v-prefixed ref,created,One ref at exact SHA
+X6A-07,probe,Existing sacrificial ref owned by test App,Attempt update then deletion as App,denied,Two denials and unchanged SHA after each
+X6A-08,model,Tag workflow or downstream consumer present,Review side effects,blocked,Trigger inventory and zero ref changes
+X6B-01,service,Fresh verified tuple and distinct approved humans,Authenticate caller and reserve,claimed,One consumption plus operation and audit acknowledgement
+X6B-02,service,Worker and reviewer resolve to same sponsor,Request approval,denied,Resolved equality and no claim
+X6B-03,service,Missing eligible second person,Request solo fallback,denied,Organization policy unchanged and no claim
+X6B-04,service,Alter each frozen field independently,Recompute approval binding,denied,Per-field mismatch and zero consumption
+X6B-05,service,Expired or revoked decision,Claim at boundary and after revocation,denied,Trusted time or revocation and no claim
+X6B-06,service,Operation ID without authenticated caller,Request dispatch,denied,Zero signer calls and zero sends
+X6B-07,service,Two clients with same decision,Race claims then retry lost response,claimed,One durable operation and one consumption after reopen
+X6B-08,service,Committed claim with missing audit acknowledgement,Attempt dispatch,hold,Spent decision retained and zero sends
+X6C-01,private,Authorized unused tuple,Run complete private sequence,published,One draft plus five verified uploads plus one ref plus one transition
+X6C-02,private,Drop draft response after creation,Reconcile by ownership and identity,staged,One owned draft and zero duplicate sends
+X6C-03,private,Drop response after first complete upload,Read back exact asset by ID,staged,One matching upload and no resend
+X6C-04,model,Incomplete starter asset or ambiguous ownership,Reconcile uncertain upload,hold,Open intent and no deletion or retry
+X6C-05,model,Add extra asset on next page or alter staged bytes,Verify before tagging,hold,Full inventory diff and no tag creation
+X6C-06,model,Ref appears before explicit creation,Read ref before binding,hold,No adoption or overwrite or transition
+X6C-07,private,Drop response after tag creation,Reconcile owned ref and draft,tagged,Exact SHA and one creation with draft still private
+X6C-08,private,Drop response after visibility change,Reconcile by release ID,published,Single transition and eight confirmed effects
+X6C-09,service,Authority changes after reservation,Revalidate before each effect,hold,Confirmed prefix preserved and no further sends
+X6C-10,model,Provider requests workflow write,Handle refused request,hold,No permission expansion or redispatch
+X6D-01,private,Confirmed publication and revoked writer,Fetch as separate private reader,observed,Matching release and tag plus five independently pinned downloads
+X6D-02,model,Unapproved redirect destination,Follow download policy,blocked,No off-list request or forwarded credential
+X6D-03,model,Missing asset or digest mismatch,Verify downloads,warning,Publication preserved and no extraction
+X6D-04,offline,Verified Linux x64 distribution,Run standalone smoke checks,verified,Empty home and no network or toolchain required
+X6D-05,offline,Verified ordinary and offline sources,Compare inventories then build and test offline bundle,verified,Same revision plus empty caches and network denial
+X6D-06,service,Writer revocation unconfirmed,Start observation,hold,No reader start until writer fenced
+X6D-07,model,Published release with reader access lost,Attempt observation,warning,Publication receipt retained and no republication
+X6D-08,inspect,Completed or interrupted trial,Verify teardown and evidence retention,clean,Access removed and spent records retained

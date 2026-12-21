@@ -7,8 +7,8 @@ CREATE TABLE IF NOT EXISTS proposals (
  status TEXT NOT NULL, challenge TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS objects (
- name TEXT PRIMARY KEY, version TEXT NOT NULL, digest TEXT NOT NULL,
- proposal TEXT NOT NULL REFERENCES proposals(id)
+ name TEXT NOT NULL, version TEXT NOT NULL, digest TEXT NOT NULL,
+ proposal TEXT NOT NULL REFERENCES proposals(id), PRIMARY KEY(name,proposal)
 );
 CREATE TABLE IF NOT EXISTS decisions (
  decision TEXT PRIMARY KEY, proposal TEXT UNIQUE NOT NULL REFERENCES proposals(id),
@@ -40,3 +40,4 @@ CREATE TABLE IF NOT EXISTS effects (
  status TEXT NOT NULL CHECK(status IN ('intent','confirmed')),
  remote TEXT NOT NULL, epoch INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS replay_changes (kind TEXT PRIMARY KEY, target TEXT NOT NULL);

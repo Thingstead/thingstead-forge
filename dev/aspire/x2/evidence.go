@@ -65,6 +65,10 @@ func (f fixture) objects() map[string][]byte {
 // Install only fully synced bytes. Reusing an immutable version requires
 // identical readback including the final newline.
 func install(dir, name string, data []byte) error {
+	return installWithSync(dir, name, data, (*os.File).Sync)
+}
+
+func installWithSync(dir, name string, data []byte, syncFile func(*os.File) error) error {
 	tmp, err := os.CreateTemp(dir, ".stage-")
 	if err != nil {
 		return err
@@ -72,7 +76,7 @@ func install(dir, name string, data []byte) error {
 	defer os.Remove(tmp.Name())
 	_, err = tmp.Write(data)
 	if err == nil {
-		err = tmp.Sync()
+		err = syncFile(tmp)
 	}
 	if e := tmp.Close(); err == nil {
 		err = e

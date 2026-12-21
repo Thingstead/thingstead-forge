@@ -7,6 +7,7 @@ case "$1" in aspire|headless) ;; *) exit 2 ;; esac
 case "$3" in local|shared) ;; *) exit 2 ;; esac
 case "$2:$3:$#:${5-}" in
     X2-0[1-6]:*:4:|X2-07:local:4:|X2-08:shared:4:) ;;
+    [IECJRP]0[1-8]:*:5:?*) ;;
     X3-0[13-8]:*:5:default|X3-02:*:5:repository|X3-02:*:5:installation) ;;
     *) exit 2 ;;
 esac
@@ -17,6 +18,11 @@ if test "$3" = shared; then
     initdb --no-locale -E UTF8 -U postgres --auth-local=trust --auth-host=reject >/dev/null
     pg_ctl -w -t 30 -l /tmp/pg.log -o "-c listen_addresses='' -k /tmp/x2 -c shared_buffers=16MB -c max_connections=20" start >/dev/null
 fi
+case "$2" in
+    [IECJRP]0[1-8])
+        touch /tmp/x2/ready
+        until test -e /tmp/x2/proceed; do sleep .05; done ;;
+esac
 launcher=$1
 shift
 if test "$launcher" = aspire; then

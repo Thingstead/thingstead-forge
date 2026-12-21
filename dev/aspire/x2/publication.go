@@ -100,6 +100,9 @@ func (c config) observe(f fixture) (response, error) {
 			status = "warning"
 		}
 	}
+	if (c.Case == "P07" || c.Case == "P08") && c.checkPrivate(f) != nil {
+		return response{}, invalid
+	}
 	return response{Status: status}, nil
 }
 
@@ -120,7 +123,11 @@ func roleMain(role string) error {
 	case "signer":
 		r, err = c.sign(request.Item)
 	case "writer":
-		r, err = c.dispatch(f.plan())
+		if publicationReplay(c.Case) {
+			r, err = c.replayDispatch(f.plan(), request.Item.Seq)
+		} else {
+			r, err = c.dispatch(f.plan())
+		}
 	case "observer":
 		r, err = c.observe(f)
 	default:
@@ -202,6 +209,84 @@ func (d *driver) publication(grant reply) error {
 		return err
 	}
 	defer discard(broker)
+	if err = d.writeSession(0); err != nil {
+		return err
+	}
+	switch d.Case {
+	case "J01", "J06", "P05":
+		if d.Case == "P05" {
+			if d.output.Result != "staged" {
+				return invalid
+			}
+			if _, err = d.expect(d.request("revoke", "revoke", grant.Token), "revoked"); err != nil {
+				return err
+			}
+		} else if d.output.Result != "intent" {
+			return invalid
+		}
+		if d.Case == "J06" {
+			if err = d.stop("broker", broker); err != nil {
+				return err
+			}
+			if err = d.replaceGeneration(); err != nil {
+				return err
+			}
+			broker, err = d.subset("broker-stop", "read", "writer", "signer", "B", "claim").listen("broker")
+			if err != nil {
+				return err
+			}
+			defer discard(broker)
+		}
+		if err = d.writeSession(1); err != nil {
+			return err
+		}
+	}
+	owner := d.config
+	if d.Case == "R06" {
+		owner.Epoch--
+	}
+	if err = owner.stop("broker", broker); err != nil {
+		return err
+	}
+	if d.Case == "J06" {
+		owner.Epoch--
+	}
+	revoked, err := owner.exchange("provider", owner.envelope("retire", d.Keys["admin"], effect{}))
+	if err != nil || revoked.Status != "retired" {
+		return invalid
+	}
+	if err = d.event("provider", remote.Process.Pid, "retired"); err != nil {
+		return err
+	}
+	d.record("capability", "retired")
+	if d.Case == "X3-07" || d.Case == "X3-08" || d.Case == "P07" || d.Case == "P08" {
+		if err = d.readRelease(); err != nil {
+			return err
+		}
+	}
+	if d.Case == "P07" || d.Case == "P08" {
+		if err = d.recordObservation(); err != nil {
+			return err
+		}
+	}
+	if err = owner.stop("provider", remote); err != nil {
+		return err
+	}
+	d.output.Proof = map[string]string{"X3-01": "unbound", "X3-02": "scope", "X3-03": "duplicate", "X3-04": "lost-reply", "X3-05": "ambiguous", "X3-06": "active-writer", "X3-07": "mismatch", "X3-08": "exact"}[d.Case]
+	return nil
+}
+
+func (d *driver) readRelease() error {
+	var observed response
+	if err := d.subset().once("observer", effect{}, &observed); err != nil {
+		return err
+	}
+	d.record("observer", observed.Status)
+	d.output.Result = observed.Status
+	return nil
+}
+
+func (d *driver) writeSession(phase int) error {
 	writer := peer("writer")
 	input, err := writer.StdinPipe()
 	if err != nil {
@@ -223,28 +308,50 @@ func (d *driver) publication(grant reply) error {
 	if d.Case == "X3-01" {
 		actor.Keys["writer"] = d.Keys["W"]
 	}
-	if err = json.NewEncoder(input).Encode(launch{Config: actor}); err != nil {
+	if err = json.NewEncoder(input).Encode(launch{Config: actor, Item: effect{Seq: phase}}); err != nil {
 		return err
 	}
 	var r response
 	if err = json.NewDecoder(output).Decode(&r); err != nil {
 		return err
 	}
+	if (d.Case == "R06" || d.Case == "J05") && r.Status == "hold" {
+		f, err := load("/x2-fixture.json", d.Mode)
+		if err != nil {
+			return err
+		}
+		m := d.envelope("takeover", d.Keys["writer"], f.plan()[0])
+		m.LeaseUntil = 100
+		m.NextEpoch = d.Epoch + 1
+		if d.Case == "R06" {
+			// Restart the SQL owner while the original writer remains alive.
+			// This tests an unfenced takeover, not physical replica promotion.
+			if d.restartOwner() != nil {
+				return invalid
+			}
+			if _, err = d.expect(d.intentRequest("begin", f.plan()[0], d.Keys["claim"]), "hold"); err != nil {
+				return err
+			}
+		}
+		blocked, err := d.exchange("broker", m)
+		if err != nil || blocked.Status != "hold" {
+			return invalid
+		}
+		d.record("takeover", blocked.Status)
+	}
 	d.record("writer", r.Status)
 	d.output.Result = r.Status
-	observe := func() error {
-		var observed response
-		if err := d.subset().once("observer", effect{}, &observed); err != nil {
-			return err
-		}
-		d.record("observer", observed.Status)
-		d.output.Result = observed.Status
-		return nil
-	}
 	if d.Case == "X3-06" {
-		if err = observe(); err != nil {
+		if err = d.readRelease(); err != nil {
 			return err
 		}
+	}
+	if r.Status == "intent" && d.Case == "J01" {
+		if writer.Process.Kill() != nil || writer.Wait() == nil || writer.ProcessState.ExitCode() != -1 {
+			return invalid
+		}
+		d.record("writer", "interrupted")
+		return d.event("writer", writer.Process.Pid, "interrupted")
 	}
 	if _, err = input.Write([]byte("x")); err != nil || writer.Wait() != nil {
 		return invalid
@@ -253,25 +360,5 @@ func (d *driver) publication(grant reply) error {
 		return err
 	}
 	d.record("writer", "exited")
-	if err = d.stop("broker", broker); err != nil {
-		return err
-	}
-	revoked, err := d.exchange("provider", d.envelope("retire", d.Keys["admin"], effect{}))
-	if err != nil || revoked.Status != "retired" {
-		return invalid
-	}
-	if err = d.event("provider", remote.Process.Pid, "retired"); err != nil {
-		return err
-	}
-	d.record("capability", "retired")
-	if d.Case == "X3-07" || d.Case == "X3-08" {
-		if err = observe(); err != nil {
-			return err
-		}
-	}
-	if err = d.stop("provider", remote); err != nil {
-		return err
-	}
-	d.output.Proof = map[string]string{"X3-01": "unbound", "X3-02": "scope", "X3-03": "duplicate", "X3-04": "lost-reply", "X3-05": "ambiguous", "X3-06": "active-writer", "X3-07": "mismatch", "X3-08": "exact"}[d.Case]
 	return nil
 }

@@ -28,11 +28,12 @@ type config struct {
 
 type service struct {
 	config
-	f           fixture
-	db          *sql.DB
-	owner       *os.File
-	retried     atomic.Bool
-	acknowledge func(string) error
+	f            fixture
+	db           *sql.DB
+	claimBarrier replayBarrier
+	owner        *os.File
+	retried      atomic.Bool
+	acknowledge  func(string) error
 }
 
 func (s *service) close() {
@@ -47,6 +48,9 @@ func (s *service) close() {
 var busy = errors.New("writer active")
 
 func openService(c config, f fixture) (*service, error) {
+	if c.Backend == "local" && c.Case == "R03" && c.Variant == "shared-storage" && c.Epoch == 2 {
+		return nil, busy
+	}
 	s := &service{config: c, f: f, acknowledge: sendAudit}
 	if err := s.open(); err != nil {
 		s.close()
@@ -147,6 +151,12 @@ type reply struct {
 
 // Every retry takes a fresh serializable snapshot. Never retry unknown commit outcomes.
 func (s *service) execute(q command) (reply, error) {
+	if s.identityCase() {
+		return s.executeIdentity(q)
+	}
+	if s.claimReplay() {
+		return s.executeClaimReplay(q)
+	}
 	identity := a.Evaluate(s.f.snapshot, s.f.actors)
 	if !s.authorized(q) || identity.Status != "approved" || string(identity.Mode) != s.Mode ||
 		((q.Action == "approve" || q.Action == "revoke") && identity.ApproverID != q.Actor) {
@@ -192,6 +202,11 @@ func (s *service) transaction(q command) (reply, error) {
 	if _, err = tx.Exec("UPDATE state SET policy=policy WHERE id=1"); err != nil {
 		return reply{}, err
 	}
+	if s.Case == "R07" && q.Actor == "P" {
+		if r, handled, e := s.restoreTrial(tx, q); handled {
+			return r, e
+		}
+	}
 	if q.Actor == "B" {
 		r, err := s.effectTransaction(tx, q)
 		if err != nil {
@@ -204,6 +219,9 @@ func (s *service) transaction(q command) (reply, error) {
 	if err == nil {
 		var r reply
 		if payload != q.Digest || json.Unmarshal([]byte(result), &r) != nil {
+			if s.identityCase() && payload != q.Digest {
+				return reply{Status: "reject"}, nil
+			}
 			return reply{}, invalid
 		}
 		if r.Status == "claimed" {
@@ -311,6 +329,9 @@ func (s *service) check(tx *sql.Tx, id, display, h string) error {
 }
 
 func (s *service) apply(tx *sql.Tx, q command) (reply, error) {
+	if s.identityCase() {
+		return s.applyIdentity(tx, q)
+	}
 	if q.Action == "submit" {
 		return s.submit(tx)
 	}

@@ -18,7 +18,7 @@ import (
 
 func (c config) valid() bool {
 	return c.Dir == "/tmp/x2" && regexp.MustCompile("^[0-9a-f]{16}$").MatchString(c.Run) &&
-		validTrial(c.Case, c.Variant) && (c.Mode == "individual" || c.Mode == "organization") &&
+		(validTrial(c.Case, c.Variant) || c.replayScope()) && (c.Mode == "individual" || c.Mode == "organization") &&
 		((c.Backend == "local" && c.Case != "X2-08") || (c.Backend == "shared" && c.Case != "X2-07"))
 }
 
@@ -137,6 +137,9 @@ func (d *driver) trial() error {
 			_ = d.child.Wait()
 		}
 	}()
+	if d.replayScope() {
+		return d.replay()
+	}
 	submit := d.request("submit", "submit", "")
 	if d.Case == "X2-02" {
 		if _, err := d.call(submit); err == nil || d.reap(42) != nil {
@@ -283,7 +286,12 @@ func run() error {
 	if len(os.Args) == 5 {
 		c.Variant = os.Args[4]
 	}
-	if strings.HasPrefix(c.Case, "X3-") {
+	if c.replayScope() {
+		for _, k := range []string{"V", "Alias", "X"} {
+			c.Keys[k] = rand.Text()
+		}
+	}
+	if strings.HasPrefix(c.Case, "X3-") || publicationReplay(c.Case) {
 		c.Keys["B"] = rand.Text()
 	}
 	if !c.valid() {

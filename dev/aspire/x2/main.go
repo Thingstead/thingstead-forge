@@ -18,7 +18,7 @@ import (
 
 func (c config) valid() bool {
 	return c.Dir == "/tmp/x2" && regexp.MustCompile("^[0-9a-f]{16}$").MatchString(c.Run) &&
-		(validTrial(c.Case, c.Variant) || c.replayScope()) && (c.Mode == "individual" || c.Mode == "organization") &&
+		(validTrial(c.Case, c.Variant) || c.replayScope() || c.recoveryScope()) && (c.Mode == "individual" || c.Mode == "organization") &&
 		((c.Backend == "local" && c.Case != "X2-08") || (c.Backend == "shared" && c.Case != "X2-07"))
 }
 
@@ -34,6 +34,7 @@ type report struct {
 	Reviewer string   `json:"reviewer"`
 	Epoch    int      `json:"epoch"`
 	Retries  int      `json:"retries"`
+	Services []int    `json:"services,omitempty"`
 	Trace    []string `json:"trace"`
 }
 
@@ -86,6 +87,9 @@ func (d *driver) start() error {
 	}
 	w.Close()
 	d.child = cmd
+	if d.recoveryScope() {
+		d.output.Services = append(d.output.Services, cmd.Process.Pid)
+	}
 	deadline := time.Now().Add(12 * time.Second)
 	_ = ready.SetReadDeadline(deadline)
 	message, err := io.ReadAll(ready)
@@ -137,7 +141,7 @@ func (d *driver) trial() error {
 			_ = d.child.Wait()
 		}
 	}()
-	if d.replayScope() {
+	if d.replayScope() || d.recoveryScope() {
 		return d.replay()
 	}
 	submit := d.request("submit", "submit", "")

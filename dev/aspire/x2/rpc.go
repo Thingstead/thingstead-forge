@@ -42,7 +42,13 @@ func (c config) request(action, key, witness string) command {
 }
 
 func (c config) authorized(q command) bool {
-	if !(c.Case == "R07" && (q.Action == "checkpoint" || q.Action == "restore")) && q.Action != "begin" && q.Action != "authorize" && q.Action != "confirm" && q.Action != "submit" && q.Action != "approve" && q.Action != "claim" && q.Action != "revoke" {
+	switch q.Action {
+	case "checkpoint", "restore":
+		if c.Case != "R07" && c.Case != "X5-05" {
+			return false
+		}
+	case "begin", "authorize", "confirm", "submit", "approve", "claim", "revoke":
+	default:
 		return false
 	}
 	if q.Key == "" || len(q.Key) > 32 {
@@ -144,7 +150,11 @@ func (c config) call(q command) (reply, error) {
 		return reply{}, err
 	}
 	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(12 * time.Second))
+	timeout := 12 * time.Second
+	if c.recoveryScope() {
+		timeout = 60 * time.Second
+	}
+	_ = conn.SetDeadline(time.Now().Add(timeout))
 	if err = json.NewEncoder(conn).Encode(q); err != nil {
 		return reply{}, err
 	}

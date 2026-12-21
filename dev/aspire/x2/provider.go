@@ -63,7 +63,11 @@ func (c config) exchange(role string, m message) (response, error) {
 		return response{}, err
 	}
 	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(10 * time.Second))
+	timeout := 10 * time.Second
+	if role == "broker" && (c.Case == "X5-03" || c.Case == "X5-04") {
+		timeout = 90 * time.Second // independent inspection while the publisher is blocked
+	}
+	_ = conn.SetDeadline(time.Now().Add(timeout))
 	if err = json.NewEncoder(conn).Encode(m); err != nil {
 		return response{}, err
 	}
@@ -158,6 +162,12 @@ func (p *provider) respond(m message) response {
 	case "read":
 		if !p.bound(m, p.Keys["read"]) {
 			return deny
+		}
+		if p.Case == "X5-03" {
+			if p.log("unavailable", e) != nil {
+				return deny
+			}
+			return response{Status: "unavailable"}
 		}
 		if e.Seq == len(p.records)+1 && p.grant == "" {
 			if p.log("absent", e) != nil {
@@ -254,6 +264,12 @@ func (c config) dispatchWithToken(f fixture, m message, token *response) (resp r
 	if status.Status == "confirmed" {
 		return response{Status: "duplicate"}, nil
 	}
+	if m.Kind == "reconcile" {
+		if status.Status != "hold" || e.Seq != 1 {
+			return deny, invalid
+		}
+		return c.confirmReadback(e, f.body(e.Action))
+	}
 	if m.Kind == "resume" {
 		if status.Status != "hold" {
 			return deny, invalid
@@ -278,6 +294,9 @@ func (c config) dispatchWithToken(f fixture, m message, token *response) (resp r
 		return response{Status: "hold"}, nil
 	} else if status.Status != "intent" {
 		return response{Status: status.Status}, nil
+	}
+	if c.Case == "X5-03" && e.Seq == 1 {
+		return publisherBarrier(c, "before-send")
 	}
 	now := logicalTime(c, e)
 	if !token.usable(now) {
@@ -314,16 +333,23 @@ func (c config) dispatchWithToken(f fixture, m message, token *response) (resp r
 			return response{}, err
 		}
 	}
+	if c.Case == "X5-04" && e.Seq == 1 {
+		return publisherBarrier(c, "after-effect")
+	}
+	return c.confirmReadback(e, write.Body)
+}
+
+func (c config) confirmReadback(e effect, body []byte) (response, error) {
 	// Resolve even a normal response by a separate read. An uncertain owner
 	// leaves the original intent outstanding and cannot advance the cursor.
 	read, err := c.exchange("provider", c.envelope("read", c.Keys["read"], e))
 	if err != nil {
 		return response{}, err
 	}
-	if read.Status != "found" || read.Item != e || !bytes.Equal(read.Body, write.Body) {
+	if read.Status != "found" || read.Item != e || !bytes.Equal(read.Body, body) {
 		return response{Status: "hold"}, nil
 	}
-	confirmed, err := check("confirm", read.Item)
+	confirmed, err := c.call(c.intentRequest("confirm", read.Item, c.Keys["claim"]))
 	return response{Status: confirmed.Status}, err
 }
 

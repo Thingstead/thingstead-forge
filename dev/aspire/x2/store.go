@@ -23,6 +23,7 @@ var migration string
 type config struct {
 	Run, Backend, Mode, Case, Dir, Variant string
 	Epoch                                  int
+	Fenced                                 bool
 	Keys                                   map[string]string
 }
 
@@ -82,7 +83,7 @@ func (s *service) open() error {
 			return invalid
 		}
 	} else {
-		s.db, err = sql.Open("postgres", "host=/tmp/x2 port=5432 user=postgres dbname=postgres sslmode=disable connect_timeout=5")
+		s.db, err = sql.Open("postgres", failoverDSN(s.config))
 		if err != nil {
 			return err
 		}
@@ -202,7 +203,12 @@ func (s *service) transaction(q command) (reply, error) {
 	if _, err = tx.Exec("UPDATE state SET policy=policy WHERE id=1"); err != nil {
 		return reply{}, err
 	}
-	if s.Case == "R07" && q.Actor == "P" {
+	if s.Case == "X5-05" && (q.Action == "claim" || q.Actor == "B") {
+		if _, e := os.Stat(s.Dir + "/restore.lock"); !errors.Is(e, os.ErrNotExist) {
+			return reply{Status: "hold"}, nil
+		}
+	}
+	if (s.Case == "R07" || s.Case == "X5-05") && q.Actor == "P" {
 		if r, handled, e := s.restoreTrial(tx, q); handled {
 			return r, e
 		}
@@ -240,6 +246,9 @@ func (s *service) transaction(q command) (reply, error) {
 		}
 		return r, nil
 	}
+	if errors.Is(err, sql.ErrNoRows) && q.Lookup && s.Case == "X5-01" && s.Epoch == 2 {
+		return reply{Status: "absent"}, nil
+	}
 	if !errors.Is(err, sql.ErrNoRows) || q.Lookup {
 		return reply{}, invalid
 	}
@@ -254,6 +263,9 @@ func (s *service) transaction(q command) (reply, error) {
 	if _, err = tx.Exec("INSERT INTO receipts VALUES($1,$2,$3)", q.Key, q.Digest, string(data)); err != nil {
 		return reply{}, err
 	}
+	if s.Case == "X5-01" && s.Epoch == 1 && r.Status == "claimed" {
+		return reply{}, s.pauseClaim("before-commit", r)
+	}
 	if err = tx.Commit(); err != nil {
 		return reply{}, err
 	}
@@ -263,6 +275,9 @@ func (s *service) transaction(q command) (reply, error) {
 		}
 		if _, err = s.db.Exec("UPDATE outbox SET acked=1 WHERE operation=$1", q.Key); err != nil {
 			return reply{}, err
+		}
+		if s.Epoch == 1 && (s.Case == "X5-02" || s.Case == "X5-06") {
+			return reply{}, s.pauseClaim("after-commit", r)
 		}
 		if s.Case == "X2-05" && s.Epoch == 1 {
 			os.Exit(45)

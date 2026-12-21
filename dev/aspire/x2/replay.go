@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	_ "embed"
 	"encoding/json"
+	"os"
 	"slices"
 )
 
@@ -46,6 +47,8 @@ func (d *driver) replay() error {
 			return e
 		}
 		switch {
+		case d.recoveryScope():
+			err = d.recoverTrial(grant)
 		case d.Case == "R07":
 			err = d.restorePublication(grant)
 		case publicationReplay(d.Case):
@@ -96,8 +99,14 @@ func (s *service) restoreTrial(tx *sql.Tx, q command) (reply, bool, error) {
 		}
 		return reply{Status: "saved"}, true, tx.Commit()
 	case "restore":
+		if s.Case == "X5-05" {
+			lock, e := os.ReadFile(s.Dir + "/restore.lock")
+			if e != nil || string(lock) != s.Run {
+				return reply{}, true, invalid
+			}
+		}
 		var confirmed int
-		if s.auditTail(tx, "A") != nil || tx.QueryRow("SELECT COUNT(*) FROM effects WHERE status='confirmed'").Scan(&confirmed) != nil || confirmed != 8 {
+		if (s.Case != "X5-05" && s.auditTail(tx, "A") != nil) || tx.QueryRow("SELECT COUNT(*) FROM effects WHERE status='confirmed'").Scan(&confirmed) != nil || confirmed != 8 {
 			return reply{}, true, invalid
 		}
 		for _, table := range slices.Backward(tables) {

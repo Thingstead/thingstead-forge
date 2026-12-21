@@ -46,26 +46,35 @@ def reference():
     return oracle, {name: sha(base64.b64decode(value, validate=True)) for name, value in files.items()}
 
 
-def database(cid, backend, tables=TABLES):
+def database(cid, backend, tables=TABLES, *, promoted=False, live=False):
+    socket = "/tmp/next" if promoted else "/tmp/x2"
     require(tables in (TABLES, TABLES + ("effects",), TABLES + ("effects", "replay_changes")), "unexpected inspection tables")
     if backend == "shared":
         # Only fixed table names. One read-only transaction, no provider-supplied SQL.
-        require(docker("exec", cid, "psql", "-XqAt", "-h", "/tmp/x2", "-U", "postgres",
+        require(docker("exec", cid, "psql", "-XqAt", "-h", socket, "-U", "postgres",
                        "-c", "SHOW listen_addresses") == "", "PostgreSQL TCP listener")
         queries = [f"SELECT coalesce(jsonb_agg(t), '[]') FROM {name} t" for name in tables]
         sql = "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;" + ";".join(queries) + ";COMMIT"
         rows = docker("exec", cid, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",
-                      "-h", "/tmp/x2", "-U", "postgres", "-c", sql)
+                      "-h", socket, "-U", "postgres", "-c", sql)
         return dict(zip(tables, map(json.loads, rows.splitlines()), strict=True))
 
     # The service is closed. Reject a live WAL instead of ignoring uncheckpointed writes.
-    docker("exec", cid, "test", "!", "-s", "/tmp/x2/store.db-wal")
+    if not live:
+        docker("exec", cid, "test", "!", "-s", "/tmp/x2/store.db-wal")
     with tempfile.TemporaryDirectory() as tmp:
         snapshot = Path(tmp) / "store.db"
         with snapshot.open("xb") as output:
             subprocess.run(["docker", "exec", cid, "cat", "/tmp/x2/store.db"],
                            stdout=output, check=True, timeout=15)
-        db = sqlite3.connect(snapshot.as_uri() + "?mode=ro&immutable=1", uri=True)
+        # X5 pauses the sole writer while both files are copied. Open the
+        # private copy with WAL recovery enabled, never the live database.
+        if live:
+            with (Path(tmp) / "store.db-wal").open("xb") as output:
+                subprocess.run(["docker", "exec", cid, "cat", "/tmp/x2/store.db-wal"],
+                               stdout=output, check=True, timeout=15)
+        flags = "?mode=ro" if live else "?mode=ro&immutable=1"
+        db = sqlite3.connect(snapshot.as_uri() + flags, uri=True)
         try:
             require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "SQLite integrity")
             require(not db.execute("PRAGMA foreign_key_check").fetchall(), "SQLite references")
@@ -161,7 +170,7 @@ def snapshot(cid, trial, tables=TABLES):
         cat /tmp/x2/result.json
     """, timeout=120)
     report = json.loads(raw)
-    db = database(cid, trial["backend"], tables)
+    db = database(cid, trial["backend"], tables, promoted=trial["id"] in ("X5-07", "X5-08"))
     objects = docker("exec", cid, "sh", "-ec",
                      "cd /tmp/x2/objects && { test -z \"$(ls)\" || sha256sum -- *; } && test -z \"$(find . -mindepth 1 -name '.*')\"")
     files = {}

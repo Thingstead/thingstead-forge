@@ -12,16 +12,18 @@ import (
 	"os/exec"
 	"regexp"
 	"runtime"
+	"strings"
 	"time"
 )
 
 func (c config) valid() bool {
 	return c.Dir == "/tmp/x2" && regexp.MustCompile("^[0-9a-f]{16}$").MatchString(c.Run) &&
-		regexp.MustCompile("^X2-0[1-8]$").MatchString(c.Case) && (c.Mode == "individual" || c.Mode == "organization") &&
+		validTrial(c.Case, c.Variant) && (c.Mode == "individual" || c.Mode == "organization") &&
 		((c.Backend == "local" && c.Case != "X2-08") || (c.Backend == "shared" && c.Case != "X2-07"))
 }
 
 type report struct {
+	Variant  string   `json:"variant,omitempty"`
 	ID       string   `json:"id"`
 	Run      string   `json:"run"`
 	Backend  string   `json:"backend"`
@@ -182,7 +184,12 @@ func (d *driver) trial() error {
 		if err != nil {
 			return err
 		}
-		if err = d.claim(grant); err != nil {
+		if strings.HasPrefix(d.Case, "X3-") {
+			err = d.publication(grant)
+		} else {
+			err = d.claim(grant)
+		}
+		if err != nil {
 			return err
 		}
 	}
@@ -265,15 +272,24 @@ func run() error {
 	if len(os.Args) == 2 && os.Args[1] == "service" {
 		return serve()
 	}
-	if len(os.Args) != 4 {
+	if len(os.Args) == 2 {
+		return roleMain(os.Args[1])
+	}
+	if len(os.Args) != 4 && len(os.Args) != 5 {
 		return invalid
 	}
 	c := config{Case: os.Args[1], Backend: os.Args[2], Mode: os.Args[3], Dir: "/tmp/x2", Run: os.Getenv("X2_RUN"),
 		Keys: map[string]string{"Ari": rand.Text(), "Bo": rand.Text(), "W": rand.Text(), "P": rand.Text()}}
+	if len(os.Args) == 5 {
+		c.Variant = os.Args[4]
+	}
+	if strings.HasPrefix(c.Case, "X3-") {
+		c.Keys["B"] = rand.Text()
+	}
 	if !c.valid() {
 		return invalid
 	}
-	d := driver{config: c, output: report{ID: c.Case, Run: c.Run, Mode: c.Mode, Backend: c.Backend, Reviewer: c.request("approve", "", "").Actor}}
+	d := driver{config: c, output: report{Variant: c.Variant, ID: c.Case, Run: c.Run, Mode: c.Mode, Backend: c.Backend, Reviewer: c.request("approve", "", "").Actor}}
 	if err = d.trial(); err != nil {
 		return err
 	}

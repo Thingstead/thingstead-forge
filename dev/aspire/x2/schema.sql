@@ -33,3 +33,10 @@ CREATE TABLE IF NOT EXISTS outbox (
 CREATE TABLE IF NOT EXISTS receipts (
  operation TEXT PRIMARY KEY, payload TEXT NOT NULL, result TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS effects (
+ seq INTEGER PRIMARY KEY CHECK(seq BETWEEN 1 AND 8),
+ operation TEXT NOT NULL REFERENCES reservations(operation),
+ action TEXT UNIQUE NOT NULL, digest TEXT NOT NULL,
+ status TEXT NOT NULL CHECK(status IN ('intent','confirmed')),
+ remote TEXT NOT NULL, epoch INTEGER NOT NULL
+);

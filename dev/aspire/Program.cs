@@ -5,7 +5,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 
-var persistent = args is [("X2-01" or "X2-02" or "X2-03" or "X2-04" or "X2-05" or "X2-06"
+var publication = args is [("X3-01" or "X3-03" or "X3-04" or "X3-05" or "X3-06" or "X3-07" or "X3-08"),
+    ("local" or "shared"), ("individual" or "organization"), "default"]
+    or ["X3-02", ("local" or "shared"), ("individual" or "organization"), ("repository" or "installation")];
+var persistent = publication || args is [("X2-01" or "X2-02" or "X2-03" or "X2-04" or "X2-05" or "X2-06"
     or "X2-07" or "X2-08"), ("local" or "shared"), ("individual" or "organization")];
 var key = persistent ? "X2_RUN" : "X1_RUN";
 var run = Environment.GetEnvironmentVariable(key);

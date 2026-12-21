@@ -46,16 +46,17 @@ def reference():
     return oracle, {name: sha(base64.b64decode(value, validate=True)) for name, value in files.items()}
 
 
-def database(cid, backend):
+def database(cid, backend, tables=TABLES):
+    require(tables in (TABLES, TABLES + ("effects",)), "unexpected inspection tables")
     if backend == "shared":
         # Only fixed table names. One read-only transaction, no provider-supplied SQL.
         require(docker("exec", cid, "psql", "-XqAt", "-h", "/tmp/x2", "-U", "postgres",
                        "-c", "SHOW listen_addresses") == "", "PostgreSQL TCP listener")
-        queries = [f"SELECT coalesce(jsonb_agg(t), '[]') FROM {name} t" for name in TABLES]
+        queries = [f"SELECT coalesce(jsonb_agg(t), '[]') FROM {name} t" for name in tables]
         sql = "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;" + ";".join(queries) + ";COMMIT"
         rows = docker("exec", cid, "psql", "-XqAt", "-v", "ON_ERROR_STOP=1",
                       "-h", "/tmp/x2", "-U", "postgres", "-c", sql)
-        return dict(zip(TABLES, map(json.loads, rows.splitlines()), strict=True))
+        return dict(zip(tables, map(json.loads, rows.splitlines()), strict=True))
 
     # The service is closed. Reject a live WAL instead of ignoring uncheckpointed writes.
     docker("exec", cid, "test", "!", "-s", "/tmp/x2/store.db-wal")
@@ -69,7 +70,7 @@ def database(cid, backend):
             require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], "SQLite integrity")
             require(not db.execute("PRAGMA foreign_key_check").fetchall(), "SQLite references")
             db.row_factory = sqlite3.Row
-            return {name: [dict(r) for r in db.execute(f"SELECT * FROM {name}")] for name in TABLES}
+            return {name: [dict(r) for r in db.execute(f"SELECT * FROM {name}")] for name in tables}
         finally:
             db.close()
 
@@ -103,9 +104,14 @@ def assess(report, db, files, audit, oracle, pins, trial):
             "unexpected disposition")
     require(report["epoch"] == (2 if n in (1, 2, 5) else 1), "restart mismatch")
     require(report["retries"] == int(n == 8), "serialization evidence")
+    check_store(report, db, files, audit, oracle, pins, trial, approved, claimed,
+                revoked=n == 6, policy=2 if n == 8 else 1)
+
+
+def check_store(report, db, files, audit, oracle, pins, trial, approved, claimed, revoked=False, policy=1):
     state, = db["state"]
     require(state["run_id"] == trial["run"] and state["mode"] == trial["mode"]
-            and state["schema_version"] == 1 and state["policy"] == (2 if n == 8 else 1),
+            and state["schema_version"] == 1 and state["policy"] == policy,
             "stale or foreign binding")
     proposal, = db["proposals"]
     # Only the opaque request ID differs between the independent model and this submission.
@@ -124,8 +130,8 @@ def assess(report, db, files, audit, oracle, pins, trial):
         decision, = db["decisions"]
         require(decision["reviewer"] == oracle["Reviewer"] and decision["digest"] == proposal["digest"]
                 and decision["proposal"] == proposal["id"], "wrong decision")
-    require(len(db["revocations"]) == int(n == 6), "revocation count")
-    if n == 6:
+    require(len(db["revocations"]) == int(revoked), "revocation count")
+    if revoked:
         require(db["revocations"][0]["decision"] == decision["decision"], "foreign revocation")
     for table in ("reservations", "consumptions", "journal", "outbox"):
         require(len(db[table]) == int(claimed), f"unexpected {table} count")
@@ -145,7 +151,7 @@ def assess(report, db, files, audit, oracle, pins, trial):
         require(not audit, "unexpected audit")
 
 
-def inspect_trial(cid, trial, oracle, pins):
+def snapshot(cid, trial, tables=TABLES):
     # Read inert data only after the coordinator has closed its service.
     raw = docker("exec", cid, "sh", "-ec", """
         until test -f /tmp/x2/result.json; do sleep .1; done
@@ -155,7 +161,7 @@ def inspect_trial(cid, trial, oracle, pins):
         cat /tmp/x2/result.json
     """, timeout=120)
     report = json.loads(raw)
-    db = database(cid, trial["backend"])
+    db = database(cid, trial["backend"], tables)
     objects = docker("exec", cid, "sh", "-ec",
                      "cd /tmp/x2/objects && sha256sum -- * && test -z \"$(find . -mindepth 1 -name '.*')\"")
     files = {}
@@ -164,6 +170,11 @@ def inspect_trial(cid, trial, oracle, pins):
         require(name not in files and len(name) == 64, "invalid object inventory")
         files[name] = digest
     audit = docker("exec", cid, "sh", "-ec", "if test -e /tmp/x2/audit; then cat /tmp/x2/audit; fi")
+    return report, db, files, audit
+
+
+def inspect_trial(cid, trial, oracle, pins):
+    report, db, files, audit = snapshot(cid, trial)
     assess(report, db, files, audit, oracle, pins, trial)
     if trial["id"] == "X2-03":
         changed = docker("exec", cid, "cat", "/tmp/x2/changed")
@@ -176,10 +187,12 @@ def inspect_trial(cid, trial, oracle, pins):
         "effects": 0, "auditAcknowledged": bool(audit), "policyRevision": db["state"][0]["policy"]}
 
 
-def run(pin, trial, oracle, pins):
+def run(pin, trial, oracle, pins, inspect=inspect_trial):
     command = ["/start-x2", trial["launcher"], trial["id"], trial["backend"], trial["mode"]]
+    if "variation" in trial:
+        command.append(trial["variation"])
     start = time.monotonic()
-    cid = docker("create", "--name", "forge-x2-" + trial["run"], "--pull=never", "--network", "none",
+    cid = docker("create", "--name", "forge-" + trial["id"][:2].lower() + "-" + trial["run"], "--pull=never", "--network", "none",
                  "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                  "--pids-limit", "256", "--memory", "1g", "--env", "X2_RUN=" + trial["run"],
                  *(arg for k, v in TMP.items() for arg in ("--tmpfs", k + ":" + v)), pin, *command)
@@ -187,7 +200,7 @@ def run(pin, trial, oracle, pins):
     try:
         require(inspect_created(cid, pin, command), "missing isolation")
         docker("start", cid)
-        result = inspect_trial(cid, trial, oracle, pins)
+        result = inspect(cid, trial, oracle, pins)
     finally:
         stop = time.monotonic()
         cleanup(cid)
@@ -209,7 +222,7 @@ def matrix():
                                launcher=launcher, mode=mode, backend=backend)
 
 
-def main():
+def verify_matrix(cases, count, inspect):
     parser = argparse.ArgumentParser()
     parser.add_argument("pin")
     pin = parser.parse_args().pin
@@ -217,14 +230,14 @@ def main():
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     require(not subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT), "dirty checkout")
     oracle, pins = reference()
-    trials = list(matrix())
-    require(len(trials) == 56, "incomplete X2 matrix")
+    trials = list(cases())
+    require(len(trials) == count, "incomplete matrix")
     for trial in trials:
-        result = run(pin, trial, oracle[trial["mode"]], pins)
+        result = run(pin, trial, oracle[trial["mode"]], pins, inspect)
         print(json.dumps(dict(**trial, **result, source=revision, image=pin, synthetic=True,
                               catalog=sha(CATALOG.read_bytes()), cleanup="clean", attempt=1)), flush=True)
 
 
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
-    main()
+    verify_matrix(matrix, 56, inspect_trial)

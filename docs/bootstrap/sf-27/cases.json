@@ -1,0 +1,282 @@
+[
+  {
+    "id": "SF-27-01",
+    "increment": "27A",
+    "setup": "Start bare init with both streams on a terminal",
+    "outcome": "review",
+    "expect": "Ask for destination, name and explicit bindings before any read"
+  },
+  {
+    "id": "SF-27-02",
+    "increment": "27A",
+    "setup": "Decline inspection of app and api",
+    "outcome": "cancel",
+    "expect": "Exit 130 with zero checkout reads and no state"
+  },
+  {
+    "id": "SF-27-03",
+    "increment": "27A",
+    "setup": "Confirm the shared parent layout",
+    "outcome": "review",
+    "expect": "Show four components and exactly one manager question"
+  },
+  {
+    "id": "SF-27-04",
+    "increment": "27A",
+    "setup": "Select the separate layout with identical bindings",
+    "outcome": "review",
+    "expect": "Change layout identity while preserving all observations"
+  },
+  {
+    "id": "SF-27-05",
+    "increment": "27A",
+    "setup": "Mix a sibling checkout with a descendant of the workspace",
+    "outcome": "refuse",
+    "expect": "Exit 3 before building a review"
+  },
+  {
+    "id": "SF-27-06",
+    "increment": "27A",
+    "setup": "Repeat the same logical repository ID",
+    "outcome": "refuse",
+    "expect": "Exit 2 without listing the parent"
+  },
+  {
+    "id": "SF-27-07",
+    "increment": "27A",
+    "setup": "Reorder the two explicit root arguments",
+    "outcome": "review",
+    "expect": "Keep the same canonical parent digest"
+  },
+  {
+    "id": "SF-27-08",
+    "increment": "27A",
+    "setup": "Open an accepted workspace with fresh explicit bindings",
+    "outcome": "review",
+    "expect": "Show Overview and current blockers without restoring authority"
+  },
+  {
+    "id": "SF-27-09",
+    "increment": "27A",
+    "setup": "Return to a workspace missing its protected baseline",
+    "outcome": "review",
+    "expect": "Require binding review and withhold apply"
+  },
+  {
+    "id": "SF-27-10",
+    "increment": "27A",
+    "setup": "Make a required web observation incomplete",
+    "outcome": "refuse",
+    "expect": "Show bounded incomplete reason and exit 4"
+  },
+  {
+    "id": "SF-27-11",
+    "increment": "27B",
+    "setup": "Render at 120 columns",
+    "outcome": "review",
+    "expect": "Show practices beside context with all four components"
+  },
+  {
+    "id": "SF-27-12",
+    "increment": "27B",
+    "setup": "Resize to 60 columns while inspecting web",
+    "outcome": "review",
+    "expect": "Stack context below the choice and retain focus and digest"
+  },
+  {
+    "id": "SF-27-13",
+    "increment": "27B",
+    "setup": "Render narrow plain ASCII at 32 columns",
+    "outcome": "review",
+    "expect": "Wrap paths losslessly and retain numbered alternatives"
+  },
+  {
+    "id": "SF-27-14",
+    "increment": "27B",
+    "setup": "Disable colors and use a monochrome terminal",
+    "outcome": "review",
+    "expect": "Spell out blocked and ready with no reliance on hue"
+  },
+  {
+    "id": "SF-27-15",
+    "increment": "27B",
+    "setup": "Use reduced motion during discovery",
+    "outcome": "review",
+    "expect": "No animation or fabricated wait for progress"
+  },
+  {
+    "id": "SF-27-16",
+    "increment": "27B",
+    "setup": "Open help and dismiss it over the manager question",
+    "outcome": "review",
+    "expect": "Restore focus without selecting a value"
+  },
+  {
+    "id": "SF-27-17",
+    "increment": "27B",
+    "setup": "Navigate all five dashboard views by keyboard",
+    "outcome": "review",
+    "expect": "Retain the accepted revision without a writer or provider call"
+  },
+  {
+    "id": "SF-27-18",
+    "increment": "27B",
+    "setup": "Open a component whose display label contains a control sequence",
+    "outcome": "review",
+    "expect": "Escape controls and never emit a terminal command"
+  },
+  {
+    "id": "SF-27-19",
+    "increment": "27B",
+    "setup": "Load a theme supplied only by an untrusted checkout",
+    "outcome": "review",
+    "expect": "Keep trusted defaults and ignore the checkout theme"
+  },
+  {
+    "id": "SF-27-20",
+    "increment": "27B",
+    "setup": "Inspect scope with a screen reader using linear text",
+    "outcome": "review",
+    "expect": "Announce headings, selected roots and both consent boundaries in order"
+  },
+  {
+    "id": "SF-27-21",
+    "increment": "27C",
+    "setup": "Expand web manager evidence",
+    "outcome": "review",
+    "expect": "Show both relative lock paths and unresolved effective choice"
+  },
+  {
+    "id": "SF-27-22",
+    "increment": "27C",
+    "setup": "Choose pnpm in the shared inventory",
+    "outcome": "planned",
+    "expect": "Match the reviewed projection with the original API and Go facts"
+  },
+  {
+    "id": "SF-27-23",
+    "increment": "27C",
+    "setup": "Change the reviewed choice to npm",
+    "outcome": "planned",
+    "expect": "Replace only the web selection and its derived digests"
+  },
+  {
+    "id": "SF-27-24",
+    "increment": "27C",
+    "setup": "Defer the two-lock conflict",
+    "outcome": "review",
+    "expect": "Return needs_decision and exit 5 with no writes"
+  },
+  {
+    "id": "SF-27-25",
+    "increment": "27C",
+    "setup": "Forbid the selected pnpm via a mandatory restriction",
+    "outcome": "review",
+    "expect": "Show restricted reason and null effective choice without substitution"
+  },
+  {
+    "id": "SF-27-26",
+    "increment": "27C",
+    "setup": "Expand all three new files after the reviewed choice",
+    "outcome": "planned",
+    "expect": "Display exact safe candidate bytes and ownership for every path"
+  },
+  {
+    "id": "SF-27-27",
+    "increment": "27C",
+    "setup": "Inspect local readiness with expired remote proof",
+    "outcome": "planned",
+    "expect": "Show local ready and deployment blocked without preventing local planning"
+  },
+  {
+    "id": "SF-27-28",
+    "increment": "27C",
+    "setup": "Select the inferred web to API relationship suggestion",
+    "outcome": "review",
+    "expect": "Show absence of declared evidence and no automatic catalog edge"
+  },
+  {
+    "id": "SF-27-29",
+    "increment": "27C",
+    "setup": "Try to display a diff with unrenderable unsafe bytes",
+    "outcome": "refuse",
+    "expect": "Withhold approval without printing raw controls or secret data"
+  },
+  {
+    "id": "SF-27-30",
+    "increment": "27C",
+    "setup": "Navigate back and change selected scope after review",
+    "outcome": "review",
+    "expect": "Invalidate the prior plan and ask for fresh inspection consent"
+  },
+  {
+    "id": "SF-27-31",
+    "increment": "27D",
+    "setup": "Compare TTY preview and JSON with the same trusted reviewed inputs",
+    "outcome": "planned",
+    "expect": "Equal canonical plan and digest with exit 0 for JSON"
+  },
+  {
+    "id": "SF-27-32",
+    "increment": "27D",
+    "setup": "Compare JSON and text with both locks unresolved",
+    "outcome": "review",
+    "expect": "Same semantic plan and exit 5 with exactly one JSON line in JSON mode"
+  },
+  {
+    "id": "SF-27-33",
+    "increment": "27D",
+    "setup": "Omit explicit bindings in JSON mode",
+    "outcome": "refuse",
+    "expect": "Exit 2 and leave stdout empty"
+  },
+  {
+    "id": "SF-27-34",
+    "increment": "27D",
+    "setup": "Pipe an affirmative reply into complete nonterminal reviewed inputs",
+    "outcome": "planned",
+    "expect": "Ignore stdin and return preview only"
+  },
+  {
+    "id": "SF-27-35",
+    "increment": "27D",
+    "setup": "Press Escape during diff review",
+    "outcome": "cancel",
+    "expect": "Exit 130 and leave no temporary files or locks"
+  },
+  {
+    "id": "SF-27-36",
+    "increment": "27D",
+    "setup": "Press Enter at the default write prompt",
+    "outcome": "cancel",
+    "expect": "Decline with no transaction or state change"
+  },
+  {
+    "id": "SF-27-37",
+    "increment": "27D",
+    "setup": "Send interrupt before commit begins",
+    "outcome": "cancel",
+    "expect": "Restore terminal settings and exit 130 without mutations"
+  },
+  {
+    "id": "SF-27-38",
+    "increment": "27D",
+    "setup": "Attempt to submit an external JSON plan for execution",
+    "outcome": "refuse",
+    "expect": "Reject unsupported input with exit 2"
+  },
+  {
+    "id": "SF-27-39",
+    "increment": "27D",
+    "setup": "Confirm a fully reviewed candidate explicitly",
+    "outcome": "planned",
+    "expect": "Hand one bound intent to the synthetic writer and await verification"
+  },
+  {
+    "id": "SF-27-40",
+    "increment": "27D",
+    "setup": "Rebind a root between display and confirmation",
+    "outcome": "refuse",
+    "expect": "Report stale exit 6 and suppress dispatch"
+  }
+]

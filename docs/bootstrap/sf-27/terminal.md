@@ -1,0 +1,92 @@
+# Forge terminal design system
+
+[Review session](README.md) · [Identity](../../IDENTITY.md) · [Nidavellir](../../../.tforge/nidavellir.yaml)
+
+## Ten design principles
+
+1. **Guided first, persistent thereafter.** First adoption opens setup. Later visits use the verified baseline with fresh bindings.
+2. **Keyboard first.** Provide a visible focus and a keyboard route to every action.
+3. **Progressive disclosure.** Keep the decision concise. Expand settings, evidence and exact diffs in place.
+4. **Explain everything.** Show effective value, source, reason, restrictions and affected scope.
+5. **Contextual visualization.** Highlight the selected component. Draw only evidenced dependencies.
+6. **Capability-aware navigation.** Show relevant unavailable actions with reasons and no implicit setup.
+7. **Approval by design.** Separate reading consent from a default-decline write prompt.
+8. **One engine, multiple interfaces.** Render one semantic plan and keep presentation out of policy.
+9. **Themeable from inception.** Resolve trusted semantic tokens with monochrome and ASCII fallbacks.
+10. **Useful without AI.** Complete setup and local review offline without a model or subscription.
+
+## Anatomy
+
+Use the Thingstead home path and Forge wordmark in text. Rich clients use
+the approved Contour asset. Retain the host background by default. Apply
+these trusted Nidavellir defaults where supported. Symbols always have labels.
+
+| Semantic token | Value | Role |
+| --- | --- | --- |
+| color.background | #151616 | Optional canvas |
+| color.surface | #1d1e1e | Command and status bars |
+| color.text | #f2eadb | Main copy |
+| color.muted | #b9b2a7 | Secondary explanations |
+| color.border | #494540 | Nonessential dividers |
+| color.accent | #edc986 | Focus and current stage |
+| color.attention | #f59b6a | Decision or blocker |
+
+At 100 or more columns show interaction beside context. Stack below 100.
+Below 60 use numbered linear prompts. Preserve focus, selected IDs and
+scroll anchor on resize. Wrap by terminal cell width without splitting
+graphemes. Make every byte of a safe diff reachable. Plain output uses
+no cursor motion, colors or box drawing. Respect NO_COLOR and reduced
+motion. Never require a mouse, time limit or alternate screen.
+
+```text
+~/ Forge   [1 Scope]  [2 Practices*]  [3 Review]  [4 Approval]
+demo/app/web                              demo
+Which manager should Forge use?           + app  root, tools, web
+> pnpm   pnpm-lock.yaml                   + api  Api.csproj
+  npm    package-lock.json                Local preview ready
+  Decide later                            Deployment blocked
+Both lockfiles stay in place.             Isolation proof expired
+Up/Down Move   Enter Select   E Evidence   ? Help   Esc Cancel
+```
+
+The focus marker is a cursor only. It never resolves conflicting evidence.
+Use explicit labels and repeatable numbered answers in linear mode. At
+approval the only default is No. Enter activates focus, Tab traverses
+controls, arrows move options, E explains, D opens diff, ? opens a local
+command list and Escape dismisses overlays before cancelling setup.
+Ignore repeated confirmation keys. Ctrl+C before commit cancels. Restore
+cursor, echo and input mode on normal exit, error and handled interrupts.
+
+## Returning workspace
+
+```text
+~/ Forge    demo    revision 01    local
+[1 Overview]  2 Catalog  3 Practices  4 Readiness  5 History
+4 components in 2 repositories      Web manager   pnpm (reviewed)
+0 declared dependencies             Preview       Ready
+Pending decisions   none            Deployment    Blocked
+E Explain    D Inspect changes    ? Commands
+```
+
+Overview prioritizes pending reviews. Catalog expands selected nodes and
+their sources. Practices separates observed, configured and effective
+values. Readiness distinguishes verified controls from availability.
+History shows retained verified revisions and recovery status only.
+Navigation and help never mutate state. Re-enter after scoped checks,
+without a resident process, silent scan, cloud account or restored grants.
+
+Render untrusted labels as bounded escaped text. Suppress control strings,
+terminal hyperlinks, bidi overrides and raw diagnostics. Never evaluate
+commands from metadata. Refuse approval when exact safe review is impossible.
+Announce changed headings and blockers once in reading order. Provide a
+linear transcript without animation. Progress reflects actual events only.
+
+## Tooling assessment
+
+Start with Go standard I/O for pure views, redirected output and a linear
+interactive fallback. A rich terminal needs qualified TTY detection, cell
+measurement and restoration. Evaluate Bubble Tea for event handling,
+Bubbles for controls and Lip Gloss for styling against the same transcript,
+accessibility, license, offline packaging and dependency gates. No toolkit
+is selected here. Keep the reducer independent and require dependency review
+before any addition. Defer graphical maps and natural-language commands.

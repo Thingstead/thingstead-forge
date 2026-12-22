@@ -7,8 +7,12 @@ from pathlib import Path
 import jsonschema
 
 ROOT = Path(__file__).resolve().parent
-SIZES = {21: (5, 8), 22: (4, 8), 23: (4, 8), 24: (4, 10), 25: (4, 8), 26: (4, 8)}
+SIZES = {21: (5, 8), 22: (4, 8), 23: (4, 8), 24: (4, 10), 25: (4, 8), 26: (4, 8),
+         27: (4, 10), 28: (5, 10), 29: (4, 10)}
 OUTCOMES = {
+    27: {"review", "cancel", "planned", "refuse"},
+    28: {"commit", "refuse", "recover", "hold"},
+    29: {"unchanged", "review", "propose", "blocked"},
     21: {"unsafe", "complete", "incomplete", "diagnostic"},
     22: {"observed", "proposed", "review", "blocked", "invalid"},
     23: {"projected", "review", "invalid"},
@@ -44,14 +48,15 @@ def digest(value):
 def check_cases(issue, rows, handoff):
     count, width = SIZES[issue]
     sections = handoff.split("\n## ")[1:]
-    require(len(rows) == count * width and len(sections) == count, "coverage")
+    total = 48 if issue == 28 else count * width
+    require(len(rows) == total and len(sections) == count, "coverage")
     require(len({row["setup"] for row in rows}) == len(rows), "duplicate stimulus")
     require({row["outcome"] for row in rows} == OUTCOMES[issue], "outcomes")
     for i, section in enumerate(sections):
         key = f"{issue}{chr(65+i)}"
         require(section.startswith(f"SF-{key} · "), key)
         start = i * width
-        require(f"SF-{issue}-{start+1:02} through SF-{issue}-{start+width:02}" in section, key)
+        require(f"SF-{issue}-{start+1:02} through SF-{issue}-{min(start+width,total):02}" in section, key)
         for phase in ("Specify", "Translate", "Execute", "Assess", "Deliver"):
             require(section.count(f"**{phase}**") == 1, phase)
         for index, row in enumerate(rows[start:start+width], start+1):
@@ -243,6 +248,85 @@ for path, replacement in [
     raise AssertionError(path)
 
 
+def review_plan():
+    reviewed = vectors["reviewed"]
+    files = [
+        ("catalog.yaml", "catalog", "catalog"),
+        ("profiles/engineering.yaml", "practices", "engineering"),
+        ("workspace.yaml", "workspace", "configured"),
+    ]
+    changes = [
+        dict(path=".tforge/" + path, reason=reason, action="create", before=None,
+             after=hashlib.sha256((ROOT / (source + ".json")).read_bytes()).hexdigest())
+        for path, reason, source in files
+    ]
+    managers = [d for d in reviewed["decisions"] if d["practice"] == "manager"]
+    ids = {c["id"]: c["repository"] for c in extension["catalog"]["spec"]["components"]}
+    decisions = [
+        dict(repository=ids[d["component"]], componentDigest=d["component"],
+             observed=d["observed"], configured=next(iter(d["configured"]), None),
+             effective=d["effective"][0], reason=d["reason"]) for d in managers
+    ]
+    payload = dict(apiVersion="factory/v1alpha1", kind="AdoptionPlan", workspace="demo",
+                   layout="parent", repositories=sorted(vectors["workspace"]["bindings"]),
+                   inputsDigest=digest(dict(inventory=vectors["inventory"], resolution=reviewed,
+                                            pin=extension["onboarding"]["pin"])),
+                   policyDigest=reviewed["policyDigest"], baselineDigest=digest(["absent"] * 3),
+                   changes=changes, decisions=decisions, outcome="planned",
+                   readiness={k: vectors["readiness"][k] for k in ("local", "deployment")})
+    return dict(payload, planDigest=digest(payload))
+
+
+expected_plan = review_plan()
+plan_schema = read(ROOT.parent / "sf-20/plan.schema.json")
+
+
+def check_lifecycle(plan, trials):
+    jsonschema.validate(plan, plan_schema)
+    require(plan == expected_plan, "reviewed bytes, decisions or digest")
+    require(set(trials) == {"kind", "version", "review", "recovery", "drift"}, "trial keys")
+    require(trials["kind"] == "LifecycleTrials" and trials["version"] == "internal/1", "trial type")
+    choice = plan["decisions"][1]
+    require(trials["review"] == ["scope", "inspect", "web", choice["effective"], "review", "approve"],
+            "review ordering")
+    total = len(plan["changes"])
+    require(trials["recovery"] == [["intent", i, "restore"] for i in range(total + 1)] + [
+        ["verified", total, "finish"], ["committed", total, "retire"], ["edited", 1, "hold"]
+    ], "recovery boundaries")
+    removed = "web/pnpm-lock.yaml"
+    require("app/" + removed in vectors["workspace"]["files"], "lock source")
+    require(trials["drift"] == dict(repository=choice["repository"], path="web", removed=removed,
+            remaining=["npm"], override=choice["configured"], outcome="review", automaticWrites=0),
+            "drift preservation")
+
+
+lifecycle = [read(ROOT / name) for name in ("review-plan.json", "trials.json")]
+check_lifecycle(*lifecycle)
+for path, bad in [
+    ((0, "planDigest"), "0" * 64),
+    ((0, "changes", 1, "after"), "f" * 64),
+    ((0, "decisions", 0, "effective"), "npm"),
+    ((1, "review", 1), "approve"),
+    ((1, "recovery", 6, 2), "restore"),
+    ((1, "drift", "automaticWrites"), 1),
+]:
+    candidate = copy.deepcopy(lifecycle)
+    current = candidate
+    for key in path[:-1]:
+        current = current[key]
+    current[path[-1]] = bad
+    try:
+        check_lifecycle(*candidate)
+    except (ValueError, jsonschema.ValidationError):
+        continue
+    raise AssertionError(path)
+
+
+terminal = (ROOT.parent / "sf-27/terminal.md").read_text()
+principles = terminal.split("## Ten design principles")[1].split("## Anatomy")[0]
+require([line.split(".")[0] for line in principles.splitlines() if line.strip()]
+        == [str(i) for i in range(1, 11)], "ten ordered principles")
+
 for issue in SIZES:
     folder = ROOT.parent / f"sf-{issue}"
     cases = read(folder / "cases.json")
@@ -255,4 +339,4 @@ for issue in SIZES:
             continue
         raise AssertionError(issue)
 
-print("M1.5 static validation passed: 9 vectors, 32 rejection checks, 208 case definitions, 25 handoffs")
+print("M1.5 static validation passed: 11 vectors, 44 rejection checks, 336 case definitions, 38 handoffs")

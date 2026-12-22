@@ -1,0 +1,23 @@
+{
+  "version": "internal/1",
+  "kind": "LifecycleTrials",
+  "review": ["scope", "inspect", "web", "pnpm", "review", "approve"],
+  "recovery": [
+    ["intent", 0, "restore"],
+    ["intent", 1, "restore"],
+    ["intent", 2, "restore"],
+    ["intent", 3, "restore"],
+    ["verified", 3, "finish"],
+    ["committed", 3, "retire"],
+    ["edited", 1, "hold"]
+  ],
+  "drift": {
+    "repository": "demo/app",
+    "path": "web",
+    "removed": "web/pnpm-lock.yaml",
+    "remaining": ["npm"],
+    "override": "pnpm",
+    "outcome": "review",
+    "automaticWrites": 0
+  }
+}

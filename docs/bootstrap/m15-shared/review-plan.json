@@ -1,0 +1,65 @@
+{
+  "apiVersion": "factory/v1alpha1",
+  "kind": "AdoptionPlan",
+  "workspace": "demo",
+  "layout": "parent",
+  "repositories": [
+    "demo/api",
+    "demo/app"
+  ],
+  "inputsDigest": "6b1cb06a9dfdc2cc79a8e4477b1bdc1fb5b63efc65f229b2bf2edeaf0428ecad",
+  "policyDigest": "730389c856ed372a05a86aa7d681dcf670648f6df53f57615516d1d4f98bed98",
+  "baselineDigest": "48b1716a3a28ccf4e196fb43474a400d8d925c359b3c8c38c168d1775dd40a39",
+  "changes": [
+    {
+      "path": ".tforge/catalog.yaml",
+      "reason": "catalog",
+      "action": "create",
+      "before": null,
+      "after": "e0676e5750da56e2fba25ea595430d05d5c7e4c171407371d2c0a167bff891e1"
+    },
+    {
+      "path": ".tforge/profiles/engineering.yaml",
+      "reason": "practices",
+      "action": "create",
+      "before": null,
+      "after": "f4a8ed9a153e160c22d6e26b9f40c81e41dbbc348e805df21ba9cd84a103ffd9"
+    },
+    {
+      "path": ".tforge/workspace.yaml",
+      "reason": "workspace",
+      "action": "create",
+      "before": null,
+      "after": "86e82c3f1e2a59afa36cc1743c3e349ac04d13391355359ae2cd4e9344ff087e"
+    }
+  ],
+  "decisions": [
+    {
+      "repository": "demo/api",
+      "componentDigest": "2648cf654deebf382a26ada5d12c07233b817325d1f5852bd5e9c094a25b273c",
+      "observed": [
+        "nuget"
+      ],
+      "configured": null,
+      "effective": "nuget",
+      "reason": "observed"
+    },
+    {
+      "repository": "demo/app",
+      "componentDigest": "05e944ce24ce6141b30a624c4853808093f8657068c2dbc13020e7a09db98435",
+      "observed": [
+        "npm",
+        "pnpm"
+      ],
+      "configured": "pnpm",
+      "effective": "pnpm",
+      "reason": "override"
+    }
+  ],
+  "outcome": "planned",
+  "readiness": {
+    "local": "ready",
+    "deployment": "blocked"
+  },
+  "planDigest": "e2caf0f1c7b9db23ea22aa2df486d724e5407eec35c88d921cc03c99b164367f"
+}

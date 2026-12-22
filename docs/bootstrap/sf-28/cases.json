@@ -1,0 +1,338 @@
+[
+  {
+    "id": "SF-28-01",
+    "increment": "28A",
+    "setup": "Confirm the shared plan as the bound actor once",
+    "outcome": "commit",
+    "expect": "Admit exactly one writer and consume approval before first mutation"
+  },
+  {
+    "id": "SF-28-02",
+    "increment": "28A",
+    "setup": "Replay the consumed approval",
+    "outcome": "refuse",
+    "expect": "Reject reuse without a second publication"
+  },
+  {
+    "id": "SF-28-03",
+    "increment": "28A",
+    "setup": "Change the actor after review",
+    "outcome": "refuse",
+    "expect": "Deny mismatched authority before staging"
+  },
+  {
+    "id": "SF-28-04",
+    "increment": "28A",
+    "setup": "Change a lock marker after review",
+    "outcome": "refuse",
+    "expect": "Exit 6 and require fresh evidence"
+  },
+  {
+    "id": "SF-28-05",
+    "increment": "28A",
+    "setup": "Change policy version with identical effective choices",
+    "outcome": "refuse",
+    "expect": "Reject approval against the old policy pin"
+  },
+  {
+    "id": "SF-28-06",
+    "increment": "28A",
+    "setup": "Replace a root with a different identity and equal files",
+    "outcome": "refuse",
+    "expect": "Reject stale local binding despite equal portable digests"
+  },
+  {
+    "id": "SF-28-07",
+    "increment": "28A",
+    "setup": "Contend for the writer from a second coordinator",
+    "outcome": "refuse",
+    "expect": "Only the current owner may publish and the loser must revalidate"
+  },
+  {
+    "id": "SF-28-08",
+    "increment": "28A",
+    "setup": "Replace a parent directory with a link at open",
+    "outcome": "refuse",
+    "expect": "Exit 3 with no access through the link"
+  },
+  {
+    "id": "SF-28-09",
+    "increment": "28A",
+    "setup": "Redirect a destination between validation and publish",
+    "outcome": "refuse",
+    "expect": "Prevent replacement and preserve the outside target"
+  },
+  {
+    "id": "SF-28-10",
+    "increment": "28A",
+    "setup": "Use a filesystem without conditional safe publication",
+    "outcome": "refuse",
+    "expect": "Withhold apply and retain safe preview only"
+  },
+  {
+    "id": "SF-28-11",
+    "increment": "28B",
+    "setup": "Stage the three shared creates against absent targets",
+    "outcome": "commit",
+    "expect": "Record three absence markers with candidate digests"
+  },
+  {
+    "id": "SF-28-12",
+    "increment": "28B",
+    "setup": "Stage a reviewed update to an owned profile",
+    "outcome": "commit",
+    "expect": "Preserve its exact original bytes and metadata in protected storage"
+  },
+  {
+    "id": "SF-28-13",
+    "increment": "28B",
+    "setup": "Supply an existing valid unowned workspace file",
+    "outcome": "refuse",
+    "expect": "Require adoption review without claiming ownership"
+  },
+  {
+    "id": "SF-28-14",
+    "increment": "28B",
+    "setup": "Hard-link the existing profile to another file",
+    "outcome": "refuse",
+    "expect": "Reject before staging and preserve both names"
+  },
+  {
+    "id": "SF-28-15",
+    "increment": "28B",
+    "setup": "Introduce a case alias for the catalog",
+    "outcome": "refuse",
+    "expect": "Reject ambiguous ownership with exit 3"
+  },
+  {
+    "id": "SF-28-16",
+    "increment": "28B",
+    "setup": "Use a special file for the engineering target",
+    "outcome": "refuse",
+    "expect": "Refuse without opening the stream"
+  },
+  {
+    "id": "SF-28-17",
+    "increment": "28B",
+    "setup": "Attempt to stage a fourth file from a preset name",
+    "outcome": "refuse",
+    "expect": "Reject the unlisted target and keep destination empty"
+  },
+  {
+    "id": "SF-28-18",
+    "increment": "28B",
+    "setup": "Make the protected store available to unrelated users",
+    "outcome": "refuse",
+    "expect": "Block before recording approval or recovery data"
+  },
+  {
+    "id": "SF-28-19",
+    "increment": "28B",
+    "setup": "Fail the durable intent flush",
+    "outcome": "refuse",
+    "expect": "Publish zero files and leave the old baseline authoritative"
+  },
+  {
+    "id": "SF-28-20",
+    "increment": "28B",
+    "setup": "Exhaust storage while staging a candidate",
+    "outcome": "refuse",
+    "expect": "Preserve destination snapshots and dispose only private staging"
+  },
+  {
+    "id": "SF-28-21",
+    "increment": "28C",
+    "setup": "Publish the complete reviewed create plan",
+    "outcome": "commit",
+    "expect": "Reload three matching files before advancing the baseline once"
+  },
+  {
+    "id": "SF-28-22",
+    "increment": "28C",
+    "setup": "Use the independent layout with the same candidates",
+    "outcome": "commit",
+    "expect": "Change only the external workspace configuration"
+  },
+  {
+    "id": "SF-28-23",
+    "increment": "28C",
+    "setup": "Leave a project seed in the selected app checkout",
+    "outcome": "commit",
+    "expect": "Keep project seed and checkout tree byte-identical"
+  },
+  {
+    "id": "SF-28-24",
+    "increment": "28C",
+    "setup": "Leave an unrelated theme beside the destination",
+    "outcome": "commit",
+    "expect": "Preserve theme bytes and permissions after publication"
+  },
+  {
+    "id": "SF-28-25",
+    "increment": "28C",
+    "setup": "Edit the owned profile after staging before any publication",
+    "outcome": "refuse",
+    "expect": "Reject stale preimage without overwriting the edit"
+  },
+  {
+    "id": "SF-28-26",
+    "increment": "28C",
+    "setup": "Create a target externally after reviewing its absence",
+    "outcome": "refuse",
+    "expect": "Preserve the external file and reject create"
+  },
+  {
+    "id": "SF-28-27",
+    "increment": "28C",
+    "setup": "Alter published bytes before final verification",
+    "outcome": "hold",
+    "expect": "Refuse completion and preserve divergent bytes for recovery"
+  },
+  {
+    "id": "SF-28-28",
+    "increment": "28C",
+    "setup": "Fail to reload one published document",
+    "outcome": "hold",
+    "expect": "Do not mark verified or release a success receipt"
+  },
+  {
+    "id": "SF-28-29",
+    "increment": "28C",
+    "setup": "Interrupt baseline persistence after output verification",
+    "outcome": "hold",
+    "expect": "Keep verified evidence and require recovery before further writes"
+  },
+  {
+    "id": "SF-28-30",
+    "increment": "28C",
+    "setup": "Repeat after a fully verified apply",
+    "outcome": "commit",
+    "expect": "Return unchanged with zero additional destination or baseline writes"
+  },
+  {
+    "id": "SF-28-31",
+    "increment": "28D",
+    "setup": "Interrupt after durable intent before any rename",
+    "outcome": "recover",
+    "expect": "Verify all preimages and retire the unused intent"
+  },
+  {
+    "id": "SF-28-32",
+    "increment": "28D",
+    "setup": "Interrupt after publishing the first create",
+    "outcome": "recover",
+    "expect": "Remove only the matching created file and restore prior absence"
+  },
+  {
+    "id": "SF-28-33",
+    "increment": "28D",
+    "setup": "Interrupt after publishing two creates",
+    "outcome": "recover",
+    "expect": "Restore both in reverse order and leave unrelated paths intact"
+  },
+  {
+    "id": "SF-28-34",
+    "increment": "28D",
+    "setup": "Interrupt after the last create before verification",
+    "outcome": "recover",
+    "expect": "Restore all matching preimages under the unverified intent"
+  },
+  {
+    "id": "SF-28-35",
+    "increment": "28D",
+    "setup": "Restart after durable verified marker with matching complete output",
+    "outcome": "recover",
+    "expect": "Finish baseline exactly once without republishing"
+  },
+  {
+    "id": "SF-28-36",
+    "increment": "28D",
+    "setup": "Lose the process after committing baseline before cleanup",
+    "outcome": "recover",
+    "expect": "Retain accepted revision and retire matching journal idempotently"
+  },
+  {
+    "id": "SF-28-37",
+    "increment": "28D",
+    "setup": "Edit the first published file after interruption",
+    "outcome": "hold",
+    "expect": "Preserve the later edit and return recovery_required exit 7"
+  },
+  {
+    "id": "SF-28-38",
+    "increment": "28D",
+    "setup": "Corrupt the durable recovery record",
+    "outcome": "hold",
+    "expect": "Quarantine ambiguous state and block further writes"
+  },
+  {
+    "id": "SF-28-39",
+    "increment": "28D",
+    "setup": "Lose a required preimage during interrupted update",
+    "outcome": "hold",
+    "expect": "Stop before any inverse mutation and report missing evidence"
+  },
+  {
+    "id": "SF-28-40",
+    "increment": "28D",
+    "setup": "Restart during restoration after one preimage is already restored",
+    "outcome": "recover",
+    "expect": "Recognize the restored path and finish remaining inverse operations"
+  },
+  {
+    "id": "SF-28-41",
+    "increment": "28E",
+    "setup": "Review and approve inverse of an unchanged owned update",
+    "outcome": "commit",
+    "expect": "Restore exact prior bytes and record a new revision"
+  },
+  {
+    "id": "SF-28-42",
+    "increment": "28E",
+    "setup": "Approve inverse of a newly created configuration",
+    "outcome": "commit",
+    "expect": "Remove only unchanged owned targets and never recursively delete the directory"
+  },
+  {
+    "id": "SF-28-43",
+    "increment": "28E",
+    "setup": "Request rollback after a later profile edit",
+    "outcome": "refuse",
+    "expect": "Refuse the entire inverse and preserve the edit"
+  },
+  {
+    "id": "SF-28-44",
+    "increment": "28E",
+    "setup": "Attempt rollback under revoked permission",
+    "outcome": "refuse",
+    "expect": "Recheck current policy and reject historical grants"
+  },
+  {
+    "id": "SF-28-45",
+    "increment": "28E",
+    "setup": "Decline the independently displayed inverse",
+    "outcome": "refuse",
+    "expect": "Leave baseline and all target bytes unchanged"
+  },
+  {
+    "id": "SF-28-46",
+    "increment": "28E",
+    "setup": "Change a target identity before inverse commit",
+    "outcome": "refuse",
+    "expect": "Invalidate inverse approval despite matching content"
+  },
+  {
+    "id": "SF-28-47",
+    "increment": "28E",
+    "setup": "Interrupt inverse publication after one change",
+    "outcome": "recover",
+    "expect": "Recover to the pre-inverse state using its own intent"
+  },
+  {
+    "id": "SF-28-48",
+    "increment": "28E",
+    "setup": "Replan unchanged inputs after a verified inverse of an update",
+    "outcome": "commit",
+    "expect": "No additional publication for equal accepted inputs"
+  }
+]

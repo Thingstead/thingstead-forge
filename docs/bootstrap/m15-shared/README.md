@@ -122,3 +122,9 @@ explanation references and side effects against these expectations. Record
 the pinned base, candidate, observed and expected results per ID, isolation
 controls, remaining risk and reversal. Missing independent observation blocks
 acceptance. Revert the affected increment and invalidate derived evidence.
+
+## Review and evolution
+
+See the [lifecycle trials](lifecycle.md) for the SF-27 through SF-29
+plan, recovery and reconciliation controls. Static checks cover the
+definitions only. Runtime acceptance requires separate evidence.

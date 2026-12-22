@@ -70,6 +70,7 @@ or approved postimages. Missing controls block the verdict.
 Run `uv run --frozen python tools/check.py` from the repository root or
 `uv run --frozen python docs/bootstrap/sf-20/check.py` for this contract.
 The [validator](check.py) checks the proposed [plan schema](plan.schema.json),
-examples, fixture definitions and handoff coverage. The [32 cases](cases.json)
-are runtime acceptance specifications. No runtime case passes from static
-validation. Keep missing observations blocked.
+examples, fixture definitions and handoff coverage. It checks each decision’s
+repository and component digest together against the fixture inventory.
+The [32 cases](cases.json) are runtime acceptance specifications. No runtime
+case passes from static validation. Keep missing observations blocked.

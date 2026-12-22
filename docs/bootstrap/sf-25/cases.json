@@ -1,0 +1,226 @@
+[
+  {
+    "id": "SF-25-01",
+    "increment": "25A",
+    "setup": "Load minimal Workspace with empty spec and no bindings",
+    "outcome": "resolved",
+    "expect": "Select Personal and perform no discovery"
+  },
+  {
+    "id": "SF-25-02",
+    "increment": "25A",
+    "setup": "Select Personal explicitly with an empty environment",
+    "outcome": "resolved",
+    "expect": "Match all seven base keys without credentials or tool lookup"
+  },
+  {
+    "id": "SF-25-03",
+    "increment": "25A",
+    "setup": "Select Open Source with a private checkout",
+    "outcome": "resolved",
+    "expect": "Add three checklist entries and preserve visibility"
+  },
+  {
+    "id": "SF-25-04",
+    "increment": "25A",
+    "setup": "Select Team with reviewed assignments",
+    "outcome": "resolved",
+    "expect": "Show shared practices and review owners without membership changes"
+  },
+  {
+    "id": "SF-25-05",
+    "increment": "25A",
+    "setup": "Select Organization with valid synthetic policy and proofs",
+    "outcome": "resolved",
+    "expect": "Show three requirements without issuing grants"
+  },
+  {
+    "id": "SF-25-06",
+    "increment": "25A",
+    "setup": "Combine Team and Open Source in reversed order",
+    "outcome": "resolved",
+    "expect": "Canonical layer order with five distinct checklist entries"
+  },
+  {
+    "id": "SF-25-07",
+    "increment": "25A",
+    "setup": "Repeat Team twice",
+    "outcome": "resolved",
+    "expect": "Deduplicate shared practices and review owners"
+  },
+  {
+    "id": "SF-25-08",
+    "increment": "25A",
+    "setup": "Request an unknown preset ID",
+    "outcome": "invalid",
+    "expect": "Reject selection without loading a plugin"
+  },
+  {
+    "id": "SF-25-09",
+    "increment": "25B",
+    "setup": "Resolve minimal input with network and process controls denying all",
+    "outcome": "resolved",
+    "expect": "No attempted model call, download or child process"
+  },
+  {
+    "id": "SF-25-10",
+    "increment": "25B",
+    "setup": "Present multiple repository names as inert context",
+    "outcome": "resolved",
+    "expect": "Keep Personal and do not infer Organization"
+  },
+  {
+    "id": "SF-25-11",
+    "increment": "25B",
+    "setup": "Resolve a previously pinned Team selection",
+    "outcome": "resolved",
+    "expect": "Preserve Team across restart"
+  },
+  {
+    "id": "SF-25-12",
+    "increment": "25B",
+    "setup": "Load existing configured workspace without its accepted baseline",
+    "outcome": "review",
+    "expect": "Request binding review without changing files"
+  },
+  {
+    "id": "SF-25-13",
+    "increment": "25B",
+    "setup": "Supply an allowed explicit environment preference of native",
+    "outcome": "resolved",
+    "expect": "Retain native and explain user scope"
+  },
+  {
+    "id": "SF-25-14",
+    "increment": "25B",
+    "setup": "Disable retrospective explicitly",
+    "outcome": "resolved",
+    "expect": "Keep it disabled with the remaining base values unchanged"
+  },
+  {
+    "id": "SF-25-15",
+    "increment": "25B",
+    "setup": "Select Organization without a required policy binding",
+    "outcome": "blocked",
+    "expect": "Block dependent work with no Personal fallback"
+  },
+  {
+    "id": "SF-25-16",
+    "increment": "25B",
+    "setup": "Select Team without required reviewer assignments",
+    "outcome": "review",
+    "expect": "Show missing owners and make no assignments"
+  },
+  {
+    "id": "SF-25-17",
+    "increment": "25C",
+    "setup": "Expand every base setting on request",
+    "outcome": "resolved",
+    "expect": "Return version, digest, pointer, reason, scope and mutability for each"
+  },
+  {
+    "id": "SF-25-18",
+    "increment": "25C",
+    "setup": "Compare simple and advanced presentations",
+    "outcome": "resolved",
+    "expect": "Effective settings and pins agree exactly"
+  },
+  {
+    "id": "SF-25-19",
+    "increment": "25C",
+    "setup": "Apply the shared remote request and restriction together",
+    "outcome": "blocked",
+    "expect": "Show effective false and the denied local preference"
+  },
+  {
+    "id": "SF-25-20",
+    "increment": "25C",
+    "setup": "Switch from Organization to Personal with mandatory remote denial and remote request",
+    "outcome": "blocked",
+    "expect": "Keep denial active across switch"
+  },
+  {
+    "id": "SF-25-21",
+    "increment": "25C",
+    "setup": "Request a metered provider against a mandatory spending denial",
+    "outcome": "blocked",
+    "expect": "Preserve restriction and issue no provider call"
+  },
+  {
+    "id": "SF-25-22",
+    "increment": "25C",
+    "setup": "Resolve deployment with the expired shared isolation proof",
+    "outcome": "blocked",
+    "expect": "Keep local preview ready and deployment blocked"
+  },
+  {
+    "id": "SF-25-23",
+    "increment": "25C",
+    "setup": "Resolve advisory retrospective with a proposal to relax approval",
+    "outcome": "resolved",
+    "expect": "Keep existing gates unchanged"
+  },
+  {
+    "id": "SF-25-24",
+    "increment": "25C",
+    "setup": "Provide duplicate conflicting keys in a preset document",
+    "outcome": "invalid",
+    "expect": "Reject before expansion and diagnostics contain no raw bytes"
+  },
+  {
+    "id": "SF-25-25",
+    "increment": "25D",
+    "setup": "Alter a bundled base key while keeping its old pin",
+    "outcome": "invalid",
+    "expect": "Reject digest mismatch"
+  },
+  {
+    "id": "SF-25-26",
+    "increment": "25D",
+    "setup": "Keep the digest but change the requested version",
+    "outcome": "invalid",
+    "expect": "Reject version mismatch"
+  },
+  {
+    "id": "SF-25-27",
+    "increment": "25D",
+    "setup": "Remove the previously accepted bundle from local availability",
+    "outcome": "blocked",
+    "expect": "Block dependent resolution without registry fallback"
+  },
+  {
+    "id": "SF-25-28",
+    "increment": "25D",
+    "setup": "Install a newer bundle alongside the accepted version",
+    "outcome": "resolved",
+    "expect": "Replay old values without silent upgrade"
+  },
+  {
+    "id": "SF-25-29",
+    "increment": "25D",
+    "setup": "Propose version 0.2.0 changing advisory to disabled",
+    "outcome": "review",
+    "expect": "Show inherited diff and keep old pin pending review"
+  },
+  {
+    "id": "SF-25-30",
+    "increment": "25D",
+    "setup": "Decline the proposed 0.2.0 update",
+    "outcome": "resolved",
+    "expect": "Reproduce the previous explanation and digest"
+  },
+  {
+    "id": "SF-25-31",
+    "increment": "25D",
+    "setup": "Attempt acceptance with baseline persistence unavailable",
+    "outcome": "review",
+    "expect": "Keep preview only and leave workspace untouched"
+  },
+  {
+    "id": "SF-25-32",
+    "increment": "25D",
+    "setup": "Attempt rollback to a bundle requesting remote work under current denial",
+    "outcome": "blocked",
+    "expect": "Recheck current restrictions and restore no authority"
+  }
+]

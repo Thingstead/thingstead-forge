@@ -1,0 +1,226 @@
+[
+  {
+    "id": "SF-23-01",
+    "increment": "23A",
+    "setup": "Use baseline inventory",
+    "outcome": "projected",
+    "expect": "Match all four IDs and directory paths in catalog.json"
+  },
+  {
+    "id": "SF-23-02",
+    "increment": "23A",
+    "setup": "Reverse both root bindings",
+    "outcome": "projected",
+    "expect": "Produce the same ordered catalog"
+  },
+  {
+    "id": "SF-23-03",
+    "increment": "23A",
+    "setup": "Move checkouts under a new disposable parent and rebind",
+    "outcome": "projected",
+    "expect": "IDs remain identical and access approval is fresh"
+  },
+  {
+    "id": "SF-23-04",
+    "increment": "23A",
+    "setup": "Use the independent workspace layout",
+    "outcome": "projected",
+    "expect": "Match the parent layout byte for byte"
+  },
+  {
+    "id": "SF-23-05",
+    "increment": "23A",
+    "setup": "Compare go.mod with tools/go.mod",
+    "outcome": "projected",
+    "expect": "Return distinct IDs and paths dot and tools"
+  },
+  {
+    "id": "SF-23-06",
+    "increment": "23A",
+    "setup": "Duplicate the same manifest tuple",
+    "outcome": "invalid",
+    "expect": "Suppress projection and report duplicate"
+  },
+  {
+    "id": "SF-23-07",
+    "increment": "23A",
+    "setup": "Inject a digest collision for unequal tuples in a test double",
+    "outcome": "invalid",
+    "expect": "Reject both identities and the catalog"
+  },
+  {
+    "id": "SF-23-08",
+    "increment": "23A",
+    "setup": "Bind two logical IDs to one physical checkout",
+    "outcome": "invalid",
+    "expect": "Stop upstream before projecting any component"
+  },
+  {
+    "id": "SF-23-09",
+    "increment": "23B",
+    "setup": "Leave web and API colocated with no declarations",
+    "outcome": "projected",
+    "expect": "Emit zero edges"
+  },
+  {
+    "id": "SF-23-10",
+    "increment": "23B",
+    "setup": "Apply the shared declaration to the baseline",
+    "outcome": "projected",
+    "expect": "Emit exactly one web to API consumesApi edge"
+  },
+  {
+    "id": "SF-23-11",
+    "increment": "23B",
+    "setup": "Repeat the identical reviewed declaration with two pointers",
+    "outcome": "projected",
+    "expect": "Emit one edge and explain both references"
+  },
+  {
+    "id": "SF-23-12",
+    "increment": "23B",
+    "setup": "Submit an inferred web dependency from naming alone",
+    "outcome": "review",
+    "expect": "Show suggestion and no edge"
+  },
+  {
+    "id": "SF-23-13",
+    "increment": "23B",
+    "setup": "Label an unsupported reader claim detected",
+    "outcome": "review",
+    "expect": "Withhold edge and explain unavailable reader"
+  },
+  {
+    "id": "SF-23-14",
+    "increment": "23B",
+    "setup": "Label an unsigned external assertion observed",
+    "outcome": "review",
+    "expect": "Reject as unverified with no network request"
+  },
+  {
+    "id": "SF-23-15",
+    "increment": "23B",
+    "setup": "Add go.work membership hints only",
+    "outcome": "projected",
+    "expect": "No consumer link or extra root"
+  },
+  {
+    "id": "SF-23-16",
+    "increment": "23B",
+    "setup": "Declare web consumesApi itself",
+    "outcome": "review",
+    "expect": "Withhold self-link and report reason"
+  },
+  {
+    "id": "SF-23-17",
+    "increment": "23C",
+    "setup": "Replace the declared target with an unknown digest",
+    "outcome": "review",
+    "expect": "Report unresolved target and omit edge"
+  },
+  {
+    "id": "SF-23-18",
+    "increment": "23C",
+    "setup": "Replace the declared source with an unknown digest",
+    "outcome": "review",
+    "expect": "Report unresolved source and omit edge"
+  },
+  {
+    "id": "SF-23-19",
+    "increment": "23C",
+    "setup": "Supply a target locator in the private sibling",
+    "outcome": "review",
+    "expect": "Emit bounded scope diagnostic and zero private reads"
+  },
+  {
+    "id": "SF-23-20",
+    "increment": "23C",
+    "setup": "Rename web/package.json to client/package.json and rebind",
+    "outcome": "review",
+    "expect": "New ID requires a mapping and previous node survives in review"
+  },
+  {
+    "id": "SF-23-21",
+    "increment": "23C",
+    "setup": "Change demo/api logical ID with the same checkout bytes",
+    "outcome": "review",
+    "expect": "Do not transfer prior approvals or edges"
+  },
+  {
+    "id": "SF-23-22",
+    "increment": "23C",
+    "setup": "Remove API from the selected bindings after accepting the declaration",
+    "outcome": "review",
+    "expect": "Keep prior graph untouched and flag missing target"
+  },
+  {
+    "id": "SF-23-23",
+    "increment": "23C",
+    "setup": "Supply reviewed positive and negative claims for the same triple",
+    "outcome": "review",
+    "expect": "Hold disputed link with both reasons"
+  },
+  {
+    "id": "SF-23-24",
+    "increment": "23C",
+    "setup": "Change a declaration digest after review",
+    "outcome": "review",
+    "expect": "Withhold stale link until revalidated"
+  },
+  {
+    "id": "SF-23-25",
+    "increment": "23D",
+    "setup": "Supply an absolute manifest path",
+    "outcome": "invalid",
+    "expect": "Reject without echoing a host path"
+  },
+  {
+    "id": "SF-23-26",
+    "increment": "23D",
+    "setup": "Supply a manifest containing a parent traversal segment",
+    "outcome": "invalid",
+    "expect": "Reject before deriving any ID"
+  },
+  {
+    "id": "SF-23-27",
+    "increment": "23D",
+    "setup": "Extend the baseline with admin and refresh bindings",
+    "outcome": "projected",
+    "expect": "Five nodes with the original four IDs and no implied edge"
+  },
+  {
+    "id": "SF-23-28",
+    "increment": "23D",
+    "setup": "Add reviewed admin and web links to API in reverse order",
+    "outcome": "projected",
+    "expect": "Sort both edges by source then relation then target"
+  },
+  {
+    "id": "SF-23-29",
+    "increment": "23D",
+    "setup": "Load an edited existing catalog with custom IDs",
+    "outcome": "review",
+    "expect": "Preserve user edits pending explicit mapping"
+  },
+  {
+    "id": "SF-23-30",
+    "increment": "23D",
+    "setup": "Map two prior IDs to one destination ID",
+    "outcome": "invalid",
+    "expect": "Reject non-injective mapping"
+  },
+  {
+    "id": "SF-23-31",
+    "increment": "23D",
+    "setup": "Declare a relation outside the supported vocabulary",
+    "outcome": "review",
+    "expect": "Explain unsupported relation without writing it"
+  },
+  {
+    "id": "SF-23-32",
+    "increment": "23D",
+    "setup": "Replay the accepted catalog against unchanged evidence",
+    "outcome": "projected",
+    "expect": "Empty diff and no application or worker launch"
+  }
+]

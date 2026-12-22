@@ -7,9 +7,12 @@ from pathlib import Path
 import jsonschema
 
 ROOT = Path(__file__).resolve().parent
-SIZES = {21: (5, 8), 24: (4, 10), 26: (4, 8)}
+SIZES = {21: (5, 8), 22: (4, 8), 23: (4, 8), 24: (4, 10), 25: (4, 8), 26: (4, 8)}
 OUTCOMES = {
     21: {"unsafe", "complete", "incomplete", "diagnostic"},
+    22: {"observed", "proposed", "review", "blocked", "invalid"},
+    23: {"projected", "review", "invalid"},
+    25: {"resolved", "review", "blocked", "invalid"},
     24: {"invalid", "blocked", "ambiguous", "unknown", "resolved"},
     26: {"invalid", "eligible", "blocked", "unavailable"},
 }
@@ -164,6 +167,82 @@ for path, replacement in mutations:
         continue
     raise AssertionError(path)
 
+
+def check_onboarding(data):
+    for key, kind in (("catalog", "Catalog"), ("configured", "Workspace"), ("engineering", "Profile")):
+        schema_path = ROOT.parents[1] / "factory-spec/schemas" / f"{kind}.schema.json"
+        jsonschema.validate(data[key], read(schema_path))
+    base = vectors["workspace"]
+    config = data["configured"]["spec"]
+    profile = data["engineering"]
+    catalog = data["catalog"]
+    require(config == dict(mode="local", repositories=sorted(base["bindings"]),
+                           profile=profile["metadata"]["name"], catalog=catalog["metadata"]["name"]), "bindings")
+    require(profile["spec"] == dict(practices=[], overrides=[dict(base["reviewOverlay"], tests=[])]), "override")
+    nodes = []
+    for item in vectors["inventory"]["components"]:
+        repo, stack, path = (item[key] for key in ("repository", "stack", "path"))
+        nodes.append(dict(id=digest([repo, stack, path]), repository=repo,
+                          stack=stack, path=str(Path(path).parent)))
+    require(catalog["spec"] == dict(components=nodes, relationships=[]), "catalog baseline")
+    extra = data["onboarding"]
+    require(set(extra) == {"kind", "version", "addFiles", "expected", "declaration",
+                           "bundle", "pin", "restriction", "request"}, "extension keys")
+    require(extra["kind"] == "OnboardingFixture" and extra["version"] == "internal/1", "extension version")
+    edge = extra["declaration"]
+    require(edge == dict(source=nodes[3]["id"], target=nodes[0]["id"],
+                         relation="consumesApi", evidence="declared"), "edge orientation")
+    linked = copy.deepcopy(catalog)
+    linked["spec"]["relationships"].append(edge)
+    jsonschema.validate(linked, read(ROOT.parents[1] / "factory-spec/schemas/Catalog.schema.json"))
+    files = extra["addFiles"]
+    require(set(files) == {"app/web/package.json", "app/admin/package.json",
+                           "app/admin/package-lock.json"}, "extension scope")
+    require(extra["expected"] == {"web": ["pnpm", "vitest"], "admin": ["npm", "jest"]}, "pairs")
+    for path, (_, test) in extra["expected"].items():
+        manifest = json.loads(files[f"app/{path}/package.json"], object_pairs_hook=unique)
+        require(list(manifest["devDependencies"]) == [test], "test scope")
+    bundle = extra["bundle"]
+    require(extra["pin"] == dict(version=bundle["version"], digest=digest(bundle)), "bundle pin")
+    require(set(bundle) == {"version", "base", "layers"} and bundle["version"] == "0.1.0", "bundle")
+    require(bundle["layers"] == {
+        "Personal": [],
+        "Open Source": ["contributor-checks", "disclosure-review", "release-review"],
+        "Team": ["shared-practices", "review-owners"],
+        "Organization": ["policy-binding", "worker-proof", "approval-gates"],
+    }, "layers")
+    require(bundle["base"] == dict(mode="local", method="STEAD", engineering="adaptive",
+            remote=False, metered=False, publication="unconfigured", retrospective="advisory"), "base")
+    require(set(extra["restriction"]) == set(extra["request"]) == {"remote"}, "policy keys")
+    require(extra["restriction"]["remote"] is False and extra["request"]["remote"] is True, "policy")
+
+
+extension = {key: read(ROOT / f"{key}.json") for key in ("configured", "engineering", "catalog", "onboarding")}
+check_onboarding(extension)
+for path, replacement in [
+    (("engineering", "spec", "overrides", 0, "path"), "admin"),
+    (("catalog", "spec", "components", 0, "id"), "wrong"),
+    (("configured", "spec", "profile"), "missing"),
+    (("onboarding", "declaration"), dict(extension["onboarding"]["declaration"],
+        source=extension["onboarding"]["declaration"]["target"],
+        target=extension["onboarding"]["declaration"]["source"])),
+    (("onboarding", "pin", "digest"), "0" * 64),
+    (("onboarding", "restriction", "remote"), True),
+    (("onboarding", "expected", "admin"), ["pnpm", "vitest"]),
+    (("onboarding", "addFiles", "private/canary"), ""),
+]:
+    altered = copy.deepcopy(extension)
+    node = altered
+    for key in path[:-1]:
+        node = node[key]
+    node[path[-1]] = replacement
+    try:
+        check_onboarding(altered)
+    except (ValueError, jsonschema.ValidationError):
+        continue
+    raise AssertionError(path)
+
+
 for issue in SIZES:
     folder = ROOT.parent / f"sf-{issue}"
     cases = read(folder / "cases.json")
@@ -176,4 +255,4 @@ for issue in SIZES:
             continue
         raise AssertionError(issue)
 
-print("M1.5 static validation passed: 5 vectors, 18 rejection checks, 112 case definitions, 13 handoffs")
+print("M1.5 static validation passed: 9 vectors, 32 rejection checks, 208 case definitions, 25 handoffs")

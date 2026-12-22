@@ -33,6 +33,9 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D27](D27-passive-discovery.md) | Proposed | Bounded discovery for mixed repositories |
 | [D28](D28-resolution.md) | Proposed | Deterministic configuration resolution with provenance |
 | [D29](D29-readiness.md) | Proposed | Portable execution readiness |
+| [D30](D30-practices.md) | Proposed | Adaptive engineering profile inference |
+| [D31](D31-catalog.md) | Proposed | Portable workspace catalog and relationships |
+| [D32](D32-presets.md) | Proposed | Built-in profiles and progressive configuration |
 
 ## Still open
 

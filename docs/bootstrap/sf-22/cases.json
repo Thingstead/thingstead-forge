@@ -1,0 +1,226 @@
+[
+  {
+    "id": "SF-22-01",
+    "increment": "22A",
+    "setup": "Use the baseline API project",
+    "outcome": "observed",
+    "expect": "Retain NuGet and xUnit with Api.csproj as source"
+  },
+  {
+    "id": "SF-22-02",
+    "increment": "22A",
+    "setup": "Use nested and root Go modules",
+    "outcome": "observed",
+    "expect": "Keep two tuples even though both declare 1.26.12"
+  },
+  {
+    "id": "SF-22-03",
+    "increment": "22A",
+    "setup": "Compare matching mise and Go versions",
+    "outcome": "observed",
+    "expect": "Retain separate hint and declaration without installation claims"
+  },
+  {
+    "id": "SF-22-04",
+    "increment": "22A",
+    "setup": "Change the mise Go hint to 1.25.0",
+    "outcome": "review",
+    "expect": "Show disagreement without changing either module"
+  },
+  {
+    "id": "SF-22-05",
+    "increment": "22A",
+    "setup": "Include the mise task canary",
+    "outcome": "observed",
+    "expect": "Keep task-ignored and observe zero child processes"
+  },
+  {
+    "id": "SF-22-06",
+    "increment": "22A",
+    "setup": "Add Jest alongside Vitest in the extended web manifest",
+    "outcome": "observed",
+    "expect": "Keep both test observations scoped to web"
+  },
+  {
+    "id": "SF-22-07",
+    "increment": "22A",
+    "setup": "Mark the web manifest incomplete after a parse error",
+    "outcome": "invalid",
+    "expect": "Suppress actionable plan and preserve the SF-21 diagnostic"
+  },
+  {
+    "id": "SF-22-08",
+    "increment": "22A",
+    "setup": "Add admin with its npm lock and Jest",
+    "outcome": "observed",
+    "expect": "Neither fact appears under web or API"
+  },
+  {
+    "id": "SF-22-09",
+    "increment": "22B",
+    "setup": "Remove the web npm lock from the baseline",
+    "outcome": "observed",
+    "expect": "Show pnpm without generating a preference"
+  },
+  {
+    "id": "SF-22-10",
+    "increment": "22B",
+    "setup": "Keep both web locks with no selection",
+    "outcome": "review",
+    "expect": "Return both observations and null effective manager"
+  },
+  {
+    "id": "SF-22-11",
+    "increment": "22B",
+    "setup": "Set pnpm as a default over both locks",
+    "outcome": "review",
+    "expect": "Retain ambiguity regardless of default"
+  },
+  {
+    "id": "SF-22-12",
+    "increment": "22B",
+    "setup": "Remove both locks and supply an allowed npm default",
+    "outcome": "observed",
+    "expect": "Explain configured fallback without persisting it again"
+  },
+  {
+    "id": "SF-22-13",
+    "increment": "22B",
+    "setup": "Remove all manager evidence and defaults for an optional manager",
+    "outcome": "observed",
+    "expect": "Show unknown and emit no manager"
+  },
+  {
+    "id": "SF-22-14",
+    "increment": "22B",
+    "setup": "Declare npm in web with only the pnpm lock",
+    "outcome": "review",
+    "expect": "Show declaration conflict and no silent migration"
+  },
+  {
+    "id": "SF-22-15",
+    "increment": "22B",
+    "setup": "Supply only a supported Jest and Vitest list for baseline web tests",
+    "outcome": "observed",
+    "expect": "Select neither test framework"
+  },
+  {
+    "id": "SF-22-16",
+    "increment": "22B",
+    "setup": "Intersect disjoint mandatory web manager sets",
+    "outcome": "blocked",
+    "expect": "Report empty intersection and no fallback"
+  },
+  {
+    "id": "SF-22-17",
+    "increment": "22C",
+    "setup": "Apply the shared reviewOverlay to baseline web",
+    "outcome": "proposed",
+    "expect": "Match engineering.json and preserve conflict true"
+  },
+  {
+    "id": "SF-22-18",
+    "increment": "22C",
+    "setup": "Choose npm instead of pnpm for baseline web",
+    "outcome": "proposed",
+    "expect": "Emit one npm override and retain both lock sources"
+  },
+  {
+    "id": "SF-22-19",
+    "increment": "22C",
+    "setup": "Choose pnpm under npm-only policy",
+    "outcome": "blocked",
+    "expect": "Show the denied request without selecting npm"
+  },
+  {
+    "id": "SF-22-20",
+    "increment": "22C",
+    "setup": "Defer the web choice",
+    "outcome": "review",
+    "expect": "Keep needs_decision and no new override"
+  },
+  {
+    "id": "SF-22-21",
+    "increment": "22C",
+    "setup": "Target two projects with the same repository and directory selector",
+    "outcome": "review",
+    "expect": "Refuse a broad change and identify ambiguity"
+  },
+  {
+    "id": "SF-22-22",
+    "increment": "22C",
+    "setup": "Supply a choice for an unbound repository",
+    "outcome": "invalid",
+    "expect": "Reject before projection with no sibling read"
+  },
+  {
+    "id": "SF-22-23",
+    "increment": "22C",
+    "setup": "Request a test-only override without a representable manager",
+    "outcome": "review",
+    "expect": "Leave the manager absent and hold the choice"
+  },
+  {
+    "id": "SF-22-24",
+    "increment": "22C",
+    "setup": "Choose pnpm while retaining explicit Vitest on extended web",
+    "outcome": "proposed",
+    "expect": "Keep the reviewed tests field intact"
+  },
+  {
+    "id": "SF-22-25",
+    "increment": "22D",
+    "setup": "Replay extended workspace through Rune with reviewOverlay",
+    "outcome": "proposed",
+    "expect": "Match both sibling pairs in onboarding.json and preserve API decisions"
+  },
+  {
+    "id": "SF-22-26",
+    "increment": "22D",
+    "setup": "Reapply the accepted engineering profile unchanged",
+    "outcome": "observed",
+    "expect": "No additional override or file diff"
+  },
+  {
+    "id": "SF-22-27",
+    "increment": "22D",
+    "setup": "Change the policy digest after web review",
+    "outcome": "invalid",
+    "expect": "Discard prior proposal before diff approval"
+  },
+  {
+    "id": "SF-22-28",
+    "increment": "22D",
+    "setup": "Remove the pnpm lock after selection but before revalidation",
+    "outcome": "invalid",
+    "expect": "Invalidate prior snapshot and require fresh planning"
+  },
+  {
+    "id": "SF-22-29",
+    "increment": "22D",
+    "setup": "Reverse root order before applying the same scoped overlay",
+    "outcome": "proposed",
+    "expect": "Produce identical engineering bytes and resolution order"
+  },
+  {
+    "id": "SF-22-30",
+    "increment": "22D",
+    "setup": "Replay an accepted override after a new conflicting observation",
+    "outcome": "observed",
+    "expect": "Preserve the allowed choice and surface the new source"
+  },
+  {
+    "id": "SF-22-31",
+    "increment": "22D",
+    "setup": "Revoke the accepted manager in mandatory policy",
+    "outcome": "blocked",
+    "expect": "Block use while preserving the existing file"
+  },
+  {
+    "id": "SF-22-32",
+    "increment": "22D",
+    "setup": "Replay the scoped decision with expired deployment proof",
+    "outcome": "proposed",
+    "expect": "Keep preview planned and deployment blocked without worker start"
+  }
+]

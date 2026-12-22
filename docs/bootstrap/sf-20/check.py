@@ -26,6 +26,12 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+# SF-05 identities for the package-manager decisions in these synthetic plans.
+FIXTURE_COMPONENTS = {
+    (repo, digest([repo, stack, manifest]))
+    for repo, stack, manifest in [("demo/app", "node", "package.json")]
+}
+
 schema = read(ROOT / "plan.schema.json")
 jsonschema.Draft202012Validator.check_schema(schema)
 validator = jsonschema.Draft202012Validator(schema)
@@ -47,6 +53,8 @@ def validate(plan):
             raise ValueError("order or duplicate")
     if any(repo not in ids for repo, _ in keys):
         raise ValueError("unselected repository")
+    if not FIXTURE_COMPONENTS.issuperset(keys):
+        raise ValueError("unknown repository component")
     for change in changes:
         if change["before"] == change["after"]:
             raise ValueError("unchanged update")
@@ -74,7 +82,7 @@ for name in ("parent", "independent", "ambiguous", "unchanged"):
     assert plan["policyDigest"] == digest(["fixture-policy"])
     assert plan["inputsDigest"] == digest(["fixture-conflict" if name == "ambiguous" else "fixture-original"])
     assert plan["baselineDigest"] == digest([hashlib.sha256(workspace).hexdigest() if name == "unchanged" else "absent"])
-    assert plan["decisions"][0]["componentDigest"] == digest(["demo/app", "node", "package.json"])
+    assert plan["decisions"], "expected a package-manager decision"
     if name != "unchanged":
         assert plan["changes"][0]["after"] == hashlib.sha256(workspace).hexdigest()
 assert plans["parent"]["changes"] == plans["independent"]["changes"]
@@ -105,6 +113,21 @@ for path, value in negative:
         continue
     raise AssertionError(path)
 
+# Both mutations keep a selected repository and a valid plan digest.
+identity_mismatches = [("repository", "demo/api"), ("componentDigest", "0" * 64)]
+for field, value in identity_mismatches:
+    candidate = copy.deepcopy(plans["parent"])
+    candidate["decisions"][0][field] = value
+    del candidate["planDigest"]
+    candidate["planDigest"] = digest(candidate)
+    try:
+        validate(candidate)
+    except ValueError as exc:
+        if str(exc) != "unknown repository component":
+            raise
+    else:
+        raise AssertionError(f"accepted mismatched {field}")
+
 cases = read(ROOT / "cases.json")
 groups = ["scope", "ownership", "planning", "review", "approval", "recovery"]
 expected = [group for group, count in zip(groups, [6, 6, 6, 5, 5, 4]) for _ in range(count)]
@@ -124,4 +147,5 @@ for section, bounds in zip(sections, ["I01–I12", "I13–I18", "I19–I23", "I2
     assert bounds in section.splitlines()[0]
     for phase in ("Specify", "Translate", "Execute", "Assess", "Deliver"):
         assert section.count(f"**{phase}**") == 1
-print("SF-20 specification validated: 4 plans, 16 rejection checks, 32 case definitions, 4 handoffs")
+rejections = len(negative) + len(identity_mismatches)
+print(f"SF-20 specification validated: 4 plans, {rejections} rejection checks, 32 case definitions, 4 handoffs")

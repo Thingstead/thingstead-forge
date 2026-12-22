@@ -41,6 +41,7 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D35](D35-reconciliation.md) | Proposed | Evidence-based workspace reconciliation |
 | [D36](D36-qualification.md) | Proposed | Independent workspace qualification and portable acceptance evidence |
 | [D37](D37-self-adoption.md) | Proposed | Public self-adoption and reproducible factory bootstrap |
+| [D38](D38-go-boundaries.md) | Proposed | M1.5 Go application architecture and capability boundaries |
 
 ## Still open
 

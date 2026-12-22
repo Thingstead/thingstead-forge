@@ -47,6 +47,39 @@ All clients operate on stable workspace and initiative IDs. A conversational cli
 
 One workspace has one active authority for writes. A connected laptop caches authorized views. It can draft an offline proposal, then submit it against the last seen revision. A conflict requires reconciliation. Offline actions cannot grant shared approvals or publish on behalf of the organization.
 
+## Automatic workspace configuration
+
+[M1.5](bootstrap/M1.5.md) adds a planning step before any work runs.
+Havn scopes the inputs and owns the workspace destination. Fjord proposes
+components and evidenced relationships. Rune resolves practices against
+reviewed policy. A readiness check explains eligible workers independently
+of model selection. The CLI and future conversational clients show the same
+plan and reasons. Edda preserves reviewed rationale where requested.
+
+```mermaid
+flowchart LR
+  Roots[Selected roots] --> Facts[Bounded observations]
+  Facts --> Proposal[Catalog and practice proposals]
+  Policy[Reviewed profiles and constraints] --> Proposal
+  Proposal --> Plan[Diff and readiness]
+  Plan --> Review{Human review}
+  Review -->|revise| Proposal
+  Review -->|decline| Stop[Leave files unchanged]
+  Review -->|approve| Check{Baseline current?}
+  Check -->|no| PlanAgain[Recompute and review]
+  Check -->|yes| Apply[Write owned workspace files]
+  Apply --> Verify[Verify and record baseline]
+  Verify -->|new evidence| Facts
+```
+
+A single coordinator owns the write. Bind approval to the exact selected
+identities, source evidence, destination baseline, policy, versions and
+proposed bytes. Revalidate each before writing. Rebinding a workspace can
+reproduce the same logical plan while requiring fresh authorization.
+An accepted configuration grants no ability to run a task or provision a
+resource. The [configuration rules](factory-spec/README.md#resolution-rules)
+and [single-coordinator decision](decisions/D06-execution.md) still apply.
+
 ## Domain and planning
 
 Workspace membership and graph relationships are separate. A product can span repositories, an application can have multiple targets, and several products can consume one library. A component points to its source root and revision. Typed relationships reference APIs, dependencies, resources, distribution, design, ownership, policies and deployments. Preserve provenance and validity time. Filter before traversal or aggregation.

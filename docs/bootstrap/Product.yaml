@@ -7,6 +7,7 @@ spec:
   vision: Help people deliver software across repositories while retaining control of decisions.
   objectives:
   - Recover a trustworthy explanation without an agent session.
+  - Configure an existing workspace without surrendering control of its repositories.
   components:
   - havn
   - fjord
@@ -14,3 +15,4 @@ spec:
   - edda
   roadmap:
   - understand-and-recover
+  - configure-your-factory

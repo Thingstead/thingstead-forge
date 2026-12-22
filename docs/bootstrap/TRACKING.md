@@ -24,3 +24,10 @@ A future GitHub adapter can read issues by stable external ID, preview changes a
 ## M1 coverage
 
 The initial import contained 16 issues, four parent links and fourteen blocker relationships. Fifteen issues entered M1. [SF-10](https://github.com/Thingstead/thingstead-forge/issues/10) remained outside M1 for the Keel experiment ahead of M2. SF-13 and SF-14 cover the web experience.
+
+## M1.5 coverage
+
+[Configure Your Factory](M1.5.md) has its own [milestone](https://github.com/Thingstead/thingstead-forge/milestone/2).
+Find SF-20 through SF-31 on the same project by filtering for
+`milestone:"M1.5 — Configure Your Factory"`. Track prerequisites with native
+blockers. The original M1 seed and its preview remain historical fixtures.

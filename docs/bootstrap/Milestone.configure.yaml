@@ -1,0 +1,14 @@
+apiVersion: factory/v1alpha1
+kind: Milestone
+metadata:
+  name: configure-your-factory
+  version: 0.1.0
+spec:
+  objective: Adopt Forge in an existing workspace through an offline, reviewable configuration plan.
+  acceptance:
+  - Explain observed, configured and effective practices for mixed repositories.
+  - Preview without writes and apply only a reviewed workspace diff.
+  - Repeat without changes, relocate, reconcile new evidence and roll back safely.
+  - Reproduce onboarding on Forge itself with existing project and design files intact.
+  initiatives:
+  - configure-workspace

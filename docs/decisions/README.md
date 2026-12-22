@@ -30,6 +30,9 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D24](D24-macos-qualification.md) | Accepted for specification | macOS ARM64 standalone qualification |
 | [D25](D25-approval-store.md) | Proposed | Protected approval store and individual and organization release policies |
 | [D26](D26-workspace-adoption.md) | Proposed | Reviewable workspace adoption in separate and parent directories |
+| [D27](D27-passive-discovery.md) | Proposed | Bounded discovery for mixed repositories |
+| [D28](D28-resolution.md) | Proposed | Deterministic configuration resolution with provenance |
+| [D29](D29-readiness.md) | Proposed | Portable execution readiness |
 
 ## Still open
 

@@ -1,0 +1,48 @@
+{
+  "version": "internal/1",
+  "kind": "Readiness",
+  "findings": [
+    {
+      "workload": "deploy",
+      "worker": "remote",
+      "required": [
+        "isolation"
+      ],
+      "advertised": [
+        "isolation"
+      ],
+      "available": true,
+      "verified": [],
+      "missing": [
+        "isolation"
+      ],
+      "denied": [],
+      "eligible": false,
+      "reasons": [
+        "expired"
+      ]
+    },
+    {
+      "workload": "preview",
+      "worker": "local",
+      "required": [
+        "read"
+      ],
+      "advertised": [
+        "read"
+      ],
+      "available": true,
+      "verified": [
+        "read"
+      ],
+      "missing": [],
+      "denied": [],
+      "eligible": true,
+      "reasons": [
+        "verified"
+      ]
+    }
+  ],
+  "local": "ready",
+  "deployment": "blocked"
+}

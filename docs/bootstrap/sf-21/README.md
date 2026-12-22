@@ -1,0 +1,51 @@
+# SF-21 · Passive discovery
+
+[Issue #74](https://github.com/Thingstead/thingstead-forge/issues/74) ·
+[D27](../../decisions/D27-passive-discovery.md) · [Cases](cases.json) ·
+[Handoffs](handoff.md) · [Dependency review](dependencies.md)
+
+## Boundary
+
+Use [D26 ownership](../sf-20/ownership.md) and [SF-05 limits](../sf-05/README.md).
+Havn supplies explicit IDs and verified handles. Keep parent and independent
+layouts identical to readers. No parent listing or inference from a sibling.
+Validate identity at open time. Apply the SF-20 checkout .tforge exclusion
+and exact workspace marker check only to onboarding. A selected link, alias,
+escape or unenforceable boundary stops all planning with exit 3. Invalid
+syntax returns 2. Exhaustion discards that root’s partial inventory and
+prevents an actionable plan with exit 4. Preserve unaffected root diagnostics.
+
+## Reader interface
+
+A built-in reader receives bounded immutable bytes or a presence marker
+with a logical ID and relative path. It returns facts and safe diagnostic
+codes only. The coordinator controls enumeration, total budgets, ordering
+and deduplication. No reader opens another file, imports plugins, executes
+code, follows a URL, acquires a module or sees ambient credentials.
+Malformed recognized inputs produce incomplete evidence for the affected
+scope. Unsupported optional hints remain explicit diagnostics. An unsupported
+required fact cannot silently become absence. Never include source snippets.
+
+| Input | Interpretation |
+| --- | --- |
+| Node and .NET | Preserve D17 evidence, same-directory lock ownership and multiple test observations. Do not evaluate scripts or MSBuild. |
+| go.mod | One component per valid file, including nested modules. Require a module declaration. Record separate literal go minimum and toolchain preference when present. Never resolve replace paths. |
+| go.work | Record a workspace hint only. No implicit member selection, ownership transfer or access through use or replace. |
+| go.sum | Presence only. Do not claim successful dependency verification. |
+| mise.toml and .mise.toml | Report literal supported tool versions and their directory scope. Retain competing hints. Ignore tasks, environment, includes and dynamic values with safe diagnostics. |
+
+Start with literal numeric dotted strings for go and node under tools.
+Do not coerce booleans, arrays, template syntax or aliases. A preference
+at a parent scope is no proof that every child uses it. Compare candidate
+hints only inside a selected root. Preserve native declarations independently.
+
+## Integration
+
+See the [shared workspace](../m15-shared/README.md) and [expected inventory](../m15-shared/inventory.json).
+Use the repository, stack and relative manifest tuple. Digest content and
+retain presence-only markers distinctly. Do not infer a distribution edge,
+choose a manager or check installed tools. SF-22 and SF-23 own inference
+and catalog generation. SF-24 may use the pinned inventory in parallel.
+Never add Go to the existing SF-05 closed result enum without public review.
+The Forge baseline contains six go.mod files. Reproduce that topology with
+synthetic data first. SF-31 owns the actual clean checkout exercise.

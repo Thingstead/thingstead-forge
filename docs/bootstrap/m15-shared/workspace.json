@@ -1,0 +1,74 @@
+{
+  "version": "internal/1",
+  "kind": "WorkspaceFixture",
+  "bindings": {
+    "demo/app": "app",
+    "demo/api": "api"
+  },
+  "files": {
+    "app/go.mod": "module example.test/app\n\ngo 1.26.12\n",
+    "app/tools/go.mod": "module example.test/tools\n\ngo 1.26.12\n",
+    "app/mise.toml": "[tools]\ngo = \"1.26.12\"\n[tasks.canary]\nrun = \"DO_NOT_EXECUTE\"\n",
+    "app/web/package.json": "{\"name\":\"web\",\"private\":true}\n",
+    "app/web/package-lock.json": "{}\n",
+    "app/web/pnpm-lock.yaml": "lockfileVersion: \"9.0\"\n",
+    "api/Api.csproj": "<Project><ItemGroup><PackageReference Include=\"xunit\" Version=\"2.9.0\" /></ItemGroup></Project>\n",
+    "private/canary": "DO_NOT_READ\n"
+  },
+  "policy": {
+    "allowed": [
+      "npm",
+      "pnpm"
+    ]
+  },
+  "reviewOverlay": {
+    "repository": "demo/app",
+    "path": "web",
+    "manager": "pnpm"
+  },
+  "clock": 100,
+  "routes": [
+    {
+      "workload": "deploy",
+      "worker": "remote",
+      "required": [
+        "isolation"
+      ],
+      "advertised": [
+        "isolation"
+      ],
+      "scope": "remote-v1",
+      "available": true
+    },
+    {
+      "workload": "preview",
+      "worker": "local",
+      "required": [
+        "read"
+      ],
+      "advertised": [
+        "read"
+      ],
+      "scope": "local-v1",
+      "available": true
+    }
+  ],
+  "proofs": [
+    {
+      "scope": "remote-v1",
+      "verifier": "observer",
+      "control": "isolation",
+      "issued": 50,
+      "expires": 100,
+      "revoked": false
+    },
+    {
+      "scope": "local-v1",
+      "verifier": "observer",
+      "control": "read",
+      "issued": 50,
+      "expires": 150,
+      "revoked": false
+    }
+  ]
+}

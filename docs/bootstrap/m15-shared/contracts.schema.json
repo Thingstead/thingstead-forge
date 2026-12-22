@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "relative": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
+    },
+    "workspace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "bindings",
+        "files",
+        "policy",
+        "reviewOverlay",
+        "clock",
+        "routes",
+        "proofs"
+      ],
+      "properties": {
+        "version": {
+          "const": "internal/1"
+        },
+        "kind": {
+          "const": "WorkspaceFixture"
+        },
+        "bindings": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "demo/app",
+            "demo/api"
+          ],
+          "properties": {
+            "demo/app": {
+              "$ref": "#/$defs/relative"
+            },
+            "demo/api": {
+              "$ref": "#/$defs/relative"
+            }
+          }
+        },
+        "files": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/relative"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowed"
+          ],
+          "properties": {
+            "allowed": {
+              "$ref": "#/$defs/tokens"
+            }
+          }
+        },
+        "reviewOverlay": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "path",
+            "manager"
+          ],
+          "properties": {
+            "repository": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "$ref": "#/$defs/relative"
+            },
+            "manager": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "clock": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workload",
+              "worker",
+              "required",
+              "advertised",
+              "available",
+              "scope"
+            ],
+            "properties": {
+              "workload": {
+                "type": "string",
+                "minLength": 1
+              },
+              "worker": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "$ref": "#/$defs/tokens"
+              },
+              "advertised": {
+                "$ref": "#/$defs/tokens"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "proofs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scope",
+              "verifier",
+              "control",
+              "issued",
+              "expires",
+              "revoked"
+            ],
+            "properties": {
+              "scope": {
+                "type": "string",
+                "minLength": 1
+              },
+              "verifier": {
+                "type": "string",
+                "minLength": 1
+              },
+              "control": {
+                "type": "string",
+                "minLength": 1
+              },
+              "issued": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "expires": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "revoked": {
+                "type": "boolean"
+              }
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "components",
+        "hints",
+        "diagnostics"
+      ],
+      "properties": {
+        "version": {
+          "const": "internal/1"
+        },
+        "kind": {
+          "const": "Inventory"
+        },
+        "components": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "repository",
+              "stack",
+              "path",
+              "values",
+              "sources"
+            ],
+            "properties": {
+              "repository": {
+                "type": "string",
+                "minLength": 1
+              },
+              "stack": {
+                "enum": [
+                  "node",
+                  "dotnet",
+                  "go"
+                ]
+              },
+              "path": {
+                "$ref": "#/$defs/relative"
+              },
+              "values": {
+                "$ref": "#/$defs/tokens"
+              },
+              "sources": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "digest"
+                  ],
+                  "properties": {
+                    "path": {
+                      "$ref": "#/$defs/relative"
+                    },
+                    "digest": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/hash"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "repository",
+              "path",
+              "digest",
+              "tool",
+              "value"
+            ],
+            "properties": {
+              "repository": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "$ref": "#/$defs/relative"
+              },
+              "digest": {
+                "$ref": "#/$defs/hash"
+              },
+              "tool": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "diagnostics": {
+          "$ref": "#/$defs/tokens"
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "policyDigest",
+        "decisions"
+      ],
+      "properties": {
+        "version": {
+          "const": "internal/1"
+        },
+        "kind": {
+          "const": "Resolution"
+        },
+        "policyDigest": {
+          "$ref": "#/$defs/hash"
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "component",
+              "practice",
+              "observed",
+              "configured",
+              "effective",
+              "conflict",
+              "reason",
+              "rules"
+            ],
+            "properties": {
+              "component": {
+                "$ref": "#/$defs/hash"
+              },
+              "practice": {
+                "enum": [
+                  "manager",
+                  "tests"
+                ]
+              },
+              "observed": {
+                "$ref": "#/$defs/tokens"
+              },
+              "configured": {
+                "$ref": "#/$defs/tokens"
+              },
+              "effective": {
+                "$ref": "#/$defs/tokens"
+              },
+              "conflict": {
+                "type": "boolean"
+              },
+              "reason": {
+                "enum": [
+                  "observed",
+                  "ambiguous",
+                  "override",
+                  "blocked",
+                  "unknown",
+                  "default"
+                ]
+              },
+              "rules": {
+                "$ref": "#/$defs/tokens"
+              }
+            }
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "kind",
+        "findings",
+        "local",
+        "deployment"
+      ],
+      "properties": {
+        "version": {
+          "const": "internal/1"
+        },
+        "kind": {
+          "const": "Readiness"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workload",
+              "worker",
+              "required",
+              "advertised",
+              "available",
+              "verified",
+              "missing",
+              "denied",
+              "eligible",
+              "reasons"
+            ],
+            "properties": {
+              "workload": {
+                "type": "string",
+                "minLength": 1
+              },
+              "worker": {
+                "type": "string",
+                "minLength": 1
+              },
+              "required": {
+                "$ref": "#/$defs/tokens"
+              },
+              "advertised": {
+                "$ref": "#/$defs/tokens"
+              },
+              "available": {
+                "type": "boolean"
+              },
+              "verified": {
+                "$ref": "#/$defs/tokens"
+              },
+              "missing": {
+                "$ref": "#/$defs/tokens"
+              },
+              "denied": {
+                "$ref": "#/$defs/tokens"
+              },
+              "eligible": {
+                "type": "boolean"
+              },
+              "reasons": {
+                "$ref": "#/$defs/tokens"
+              }
+            }
+          },
+          "uniqueItems": true
+        },
+        "local": {
+          "enum": [
+            "ready",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "deployment": {
+          "enum": [
+            "blocked",
+            "unknown"
+          ]
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/workspace"
+    },
+    {
+      "$ref": "#/$defs/inventory"
+    },
+    {
+      "$ref": "#/$defs/resolution"
+    },
+    {
+      "$ref": "#/$defs/readiness"
+    }
+  ]
+}

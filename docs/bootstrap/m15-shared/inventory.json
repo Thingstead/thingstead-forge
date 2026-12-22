@@ -1,0 +1,84 @@
+{
+  "version": "internal/1",
+  "kind": "Inventory",
+  "components": [
+    {
+      "repository": "demo/api",
+      "stack": "dotnet",
+      "path": "Api.csproj",
+      "values": [
+        "nuget",
+        "xunit"
+      ],
+      "sources": [
+        {
+          "path": "Api.csproj",
+          "digest": "05b409dc966b887a059925bd76676402a896652eb29805dbda15dd1409ebbe0c"
+        }
+      ]
+    },
+    {
+      "repository": "demo/app",
+      "stack": "go",
+      "path": "go.mod",
+      "values": [
+        "1.26.12"
+      ],
+      "sources": [
+        {
+          "path": "go.mod",
+          "digest": "a5851d443d115555eddbd679f8692a62b9413b0817fdb64946ffa8f3acaf18d2"
+        }
+      ]
+    },
+    {
+      "repository": "demo/app",
+      "stack": "go",
+      "path": "tools/go.mod",
+      "values": [
+        "1.26.12"
+      ],
+      "sources": [
+        {
+          "path": "tools/go.mod",
+          "digest": "45c95f7a6fc380b606bd10d40956dbb3f2a8e1ae0c8936e4d10db9ead0cdf97d"
+        }
+      ]
+    },
+    {
+      "repository": "demo/app",
+      "stack": "node",
+      "path": "web/package.json",
+      "values": [
+        "npm",
+        "pnpm"
+      ],
+      "sources": [
+        {
+          "path": "web/package.json",
+          "digest": "b054978a69e8641fdaac884018fdc00ad2548d588e92dc37caf205573dbbb063"
+        },
+        {
+          "path": "web/package-lock.json",
+          "digest": null
+        },
+        {
+          "path": "web/pnpm-lock.yaml",
+          "digest": null
+        }
+      ]
+    }
+  ],
+  "hints": [
+    {
+      "repository": "demo/app",
+      "path": "mise.toml",
+      "digest": "dc4c8e484189e0d64952f25a669f7f65938aecb1606d192848c982ace7de0f45",
+      "tool": "go",
+      "value": "1.26.12"
+    }
+  ],
+  "diagnostics": [
+    "task-ignored"
+  ]
+}

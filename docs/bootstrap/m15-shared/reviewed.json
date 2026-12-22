@@ -1,0 +1,55 @@
+{
+  "version": "internal/1",
+  "kind": "Resolution",
+  "policyDigest": "730389c856ed372a05a86aa7d681dcf670648f6df53f57615516d1d4f98bed98",
+  "decisions": [
+    {
+      "component": "2648cf654deebf382a26ada5d12c07233b817325d1f5852bd5e9c094a25b273c",
+      "practice": "manager",
+      "observed": [
+        "nuget"
+      ],
+      "configured": [],
+      "effective": [
+        "nuget"
+      ],
+      "conflict": false,
+      "reason": "observed",
+      "rules": []
+    },
+    {
+      "component": "2648cf654deebf382a26ada5d12c07233b817325d1f5852bd5e9c094a25b273c",
+      "practice": "tests",
+      "observed": [
+        "xunit"
+      ],
+      "configured": [],
+      "effective": [
+        "xunit"
+      ],
+      "conflict": false,
+      "reason": "observed",
+      "rules": []
+    },
+    {
+      "component": "05e944ce24ce6141b30a624c4853808093f8657068c2dbc13020e7a09db98435",
+      "practice": "manager",
+      "observed": [
+        "npm",
+        "pnpm"
+      ],
+      "configured": [
+        "pnpm"
+      ],
+      "effective": [
+        "pnpm"
+      ],
+      "conflict": true,
+      "reason": "override",
+      "rules": [
+        "730389c856ed372a05a86aa7d681dcf670648f6df53f57615516d1d4f98bed98#/allowed",
+        "bf277db0852c981172a8713b07d1f9c49e00f3f54c3c13a3b28276423d9aeff8#/manager"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "SF-24-01",
+    "increment": "24A",
+    "setup": "Resolve a valid local base plus derived profile",
+    "outcome": "resolved",
+    "expect": "Retain both verified pins and parent-first expansion"
+  },
+  {
+    "id": "SF-24-02",
+    "increment": "24A",
+    "setup": "Remove the base from the trusted reference set",
+    "outcome": "invalid",
+    "expect": "Refuse the graph without any registry lookup"
+  },
+  {
+    "id": "SF-24-03",
+    "increment": "24A",
+    "setup": "Replace the base bytes after locking",
+    "outcome": "invalid",
+    "expect": "Reject digest mismatch before any choice"
+  },
+  {
+    "id": "SF-24-04",
+    "increment": "24A",
+    "setup": "Create a self-reference",
+    "outcome": "invalid",
+    "expect": "Report a bounded cycle"
+  },
+  {
+    "id": "SF-24-05",
+    "increment": "24A",
+    "setup": "Create a three-profile cycle",
+    "outcome": "invalid",
+    "expect": "Reject transitive cycle independently of declaration order"
+  },
+  {
+    "id": "SF-24-06",
+    "increment": "24A",
+    "setup": "Supply duplicate profile keys",
+    "outcome": "invalid",
+    "expect": "Reject before decoder precedence can choose a value"
+  },
+  {
+    "id": "SF-24-07",
+    "increment": "24A",
+    "setup": "Use a future profile version",
+    "outcome": "invalid",
+    "expect": "Refuse unsupported version without automatic conversion"
+  },
+  {
+    "id": "SF-24-08",
+    "increment": "24A",
+    "setup": "Add an unknown field to a practice",
+    "outcome": "invalid",
+    "expect": "Reject the unsupported input"
+  },
+  {
+    "id": "SF-24-09",
+    "increment": "24A",
+    "setup": "Place an otherwise valid trusted profile inside app",
+    "outcome": "invalid",
+    "expect": "Refuse untrusted checkout profile loading"
+  },
+  {
+    "id": "SF-24-10",
+    "increment": "24A",
+    "setup": "Use a traversal segment in an override",
+    "outcome": "invalid",
+    "expect": "Reject the path before component selection"
+  },
+  {
+    "id": "SF-24-11",
+    "increment": "24B",
+    "setup": "Apply npm and pnpm policy with a second pnpm-only restriction and no evidence and a pnpm default",
+    "outcome": "resolved",
+    "expect": "Intersection leaves only the permitted pnpm choice"
+  },
+  {
+    "id": "SF-24-12",
+    "increment": "24B",
+    "setup": "Combine disjoint mandatory sets",
+    "outcome": "blocked",
+    "expect": "Empty intersection produces no effective value"
+  },
+  {
+    "id": "SF-24-13",
+    "increment": "24B",
+    "setup": "Apply an explicit empty mandatory allowlist",
+    "outcome": "blocked",
+    "expect": "Distinguish denial from absence of a restriction"
+  },
+  {
+    "id": "SF-24-14",
+    "increment": "24B",
+    "setup": "Remove all mandatory allowlists and retain only npm evidence",
+    "outcome": "resolved",
+    "expect": "Select npm without synthesizing constraints"
+  },
+  {
+    "id": "SF-24-15",
+    "increment": "24B",
+    "setup": "Set exact and wildcard defaults at the same scope with no evidence",
+    "outcome": "resolved",
+    "expect": "Choose the exact directory rule"
+  },
+  {
+    "id": "SF-24-16",
+    "increment": "24B",
+    "setup": "Use two disagreeing equal-rank defaults with no evidence",
+    "outcome": "ambiguous",
+    "expect": "Select neither candidate"
+  },
+  {
+    "id": "SF-24-17",
+    "increment": "24B",
+    "setup": "Supply identical equal-rank preferences",
+    "outcome": "resolved",
+    "expect": "Coalesce the choice and preserve both sources"
+  },
+  {
+    "id": "SF-24-18",
+    "increment": "24B",
+    "setup": "Set different defaults at all six scopes with no evidence",
+    "outcome": "resolved",
+    "expect": "Use the permitted initiative preference"
+  },
+  {
+    "id": "SF-24-19",
+    "increment": "24B",
+    "setup": "Set an initiative override forbidden by organization policy",
+    "outcome": "blocked",
+    "expect": "No lower-scope preference bypasses the restriction"
+  },
+  {
+    "id": "SF-24-20",
+    "increment": "24B",
+    "setup": "Override an inherited default explicitly at the same specificity",
+    "outcome": "resolved",
+    "expect": "Choose the derived default for the evidence-free component"
+  },
+  {
+    "id": "SF-24-21",
+    "increment": "24C",
+    "setup": "Use both web locks with no selection",
+    "outcome": "ambiguous",
+    "expect": "Match unresolved.json and retain conflict"
+  },
+  {
+    "id": "SF-24-22",
+    "increment": "24C",
+    "setup": "Apply reviewOverlay for demo/app web",
+    "outcome": "resolved",
+    "expect": "Match reviewed.json with conflict still true"
+  },
+  {
+    "id": "SF-24-23",
+    "increment": "24C",
+    "setup": "Add a web-old sibling with only npm evidence",
+    "outcome": "resolved",
+    "expect": "Keep npm in web-old despite the exact web override"
+  },
+  {
+    "id": "SF-24-24",
+    "increment": "24C",
+    "setup": "Target one directory containing two equally applicable projects",
+    "outcome": "ambiguous",
+    "expect": "Avoid applying the choice to either project"
+  },
+  {
+    "id": "SF-24-25",
+    "increment": "24C",
+    "setup": "Supply a matching literal declaration and one lock",
+    "outcome": "resolved",
+    "expect": "Select one manager with both evidence sources"
+  },
+  {
+    "id": "SF-24-26",
+    "increment": "24C",
+    "setup": "Supply a declaration contradicting the sole lock",
+    "outcome": "ambiguous",
+    "expect": "Expose both without a default tie break"
+  },
+  {
+    "id": "SF-24-27",
+    "increment": "24C",
+    "setup": "Add NUnit beside xUnit in the same .NET test project",
+    "outcome": "resolved",
+    "expect": "Preserve both compatible framework observations"
+  },
+  {
+    "id": "SF-24-28",
+    "increment": "24C",
+    "setup": "Supply allowed test names without observed tests or a default",
+    "outcome": "unknown",
+    "expect": "Do not infer any selected test"
+  },
+  {
+    "id": "SF-24-29",
+    "increment": "24C",
+    "setup": "Replace the selected test override with an empty test list",
+    "outcome": "resolved",
+    "expect": "Retain observed xunit independently of manager resolution"
+  },
+  {
+    "id": "SF-24-30",
+    "increment": "24C",
+    "setup": "Declare an unsupported manager alongside a default",
+    "outcome": "unknown",
+    "expect": "Suppress default and mark required input incomplete"
+  },
+  {
+    "id": "SF-24-31",
+    "increment": "24D",
+    "setup": "Permute unordered rules in a canonical input snapshot",
+    "outcome": "resolved",
+    "expect": "Preserve effective values and semantic order independent of input enumeration"
+  },
+  {
+    "id": "SF-24-32",
+    "increment": "24D",
+    "setup": "Change only a reviewed policy pin",
+    "outcome": "resolved",
+    "expect": "Invalidate prior review while retaining permitted values"
+  },
+  {
+    "id": "SF-24-33",
+    "increment": "24D",
+    "setup": "Remove the exact web override after resolving",
+    "outcome": "ambiguous",
+    "expect": "Recover the original conflict and evidence"
+  },
+  {
+    "id": "SF-24-34",
+    "increment": "24D",
+    "setup": "Rebind an unchanged workspace at a different location",
+    "outcome": "resolved",
+    "expect": "Keep effective choices and portable digests stable with reviewed inputs"
+  },
+  {
+    "id": "SF-24-35",
+    "increment": "24D",
+    "setup": "Apply a restriction forbidding the selected pnpm",
+    "outcome": "blocked",
+    "expect": "Preserve observations and expose the denying rule pointer"
+  },
+  {
+    "id": "SF-24-36",
+    "increment": "24D",
+    "setup": "Use two logical repositories with the same web directory",
+    "outcome": "resolved",
+    "expect": "Scope override by repository and leave unrelated sibling choice intact"
+  },
+  {
+    "id": "SF-24-37",
+    "increment": "24D",
+    "setup": "Alter an evidence digest without changing observations",
+    "outcome": "resolved",
+    "expect": "Change input pin and invalidate the prior plan"
+  },
+  {
+    "id": "SF-24-38",
+    "increment": "24D",
+    "setup": "Project a resolved web manager into AdoptionPlan",
+    "outcome": "resolved",
+    "expect": "Emit a singleton effective value and preserve the richer local trace"
+  },
+  {
+    "id": "SF-24-39",
+    "increment": "24D",
+    "setup": "Project the original web conflict",
+    "outcome": "ambiguous",
+    "expect": "Emit null effective manager with conflict reason and exit 5"
+  },
+  {
+    "id": "SF-24-40",
+    "increment": "24D",
+    "setup": "Attempt to project a stale component reference",
+    "outcome": "invalid",
+    "expect": "Refuse unknown tuple digest before adoption"
+  }
+]

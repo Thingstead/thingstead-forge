@@ -1,0 +1,74 @@
+# SF-24 · Rune resolution
+
+[Issue #77](https://github.com/Thingstead/thingstead-forge/issues/77) ·
+[D28](../../decisions/D28-resolution.md) · [Cases](cases.json) ·
+[Handoffs](handoff.md) · [Shared vectors](../m15-shared/README.md)
+
+## Inputs and ordering
+
+Resolve a supplied inventory against reviewed local configuration only.
+Apply [factory resolution](../../factory-spec/README.md#resolution-rules)
+and [D17 practice rules](../sf-05/README.md). Use the trusted profile size
+and source restrictions of SF-05. Never load profiles discovered in checkouts.
+Validate all referenced documents and digest pins before resolution. Expand
+pinned inheritance base first. Reject cycles, missing references, unexpected
+versions, unsupported patterns and duplicate keys. No registry resolution.
+Preserve the self-contained SF-05 JSON input contract.
+
+For each component tuple and practice, gather applicable rules. Intersect
+every mandatory allowlist regardless of preference. An absent restriction
+is neutral. An empty intersection blocks. A forbidden explicit choice blocks
+without substitution. A supported list alone does not require all tools.
+
+1. Match reviewed overrides by exact repository and directory. Multiple
+   matching projects need disambiguation. No prefix or cross-stack inference.
+2. For competing preferences use increasing scope from factory, organization,
+   workspace, blueprint, repository to initiative. Within a scope prefer exact
+   directory over `**` and an explicit derived value over the inherited default
+   at equal specificity. Coalesce identical candidates. Different winners
+   at the same rank are ambiguous. Never break a tie by filename or order.
+3. For managers use a permitted exact override first, then compatible
+   declarations and observations. Distinct names require a decision even
+   when one is a default. For tests preserve multiple compatible observations.
+   Empty override test lists select nothing explicitly. Preserve every
+   observed source even after resolution.
+4. Use defaults only for absent evidence. Unknown or unsupported explicit
+   inputs stay visible. Never infer an installed version or invoke a task.
+
+## Case defaults
+
+For graph tests start from a valid pinned base and a reviewed derived
+profile. For preference tests use one component with no evidence unless
+specified. For component and integration tests start with the shared pair
+of resolutions. Apply the overlay for resolved cases and omit it for the
+initial conflict. The example policy applies to Node managers alone. The
+policy digest and the review overlay digest identify separate documents.
+Rule references use the document digest followed by a JSON Pointer fragment.
+
+## Output and projection
+
+Return observed values, matching configured candidates, effective values,
+conflict, reason and source references per practice. Each evidence reference
+resolves through the inventory. Each rule reference binds a pinned document
+digest and pointer. Keep reasons for shadowed and denied choices. Hash
+canonical input values and policy separately. Changes in policy invalidate
+review even if a selection survives. Normalize unordered collections before
+hashing. Preserve meaningful ordered lists. Never include local paths.
+
+| Internal state | Meaning |
+| --- | --- |
+| resolved | Use the explained effective values. An observed conflict can persist. |
+| ambiguous | Equally ranked candidates or competing manager evidence require review. |
+| blocked | A mandatory constraint prevents selection. |
+| unknown | Insufficient evidence. Only an optional unresolved practice may be omitted. |
+| invalid | Reject a malformed input graph before emitting decisions. |
+
+[Unresolved](../m15-shared/unresolved.json) and [reviewed](../m15-shared/reviewed.json)
+are focused manager and test projections. Resolve the two lockfiles by
+adding the reviewed scoped rule. Do not edit either lock. For SF-20 map
+ambiguous managers to conflict and blocked managers to restricted with
+null effective values. Project singleton choices to scalars and the selected
+override to configured. Omit optional unknowns and test lists from that
+envelope. Stop incomplete required input before plan construction. Never
+discard provenance from the local review. SF-25 supplies defaults and SF-27
+renders the decision. Neither may expand permission.

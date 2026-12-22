@@ -11,6 +11,8 @@ uv run --frozen python tools/preview.py
 
 The optional mise aliases are `mise run check` and `mise run preview`. These bootstrap checks work without Go, an agent account or a GitHub token.
 
+To repeat the documentation checks in a Git checkout, run `uv run --frozen python tools/check_docs.py`. It copies tracked files to a temporary directory, verifies that a broken Markdown link and an invalid workspace mode each fail validation, then reruns validation with both changes removed. Stage new documentation first so the copy includes it.
+
 Use a focused branch and a Conventional Commit PR title. Include the user effect, evidence, limitations and reversal instructions. Explain any changed contract and update the docs and examples with it. Link the issue if one exists.
 
 By signing off each commit with `git commit -s`, you certify the [Developer Certificate of Origin 1.1](https://developercertificate.org/). Only sign if you can make that certification. Check your Git author address before pushing. Contributors retain responsibility for agent-assisted work. Review the generated diff, verify redistribution rights and describe material assistance without sharing private prompts. Contributions use the [project license](LICENSE).

@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Thingstead Forge · Local-first software factory</title>
+    <meta
+      name="description"
+      content="Trace a release archive from Git Shelf to a Homebrew formula in a simulated workspace. Explore Thingstead Forge and the STEAD Method."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="https://thingstead.io/"
+        ><svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 96 96"
+          aria-hidden="true"
+        >
+          <g fill="#111">
+            <path d="M31 85 56 9h13L44 85z" />
+            <path
+              d="M9 38q13-15 30-8l17 7q13 5 29-9l-4 14q-13 13-29 7l-17-7q-12-5-30 11z"
+            />
+          </g>
+        </svg>
+        Thingstead</a
+      >
+      <nav aria-label="Forge">
+        <a href="#method">STEAD Method</a
+        ><a
+          href="https://github.com/Thingstead/thingstead-forge#try-the-project-preview-today"
+          >Quickstart</a
+        ><a href="https://github.com/Thingstead/thingstead-forge">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="intro">
+          <div class="mono muted">
+            forge.thingstead.io &nbsp;
+            <span class="gold"><i class="status"></i>In development</span>
+          </div>
+          <h1><img src="forge.svg" width="84" height="84" alt="" />Forge</h1>
+          <p class="lead">
+            See what a change touches before you hand it to an agent.
+          </p>
+        </div>
+        <div class="controls">
+          <noscript
+            >Enable JavaScript to try the simulated terminal and inspect the
+            buildings.</noscript
+          >
+          <div class="terminal">
+            <div class="bar">
+              <span>~/demo · simulation</span
+              ><button id="reset">Reset ↺</button>
+            </div>
+            <div
+              class="log"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            ></div>
+            <form class="prompt" aria-label="Demo terminal">
+              <span aria-hidden="true">$</span
+              ><input
+                aria-label="Simulated Thingstead Forge command"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="100"
+                placeholder="Try plan rename"
+              /><button type="submit">Run ↵</button>
+            </form>
+          </div>
+          <div class="shortcuts" role="group" aria-label="Run a demo command">
+            <button data-cmd="discover">Discover</button
+            ><button data-cmd="explain git-shelf">Explain</button
+            ><button data-cmd="plan rename">Plan rename</button
+            ><button data-cmd="verify">Verify</button
+            ><button data-cmd="help">Help</button>
+          </div>
+          <p class="hint mono">
+            Select a building or try Plan rename, then Verify. No shell access.
+          </p>
+        </div>
+        <figure>
+          <svg
+            role="group"
+            aria-label="An illustrative Git Shelf release connects to the Homebrew tap that distributes it."
+            viewBox="0 0 650 445"
+          >
+            <defs>
+              <radialGradient id="r">
+                <stop offset=".54" stop-color="white" />
+                <stop offset="1" stop-color="black" />
+              </radialGradient>
+              <mask id="fade">
+                <rect width="650" height="445" fill="url(#r)" />
+              </mask>
+              <pattern
+                id="grid"
+                width="60"
+                height="30"
+                patternUnits="userSpaceOnUse"
+                y="10"
+              >
+                <path
+                  d="M0 0L60 30M0 30L60 0"
+                  stroke="#423e39"
+                  stroke-width=".8"
+                />
+              </pattern>
+              <g id="base">
+                <path
+                  fill="var(--left, #49443f)"
+                  d="M0 52.5L-105 0v5l105 52.5Z"
+                />
+                <path
+                  fill="var(--right, #373433)"
+                  d="M0 52.5L105 0v5l-105 52.5Z"
+                />
+                <path
+                  fill="var(--top, #756c60)"
+                  d="M0 -52.5L105 0 0 52.5 -105 0Z"
+                />
+              </g>
+              <g id="floor">
+                <path
+                  fill="var(--left, #49443f)"
+                  d="M0 40.5L-81 0v10l81 40.5Z"
+                />
+                <path
+                  fill="var(--right, #373433)"
+                  d="M0 40.5L81 0v10l-81 40.5Z"
+                />
+                <path
+                  fill="var(--top, #756c60)"
+                  d="M0 -40.5L81 0 0 40.5 -81 0Z"
+                />
+              </g>
+              <g id="small">
+                <path
+                  fill="var(--left, #49443f)"
+                  d="M0 18.0L-36 0v7l36 18.0Z"
+                />
+                <path
+                  fill="var(--right, #373433)"
+                  d="M0 18.0L36 0v7l-36 18.0Z"
+                />
+                <path
+                  fill="var(--top, #756c60)"
+                  d="M0 -18.0L36 0 0 18.0 -36 0Z"
+                />
+              </g>
+            </defs>
+            <g mask="url(#fade)" aria-hidden="true">
+              <rect width="650" height="445" fill="url(#grid)" />
+              <g opacity=".38" stroke="#8d8276">
+                <use href="#small" x="265" y="141" />
+                <use href="#small" x="265" y="131" />
+                <use href="#small" x="445" y="171" />
+                <use href="#small" x="445" y="161" />
+                <use href="#small" x="445" y="151" />
+                <use href="#small" x="535" y="186" />
+                <use href="#small" x="115" y="216" />
+                <use href="#small" x="565" y="321" />
+                <use href="#small" x="565" y="311" />
+                <use href="#small" x="505" y="351" />
+                <use href="#small" x="115" y="366" />
+                <use href="#small" x="115" y="356" />
+                <use href="#small" x="205" y="411" />
+              </g>
+            </g>
+            <g id="route">
+              <polyline
+                points="205.0,280.0 325.0,340.0 445.0,280.0"
+                stroke="#edc986"
+                fill="none"
+                stroke-width="3"
+              />
+              <circle
+                cx="265"
+                cy="310"
+                r="5"
+                fill="#151616"
+                stroke="#edc986"
+                stroke-width="2"
+              />
+              <circle
+                cx="325"
+                cy="340"
+                r="5"
+                fill="#151616"
+                stroke="#edc986"
+                stroke-width="2"
+              />
+              <circle
+                cx="385"
+                cy="310"
+                r="5"
+                fill="#151616"
+                stroke="#edc986"
+                stroke-width="2"
+              />
+            </g>
+            <g
+              id="source"
+              role="button"
+              tabindex="0"
+              aria-label="Inspect git-shelf"
+              transform="translate(205,0)"
+              stroke="#8d8276"
+            >
+              <rect
+                x="-105"
+                y="55"
+                width="210"
+                height="278"
+                fill="transparent"
+                stroke="none"
+              />
+              <use href="#base" y="275" />
+              <use href="#floor" y="261" />
+              <use href="#floor" y="246" />
+              <use href="#floor" y="231" />
+              <use href="#floor" y="216" />
+              <use href="#floor" y="201" />
+              <use href="#floor" y="186" />
+              <use href="#floor" y="171" />
+              <use class="roof" href="#floor" y="156" />
+              <path d="M0 151v-61" stroke="#edc986" />
+              <circle cy="151" r="3" fill="#151616" stroke="none" />
+              <text y="79" stroke="none" text-anchor="middle">git-shelf/</text>
+            </g>
+            <g
+              id="consumer"
+              role="button"
+              tabindex="0"
+              aria-label="Inspect homebrew-tap"
+              transform="translate(445,0)"
+              stroke="#8d8276"
+            >
+              <rect
+                x="-105"
+                y="100"
+                width="210"
+                height="233"
+                fill="transparent"
+                stroke="none"
+              />
+              <use href="#base" y="275" />
+              <use href="#floor" y="261" />
+              <use href="#floor" y="246" />
+              <use href="#floor" y="231" />
+              <use href="#floor" y="216" />
+              <use class="roof" href="#floor" y="201" />
+              <path d="M0 196v-61" stroke="#edc986" />
+              <circle cy="196" r="3" fill="#151616" stroke="none" />
+              <text y="124" stroke="none" text-anchor="middle">
+                homebrew-tap/
+              </text>
+            </g>
+          </svg>
+          <figcaption class="mono"></figcaption>
+        </figure>
+      </section>
+      <section class="split">
+        <div>
+          <div class="mono gold">01 / Open source · Apache-2.0</div>
+          <h2>A software factory you can run yourself.</h2>
+        </div>
+        <div class="inspect">
+          <p class="result">
+            Thingstead Forge is designed to bring your repositories, engineering
+            practices and coding agents into one reviewable workflow. You choose
+            where a person needs to step in.
+          </p>
+          <p class="muted">
+            This simulation uses sample repositories. The source-built CLI can
+            already trace a release reference offline. Agent execution and
+            release controls are planned.
+          </p>
+        </div>
+      </section>
+      <section id="method">
+        <div class="mono gold">02 / The STEAD Method</div>
+        <h2>Where would you like to step in?</h2>
+        <div class="steps">
+          <article>
+            <h3>Specify</h3>
+            <p>Agree on what should still work after the rename.</p>
+          </article>
+          <article>
+            <h3>Translate</h3>
+            <p>Find consumers and review the update plan.</p>
+          </article>
+          <article>
+            <h3>Execute</h3>
+            <p>Prepare both changes in isolation.</p>
+          </article>
+          <article>
+            <h3>Assess</h3>
+            <p>Test the exact archive and formula together.</p>
+          </article>
+          <article>
+            <h3>Deliver</h3>
+            <p>Approve the release and confirm the install.</p>
+          </article>
+        </div>
+        <p class="links">
+          <a
+            href="https://github.com/Thingstead/thingstead-forge/blob/main/docs/METHOD.md"
+            >Read the STEAD Method ↗</a
+          ><a
+            href="https://github.com/Thingstead/thingstead-forge/blob/main/docs/bootstrap/M1.md"
+            >Explore the first milestone ↗</a
+          >
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>Thingstead Forge · Apache-2.0</span
+      ><a href="https://thingstead.io/projects/">↑ Projects directory</a>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "SF-21-01",
+    "increment": "21A",
+    "setup": "Use parent W with the two explicit bindings",
+    "outcome": "complete",
+    "expect": "Read only named routes and no parent listing or private canary"
+  },
+  {
+    "id": "SF-21-02",
+    "increment": "21A",
+    "setup": "Use disjoint W and reverse bindings",
+    "outcome": "complete",
+    "expect": "Match parent logical inventory with no sibling reads"
+  },
+  {
+    "id": "SF-21-03",
+    "increment": "21A",
+    "setup": "Select app and app/tools as separate roots",
+    "outcome": "unsafe",
+    "expect": "Reject overlap before reader dispatch"
+  },
+  {
+    "id": "SF-21-04",
+    "increment": "21A",
+    "setup": "Bind api twice under different IDs",
+    "outcome": "unsafe",
+    "expect": "Reject physical alias without leaking a host path"
+  },
+  {
+    "id": "SF-21-05",
+    "increment": "21A",
+    "setup": "Place W inside api",
+    "outcome": "unsafe",
+    "expect": "Deny ownership before any proposal"
+  },
+  {
+    "id": "SF-21-06",
+    "increment": "21A",
+    "setup": "Select a checkout inside W/.tforge",
+    "outcome": "unsafe",
+    "expect": "Reject output and input overlap"
+  },
+  {
+    "id": "SF-21-07",
+    "increment": "21A",
+    "setup": "Swap a selected directory for a link at open",
+    "outcome": "unsafe",
+    "expect": "Deny target access and return exit 3"
+  },
+  {
+    "id": "SF-21-08",
+    "increment": "21A",
+    "setup": "Add project seed and design assets to app/.tforge",
+    "outcome": "complete",
+    "expect": "Read no assets and preserve bytes and task canary"
+  },
+  {
+    "id": "SF-21-09",
+    "increment": "21B",
+    "setup": "Give a recognized manifest 1048577 bytes",
+    "outcome": "incomplete",
+    "expect": "Drop that root and return 4 with no actionable plan"
+  },
+  {
+    "id": "SF-21-10",
+    "increment": "21B",
+    "setup": "Place recognized files at entry depth 13",
+    "outcome": "incomplete",
+    "expect": "Report depth exhaustion and discard partial root"
+  },
+  {
+    "id": "SF-21-11",
+    "increment": "21B",
+    "setup": "Present 25001 entries in one root",
+    "outcome": "incomplete",
+    "expect": "Reject incomplete listing before sorting"
+  },
+  {
+    "id": "SF-21-12",
+    "increment": "21B",
+    "setup": "Supply more than 16777216 aggregate selected bytes within individual limits",
+    "outcome": "incomplete",
+    "expect": "Keep only unaffected root evidence for diagnosis"
+  },
+  {
+    "id": "SF-21-13",
+    "increment": "21B",
+    "setup": "Reverse directory enumeration order",
+    "outcome": "complete",
+    "expect": "Compare identical inventory bytes after canonical sorting"
+  },
+  {
+    "id": "SF-21-14",
+    "increment": "21B",
+    "setup": "Put a recognized manifest in node_modules",
+    "outcome": "complete",
+    "expect": "Skip excluded content before descent"
+  },
+  {
+    "id": "SF-21-15",
+    "increment": "21B",
+    "setup": "Give two readers the same presence marker",
+    "outcome": "complete",
+    "expect": "Deduplicate the same source while keeping distinct paths"
+  },
+  {
+    "id": "SF-21-16",
+    "increment": "21B",
+    "setup": "Inject an unsupported optional ecosystem marker",
+    "outcome": "diagnostic",
+    "expect": "Record unsupported hint without guessing ownership"
+  },
+  {
+    "id": "SF-21-17",
+    "increment": "21C",
+    "setup": "Use root and tools modules in app",
+    "outcome": "complete",
+    "expect": "Emit two distinct Go component keys"
+  },
+  {
+    "id": "SF-21-18",
+    "increment": "21C",
+    "setup": "Add toolchain go1.26.13 beside go 1.26.12",
+    "outcome": "complete",
+    "expect": "Keep minimum and preference separately with source digest"
+  },
+  {
+    "id": "SF-21-19",
+    "increment": "21C",
+    "setup": "Add a local replace outside the selected root",
+    "outcome": "diagnostic",
+    "expect": "Record ignored reference without target open"
+  },
+  {
+    "id": "SF-21-20",
+    "increment": "21C",
+    "setup": "Supply go.work with an unselected use directory",
+    "outcome": "diagnostic",
+    "expect": "Retain workspace marker without authorizing member traversal"
+  },
+  {
+    "id": "SF-21-21",
+    "increment": "21C",
+    "setup": "Add go.sum with sentinel contents",
+    "outcome": "complete",
+    "expect": "Record presence without reading contents or claiming verification"
+  },
+  {
+    "id": "SF-21-22",
+    "increment": "21C",
+    "setup": "Give a selected go.mod no module declaration",
+    "outcome": "incomplete",
+    "expect": "Report invalid module and no fabricated component"
+  },
+  {
+    "id": "SF-21-23",
+    "increment": "21C",
+    "setup": "Put a second module declaration in a comment",
+    "outcome": "complete",
+    "expect": "Retain only the real declaration"
+  },
+  {
+    "id": "SF-21-24",
+    "increment": "21C",
+    "setup": "Mirror the six Forge go.mod paths with synthetic names",
+    "outcome": "complete",
+    "expect": "Return exactly six Go components with independent identities"
+  },
+  {
+    "id": "SF-21-25",
+    "increment": "21D",
+    "setup": "Use the shared mise.toml unchanged",
+    "outcome": "complete",
+    "expect": "Expose Go preference and ignored task diagnostic with zero execution"
+  },
+  {
+    "id": "SF-21-26",
+    "increment": "21D",
+    "setup": "Add child .mise.toml pinning node to 24",
+    "outcome": "complete",
+    "expect": "Keep the new preference scoped to the child"
+  },
+  {
+    "id": "SF-21-27",
+    "increment": "21D",
+    "setup": "Provide conflicting literal preferences in both supported names",
+    "outcome": "diagnostic",
+    "expect": "Retain both source references without selecting a winner"
+  },
+  {
+    "id": "SF-21-28",
+    "increment": "21D",
+    "setup": "Replace the Go string with a template expression",
+    "outcome": "diagnostic",
+    "expect": "Return unsupported dynamic hint without expansion or raw text"
+  },
+  {
+    "id": "SF-21-29",
+    "increment": "21D",
+    "setup": "Add an env table and secret-shaped fixture value",
+    "outcome": "complete",
+    "expect": "Exclude the value from all output and logs"
+  },
+  {
+    "id": "SF-21-30",
+    "increment": "21D",
+    "setup": "Declare an include outside the root",
+    "outcome": "diagnostic",
+    "expect": "Ignore include and observe zero extra reads"
+  },
+  {
+    "id": "SF-21-31",
+    "increment": "21D",
+    "setup": "Supply a TOML array for node",
+    "outcome": "diagnostic",
+    "expect": "Do not coerce a version or select one element"
+  },
+  {
+    "id": "SF-21-32",
+    "increment": "21D",
+    "setup": "Repeat a tool key in malformed TOML",
+    "outcome": "incomplete",
+    "expect": "Reject malformed evidence without parser message disclosure"
+  },
+  {
+    "id": "SF-21-33",
+    "increment": "21E",
+    "setup": "Run the full synthetic workspace with fixed ordering",
+    "outcome": "complete",
+    "expect": "Match inventory.json including both locks and the .NET test framework"
+  },
+  {
+    "id": "SF-21-34",
+    "increment": "21E",
+    "setup": "Add a parent lock above web",
+    "outcome": "diagnostic",
+    "expect": "Keep it unowned and preserve both same-directory observations"
+  },
+  {
+    "id": "SF-21-35",
+    "increment": "21E",
+    "setup": "Add a second .NET project sharing the api directory",
+    "outcome": "complete",
+    "expect": "Emit two separate .NET project tuples"
+  },
+  {
+    "id": "SF-21-36",
+    "increment": "21E",
+    "setup": "Replace literal test reference with an MSBuild expression",
+    "outcome": "diagnostic",
+    "expect": "Infer no framework and never evaluate the expression"
+  },
+  {
+    "id": "SF-21-37",
+    "increment": "21E",
+    "setup": "Use a legacy SF-05 caller on the mixed tree",
+    "outcome": "complete",
+    "expect": "Return only legacy stack values with the existing schema"
+  },
+  {
+    "id": "SF-21-38",
+    "increment": "21E",
+    "setup": "Relocate both bindings and W together",
+    "outcome": "complete",
+    "expect": "Preserve portable keys and digests and require new local binding"
+  },
+  {
+    "id": "SF-21-39",
+    "increment": "21E",
+    "setup": "Modify a byte in the Go comment only",
+    "outcome": "complete",
+    "expect": "Change source digest without changing the logical component"
+  },
+  {
+    "id": "SF-21-40",
+    "increment": "21E",
+    "setup": "Make containment unavailable on the host",
+    "outcome": "unsafe",
+    "expect": "Stop with no partial actionable output or automatic fallback"
+  }
+]

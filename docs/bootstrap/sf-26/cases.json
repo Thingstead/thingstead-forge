@@ -1,0 +1,226 @@
+[
+  {
+    "id": "SF-26-01",
+    "increment": "26A",
+    "setup": "Evaluate preview with local inventory and no agent provider",
+    "outcome": "eligible",
+    "expect": "Planning needs no agent subscription or dispatch"
+  },
+  {
+    "id": "SF-26-02",
+    "increment": "26A",
+    "setup": "Evaluate an unsupported adapter protocol",
+    "outcome": "invalid",
+    "expect": "Reject the incompatible version before selection"
+  },
+  {
+    "id": "SF-26-03",
+    "increment": "26A",
+    "setup": "Supply duplicate worker identities",
+    "outcome": "invalid",
+    "expect": "Refuse ambiguous inventory"
+  },
+  {
+    "id": "SF-26-04",
+    "increment": "26A",
+    "setup": "Remove required isolation capability from remote",
+    "outcome": "blocked",
+    "expect": "Show missing isolation separately from denial"
+  },
+  {
+    "id": "SF-26-05",
+    "increment": "26A",
+    "setup": "Replace a mandatory control with an unknown capability",
+    "outcome": "blocked",
+    "expect": "Require explicit support before use"
+  },
+  {
+    "id": "SF-26-06",
+    "increment": "26A",
+    "setup": "Advertise the right model on a worker outside workspace scope",
+    "outcome": "blocked",
+    "expect": "Filter the worker without exposing its private details"
+  },
+  {
+    "id": "SF-26-07",
+    "increment": "26A",
+    "setup": "Use an incompatible provider on a permitted worker",
+    "outcome": "blocked",
+    "expect": "Report route incompatibility without changing placement"
+  },
+  {
+    "id": "SF-26-08",
+    "increment": "26A",
+    "setup": "Use a local CLI provider on a remote worker without approved context",
+    "outcome": "blocked",
+    "expect": "No session relay or inferred remote rights"
+  },
+  {
+    "id": "SF-26-09",
+    "increment": "26B",
+    "setup": "Evaluate the remote proof exactly at expiry",
+    "outcome": "blocked",
+    "expect": "Match readiness.json with expired reason"
+  },
+  {
+    "id": "SF-26-10",
+    "increment": "26B",
+    "setup": "Evaluate one tick before expiry",
+    "outcome": "eligible",
+    "expect": "Accept current synthetic evidence for that tuple only"
+  },
+  {
+    "id": "SF-26-11",
+    "increment": "26B",
+    "setup": "Evaluate before issuance",
+    "outcome": "blocked",
+    "expect": "Reject future evidence"
+  },
+  {
+    "id": "SF-26-12",
+    "increment": "26B",
+    "setup": "Revoke a still-current proof",
+    "outcome": "blocked",
+    "expect": "Invalidate eligibility immediately"
+  },
+  {
+    "id": "SF-26-13",
+    "increment": "26B",
+    "setup": "Use an untrusted verifier for an otherwise valid proof",
+    "outcome": "blocked",
+    "expect": "Reject issuer outside the trusted set"
+  },
+  {
+    "id": "SF-26-14",
+    "increment": "26B",
+    "setup": "Use the worker as its own sensitive verifier",
+    "outcome": "blocked",
+    "expect": "Refuse self-attestation"
+  },
+  {
+    "id": "SF-26-15",
+    "increment": "26B",
+    "setup": "Change only the bound image ID",
+    "outcome": "blocked",
+    "expect": "Reject cross-image proof reuse"
+  },
+  {
+    "id": "SF-26-16",
+    "increment": "26B",
+    "setup": "Change only the observer or adapter version in separate trials",
+    "outcome": "blocked",
+    "expect": "Invalidate each changed scope"
+  },
+  {
+    "id": "SF-26-17",
+    "increment": "26C",
+    "setup": "Remove the proof but keep the capability advertisement",
+    "outcome": "blocked",
+    "expect": "Do not promote a claim to verified"
+  },
+  {
+    "id": "SF-26-18",
+    "increment": "26C",
+    "setup": "Change the policy pin under a current proof",
+    "outcome": "blocked",
+    "expect": "Require a new assessment of the new policy"
+  },
+  {
+    "id": "SF-26-19",
+    "increment": "26C",
+    "setup": "Disable the revocation observation",
+    "outcome": "blocked",
+    "expect": "Uncertain revocation stops sensitive work"
+  },
+  {
+    "id": "SF-26-20",
+    "increment": "26C",
+    "setup": "Prohibit transfer to the otherwise eligible destination",
+    "outcome": "blocked",
+    "expect": "Show explicit denial without exposing source data"
+  },
+  {
+    "id": "SF-26-21",
+    "increment": "26C",
+    "setup": "Require paid API usage with a zero metered allowance",
+    "outcome": "blocked",
+    "expect": "Deny the route and do not switch to another provider"
+  },
+  {
+    "id": "SF-26-22",
+    "increment": "26C",
+    "setup": "Remove interactive access required by the provider",
+    "outcome": "blocked",
+    "expect": "Report incompatible context without prompting"
+  },
+  {
+    "id": "SF-26-23",
+    "increment": "26C",
+    "setup": "Combine partial proofs from different workers",
+    "outcome": "blocked",
+    "expect": "No worker receives combined eligibility"
+  },
+  {
+    "id": "SF-26-24",
+    "increment": "26C",
+    "setup": "Set available capacity to zero on an eligible worker",
+    "outcome": "unavailable",
+    "expect": "Keep eligibility distinct and pause without reservation"
+  },
+  {
+    "id": "SF-26-25",
+    "increment": "26D",
+    "setup": "Use both routes at the shared clock",
+    "outcome": "blocked",
+    "expect": "Deployment is blocked while local preview remains ready"
+  },
+  {
+    "id": "SF-26-26",
+    "increment": "26D",
+    "setup": "Use complete current deployment proof and available capacity",
+    "outcome": "eligible",
+    "expect": "Project deployment as unknown and issue no grant"
+  },
+  {
+    "id": "SF-26-27",
+    "increment": "26D",
+    "setup": "Remove local capacity information",
+    "outcome": "unavailable",
+    "expect": "Local summary is unknown without claiming readiness"
+  },
+  {
+    "id": "SF-26-28",
+    "increment": "26D",
+    "setup": "Simulate a disconnected remote worker",
+    "outcome": "unavailable",
+    "expect": "Pause remote work without switching or enrolling"
+  },
+  {
+    "id": "SF-26-29",
+    "increment": "26D",
+    "setup": "Add a credential canary to a rejected provider record",
+    "outcome": "invalid",
+    "expect": "Omit private values from result and diagnostics"
+  },
+  {
+    "id": "SF-26-30",
+    "increment": "26D",
+    "setup": "Permute route input order",
+    "outcome": "eligible",
+    "expect": "Local finding and sorted report remain stable"
+  },
+  {
+    "id": "SF-26-31",
+    "increment": "26D",
+    "setup": "Advance the clock past both expiries",
+    "outcome": "blocked",
+    "expect": "Invalidate expired results while preserving profile choices"
+  },
+  {
+    "id": "SF-26-32",
+    "increment": "26D",
+    "setup": "Give a second workload the first workload proof",
+    "outcome": "blocked",
+    "expect": "Refuse cross-workload reuse and emit no dispatch events"
+  }
+]

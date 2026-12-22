@@ -1,0 +1,74 @@
+# SF-26 · Ravn readiness
+
+[Issue #79](https://github.com/Thingstead/thingstead-forge/issues/79) ·
+[D29](../../decisions/D29-readiness.md) · [Cases](cases.json) ·
+[Handoffs](handoff.md) · [Synthetic inputs](../m15-shared/workspace.json)
+
+## Scope
+
+This is a pure offline assessment of a supplied snapshot. No host detection,
+credential lookup, provider contact, network probe, worker enrollment,
+allocation, command execution, approval or fallback occurs. A client can
+plan locally without a subscription, dedicated OS account or hypervisor.
+Provider identifies the agent runtime. Worker supplies placement. Execution
+connects a role to both. Local planning needs no agent route.
+
+A workload defines mandatory capabilities, accepted versions, workspace,
+data boundary, allowed placements and proof requirements. For each proposed
+route compare platform, toolchain, isolation, storage, identity, observation
+and lifecycle constraints as applicable. Filter out-of-scope inputs before
+rendering. Represent unknown, missing and explicitly denied separately.
+
+## Case defaults
+
+Use the shared pair as written for the two-route report and expiry tests.
+For isolated deployment cases first set the remote expiry to 150 at clock
+100 and assume an authorized synthetic route with compatible versions,
+sufficient capacity, working revocation checks and a trusted independent
+observer. Change only the named input. For the cross-workload test vary the
+workload element of the scope tuple even if the worker is unchanged.
+A control without valid proof appears in missing even when advertised.
+The finding's reasons distinguish absence from proof failure.
+
+## Evaluation
+
+1. Reject malformed, duplicate or incompatible inputs. Check policy,
+   workspace membership, provider compatibility, interactive context,
+   data permissions and billing limits. No implicit metered path.
+2. Record advertised capabilities separately. A low-risk policy may accept
+   a supplied local observation for planning. Every sensitive requirement
+   needs independent proof, even when the worker advertises it.
+3. Match trusted verifier identity, authenticity result, workload, worker,
+   adapter version, platform, image, observer and policy pins to the exact
+   control. For the fixture, opaque scope IDs stand for these tuples.
+   Never accept a worker-supplied trust flag. Synthetic records model the
+   output of a separate verifier. Live proof verification requires review.
+4. Require issued <= evaluation time < expiry and current non-revocation.
+   Unknown time or revocation blocks sensitive work. Reject future, revoked,
+   mismatched, untrusted, stale and self-attested proof. Never combine
+   different workers’ evidence or carry a verdict to another workload.
+5. Report eligibility separately from capacity. A compliant busy worker
+   is unavailable. Pause when unavailable or uncertain. A different route
+   needs a fresh evaluation and explicit permission. No automatic retry.
+
+## Output
+
+Return one [finding](../m15-shared/readiness.json) per workload and route
+with required, advertised, verified, missing and denied controls, stable
+reason codes and availability. Record failed proof reasons without private
+inventory. Denial wins over uncertainty. Missing mandatory evidence blocks
+the affected workload. Unknown availability cannot yield a ready summary.
+Evaluation uses a fixed test clock. Keep raw times, host addresses, identity
+material and operational details out of the portable plan.
+
+SF-20 local is ready only for eligible, available planning. Report blocked
+on a known failure and unknown on insufficient availability information.
+Deployment is blocked on a failed gate and otherwise unknown in this preview,
+even with a positive synthetic assessment. Recheck evidence at any future
+authorization boundary. No result constitutes a grant.
+
+Forge owns this vocabulary and shared synthetic vectors. SteadKit can later
+expose a reviewed adapter contract. Deployment operators own private worker
+custody, measurements, local controls and approval decisions. A private
+qualification profile may require a VM. Preserve portable alternatives for
+other workloads. No privileged Thingstead route is assumed.

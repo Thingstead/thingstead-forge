@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QualificationRun",
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "kind",
+    "runId",
+    "suite",
+    "role",
+    "revision",
+    "source",
+    "binary",
+    "definitions",
+    "observer",
+    "environment",
+    "policy",
+    "target",
+    "prerequisite"
+  ],
+  "properties": {
+    "version": {
+      "const": "internal/1"
+    },
+    "kind": {
+      "const": "QualificationRun"
+    },
+    "runId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$(?![\\s\\S])"
+    },
+    "suite": {
+      "enum": [
+        "SF-30",
+        "SF-31"
+      ]
+    },
+    "role": {
+      "enum": [
+        "implementer",
+        "assessor"
+      ]
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$(?![\\s\\S])"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$(?![\\s\\S])"
+    },
+    "binary": {
+      "$ref": "#/$defs/hash"
+    },
+    "definitions": {
+      "$ref": "#/$defs/hash"
+    },
+    "observer": {
+      "$ref": "#/$defs/hash"
+    },
+    "environment": {
+      "$ref": "#/$defs/hash"
+    },
+    "policy": {
+      "$ref": "#/$defs/hash"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "os",
+        "arch",
+        "filesystem"
+      ],
+      "properties": {
+        "os": {
+          "enum": [
+            "linux",
+            "macos",
+            "windows"
+          ]
+        },
+        "arch": {
+          "enum": [
+            "amd64",
+            "arm64"
+          ]
+        },
+        "filesystem": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,32}$(?![\\s\\S])"
+        }
+      }
+    },
+    "prerequisite": {}
+  },
+  "if": {
+    "properties": {
+      "suite": {
+        "const": "SF-31"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "prerequisite": {
+        "$ref": "#/$defs/hash"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "prerequisite": {
+        "const": null
+      }
+    }
+  }
+}

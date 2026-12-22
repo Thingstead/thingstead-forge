@@ -1,0 +1,170 @@
+[
+  {
+    "id": "SF-31-01",
+    "increment": "31A",
+    "setup": "Prepare the pinned public reference with an existing empty sibling workspace",
+    "outcome": "ready",
+    "expect": "Verify clean source revision, distinct identities and no Forge state"
+  },
+  {
+    "id": "SF-31-02",
+    "increment": "31A",
+    "setup": "Inventory the six module manifests and Aspire project externally",
+    "outcome": "ready",
+    "expect": "Pin all seven manifest paths and individual content digests"
+  },
+  {
+    "id": "SF-31-03",
+    "increment": "31A",
+    "setup": "Capture protected resources before executing Forge",
+    "outcome": "ready",
+    "expect": "Match project, design, Nidavellir and both brand hashes in the reference"
+  },
+  {
+    "id": "SF-31-04",
+    "increment": "31A",
+    "setup": "Provide a source revision that differs from the reviewed reference",
+    "outcome": "blocked",
+    "expect": "Require an explicit manifest refresh before proceeding"
+  },
+  {
+    "id": "SF-31-05",
+    "increment": "31A",
+    "setup": "Supply a dirty checkout or untracked file at preparation",
+    "outcome": "blocked",
+    "expect": "Withhold clean trial status before launch"
+  },
+  {
+    "id": "SF-31-06",
+    "increment": "31A",
+    "setup": "Use a target with preview evidence but no SF-30 write qualification",
+    "outcome": "blocked",
+    "expect": "Withhold the full adoption trial for that target"
+  },
+  {
+    "id": "SF-31-07",
+    "increment": "31B",
+    "setup": "Preview through the documented JSON invocation",
+    "outcome": "review",
+    "expect": "Emit a redacted independent plan and no files in either root"
+  },
+  {
+    "id": "SF-31-08",
+    "increment": "31B",
+    "setup": "Compare the interactive review against identical preview inputs",
+    "outcome": "review",
+    "expect": "Match plan digest and explain each proposed file and readiness gap"
+  },
+  {
+    "id": "SF-31-09",
+    "increment": "31B",
+    "setup": "Inspect actual Go declarations and the supported mise hint",
+    "outcome": "review",
+    "expect": "Show six 1.26.12 declarations without claiming installation or executing tasks"
+  },
+  {
+    "id": "SF-31-10",
+    "increment": "31B",
+    "setup": "Inspect the Aspire Lab project and its two package references",
+    "outcome": "review",
+    "expect": "Identify the project without inferring an unsupported test framework"
+  },
+  {
+    "id": "SF-31-11",
+    "increment": "31B",
+    "setup": "Approve exactly the minimal reviewed configuration",
+    "outcome": "verified",
+    "expect": "Verify workspace-only results and preserve checkout-local configuration"
+  },
+  {
+    "id": "SF-31-12",
+    "increment": "31B",
+    "setup": "Inject a checkout-local design read into a candidate trace",
+    "outcome": "failed",
+    "expect": "Reject even with matching output and unchanged checkout hashes"
+  },
+  {
+    "id": "SF-31-13",
+    "increment": "31C",
+    "setup": "Restart with accepted local bindings and repeat",
+    "outcome": "verified",
+    "expect": "Return unchanged with no second publication or revision change"
+  },
+  {
+    "id": "SF-31-14",
+    "increment": "31C",
+    "setup": "Compare all tracked and untracked source entries after adoption",
+    "outcome": "verified",
+    "expect": "Require matching modes, identities, bytes and no extra paths"
+  },
+  {
+    "id": "SF-31-15",
+    "increment": "31C",
+    "setup": "Inject a one-byte change to the project seed into the after-snapshot",
+    "outcome": "failed",
+    "expect": "Reject preservation and report only the affected logical resource"
+  },
+  {
+    "id": "SF-31-16",
+    "increment": "31C",
+    "setup": "Decline a proposed inverse after inspecting deletions",
+    "outcome": "refused",
+    "expect": "Preserve verified workspace files and revision"
+  },
+  {
+    "id": "SF-31-17",
+    "increment": "31C",
+    "setup": "Approve the reviewed inverse with all owned files unchanged",
+    "outcome": "verified",
+    "expect": "Restore the initial empty destination with retained protected history only"
+  },
+  {
+    "id": "SF-31-18",
+    "increment": "31C",
+    "setup": "Edit an owned workspace file before inverse approval",
+    "outcome": "refused",
+    "expect": "Refuse reversal over the later edit and preserve the entire checkout"
+  },
+  {
+    "id": "SF-31-19",
+    "increment": "31D",
+    "setup": "Repeat as a fresh maintainer with no credentials or prior application state",
+    "outcome": "verified",
+    "expect": "Reproduce the logical diff with independent control evidence and fresh consent"
+  },
+  {
+    "id": "SF-31-20",
+    "increment": "31D",
+    "setup": "Repeat under different local absolute paths and an equivalent target",
+    "outcome": "verified",
+    "expect": "Match portable IDs and file bytes without exposing local paths"
+  },
+  {
+    "id": "SF-31-21",
+    "increment": "31D",
+    "setup": "Supply an otherwise successful transcript that depends on a private preset",
+    "outcome": "failed",
+    "expect": "Reject private dependency and withhold the public reproduction claim"
+  },
+  {
+    "id": "SF-31-22",
+    "increment": "31D",
+    "setup": "Substitute a branch of the harness that recognizes the Forge repository ID",
+    "outcome": "failed",
+    "expect": "Reject special-case configuration even if expected bytes match"
+  },
+  {
+    "id": "SF-31-23",
+    "increment": "31D",
+    "setup": "Omit the redacted inverse receipt from the independent record",
+    "outcome": "blocked",
+    "expect": "Keep the reproduction assessment incomplete"
+  },
+  {
+    "id": "SF-31-24",
+    "increment": "31D",
+    "setup": "Reconcile the 24 independent records with the pinned SF-30 target report",
+    "outcome": "verified",
+    "expect": "Deliver redacted review, readiness gaps, no-op and reversal evidence for one target"
+  }
+]

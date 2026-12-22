@@ -1,0 +1,20 @@
+{
+  "version": "internal/1",
+  "kind": "QualificationRun",
+  "runId": "11111111111111111111111111111111",
+  "suite": "SF-30",
+  "role": "assessor",
+  "revision": "0e7a5f5b883d7d3bf033bdc04c10353da0b05de2",
+  "source": "0e7a5f5b883d7d3bf033bdc04c10353da0b05de2",
+  "binary": "99e5095aacce94d035c31d3e0842540182591e18766b7cdf6c9f3e095e837dda",
+  "definitions": "0b5049f3136bd3c257c7290a5dde6ef56041d6073d5d49628b7fc93799e56838",
+  "observer": "8e1f1a0dc7a335f9cd8d474af99d3e4e003f235b3437332ce144999d2ea758e0",
+  "environment": "2d59083443bd0b624b4c7f519232d43701bee8edea8ade70fe968cdab60a7c65",
+  "policy": "c866b7bf3478c1248961bc693bdbca181c516f5651f58d53ebb4a842a56b65e7",
+  "target": {
+    "os": "linux",
+    "arch": "amd64",
+    "filesystem": "ext4"
+  },
+  "prerequisite": null
+}

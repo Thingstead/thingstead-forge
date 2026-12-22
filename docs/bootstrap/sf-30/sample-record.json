@@ -1,0 +1,11 @@
+{
+  "version": "internal/1",
+  "kind": "CaseRecord",
+  "runDigest": "c81378debfd61a4738374022c759338696050485621fe07d8408ca05a9aa33ce",
+  "caseId": "SF-30-48",
+  "expectation": "16e9f0f056dce3a8795bb6cd19c52f89b134411ae0d94d3369fb446f829f15c5",
+  "verdict": "not_run",
+  "reason": "pending",
+  "artifacts": null,
+  "exclusion": null
+}

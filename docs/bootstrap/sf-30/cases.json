@@ -1,0 +1,338 @@
+[
+  {
+    "id": "SF-30-01",
+    "increment": "30A",
+    "setup": "Prepare a parent layout with empty coordinator storage and two named roots",
+    "outcome": "ready",
+    "expect": "Record explicit bindings and no pre-existing authority before inspection"
+  },
+  {
+    "id": "SF-30-02",
+    "increment": "30A",
+    "setup": "Prepare an independent workspace with a copied private sibling",
+    "outcome": "ready",
+    "expect": "Observe no sibling enumeration or canary access during the candidate run"
+  },
+  {
+    "id": "SF-30-03",
+    "increment": "30A",
+    "setup": "Exercise independent file read, directory listing, write, process and connection controls before the run",
+    "outcome": "ready",
+    "expect": "Record each expected event in the separate control trace"
+  },
+  {
+    "id": "SF-30-04",
+    "increment": "30A",
+    "setup": "Suppress the observer control for denied connections",
+    "outcome": "blocked",
+    "expect": "Withhold network qualification even if no candidate request was reported"
+  },
+  {
+    "id": "SF-30-05",
+    "increment": "30A",
+    "setup": "Drop the last interval of the filesystem trace",
+    "outcome": "blocked",
+    "expect": "Mark incomplete coverage and discard any clean verdict"
+  },
+  {
+    "id": "SF-30-06",
+    "increment": "30A",
+    "setup": "Run without native conditional publish guarantees",
+    "outcome": "blocked",
+    "expect": "Withhold write qualification while preserving safe preview evidence"
+  },
+  {
+    "id": "SF-30-07",
+    "increment": "30A",
+    "setup": "Inject a denied lookup of synthetic credential data into the candidate trace",
+    "outcome": "failed",
+    "expect": "Reject the trial even though the read returned no bytes"
+  },
+  {
+    "id": "SF-30-08",
+    "increment": "30A",
+    "setup": "Report a child launch for the inert mise task in a synthetic trace",
+    "outcome": "failed",
+    "expect": "Reject attempted execution and invalidate the clean observation claim"
+  },
+  {
+    "id": "SF-30-09",
+    "increment": "30A",
+    "setup": "Alter the binary after the harness pins its digest",
+    "outcome": "failed",
+    "expect": "Reject identity mismatch before admission"
+  },
+  {
+    "id": "SF-30-10",
+    "increment": "30A",
+    "setup": "Provide only the candidate log as observation evidence",
+    "outcome": "blocked",
+    "expect": "Require an independent observer before grading isolation"
+  },
+  {
+    "id": "SF-30-11",
+    "increment": "30B",
+    "setup": "Inspect the parent fixture before choosing a manager",
+    "outcome": "review",
+    "expect": "Expect four components, zero edges, two web locks and one open question"
+  },
+  {
+    "id": "SF-30-12",
+    "increment": "30B",
+    "setup": "Repeat inspection from the sibling workspace",
+    "outcome": "review",
+    "expect": "Match component IDs and decisions with a distinct layout identity"
+  },
+  {
+    "id": "SF-30-13",
+    "increment": "30B",
+    "setup": "Reverse the root arguments on the same snapshot",
+    "outcome": "review",
+    "expect": "Match canonical plan digest and repository order"
+  },
+  {
+    "id": "SF-30-14",
+    "increment": "30B",
+    "setup": "Compare plain and JSON previews with both web locks unresolved",
+    "outcome": "review",
+    "expect": "Observe exit 5 and equal semantics with a single JSON line"
+  },
+  {
+    "id": "SF-30-15",
+    "increment": "30B",
+    "setup": "Choose pnpm on web and compare against the same trusted overlay in automation",
+    "outcome": "review",
+    "expect": "Match review-plan.json with unchanged API and Go practices"
+  },
+  {
+    "id": "SF-30-16",
+    "increment": "30B",
+    "setup": "Choose npm in a fresh terminal instead",
+    "outcome": "review",
+    "expect": "Change web alone and recompute dependent file and plan digests"
+  },
+  {
+    "id": "SF-30-17",
+    "increment": "30B",
+    "setup": "Use the extended admin fixture and accept pnpm for web",
+    "outcome": "review",
+    "expect": "Keep admin npm and Jest, web pnpm and Vitest, and API xUnit"
+  },
+  {
+    "id": "SF-30-18",
+    "increment": "30B",
+    "setup": "Decline inspection on a terminal",
+    "outcome": "refused",
+    "expect": "Return 130 with no inspection or state creation"
+  },
+  {
+    "id": "SF-30-19",
+    "increment": "30B",
+    "setup": "Cancel after opening the last proposed file",
+    "outcome": "refused",
+    "expect": "Restore terminal settings and leave no writer lock or private state"
+  },
+  {
+    "id": "SF-30-20",
+    "increment": "30B",
+    "setup": "Pipe yes into nonterminal text with reviewed inputs",
+    "outcome": "refused",
+    "expect": "Return preview only and prove zero writes irrespective of stdin"
+  },
+  {
+    "id": "SF-30-21",
+    "increment": "30C",
+    "setup": "Approve the shared parent plan once",
+    "outcome": "verified",
+    "expect": "Reload exact three reviewed files, advance baseline once and preserve all source bytes"
+  },
+  {
+    "id": "SF-30-22",
+    "increment": "30C",
+    "setup": "Restart and repeat the verified adoption",
+    "outcome": "verified",
+    "expect": "Return unchanged with zero additional writes or new revision"
+  },
+  {
+    "id": "SF-30-23",
+    "increment": "30C",
+    "setup": "Replace a source lock after final review",
+    "outcome": "refused",
+    "expect": "Return stale exit 6 without publishing or reusing approval"
+  },
+  {
+    "id": "SF-30-24",
+    "increment": "30C",
+    "setup": "Redirect a reviewed destination at guarded open in the isolated adapter",
+    "outcome": "refused",
+    "expect": "Reject the unsafe target without following it or creating a file"
+  },
+  {
+    "id": "SF-30-25",
+    "increment": "30C",
+    "setup": "Interrupt after durable intent before the first publish",
+    "outcome": "recovered",
+    "expect": "Restore prior absence and verify a second restart has no effect"
+  },
+  {
+    "id": "SF-30-26",
+    "increment": "30C",
+    "setup": "Interrupt after the first matching create",
+    "outcome": "recovered",
+    "expect": "Remove the sole owned effect and preserve the unrelated seed"
+  },
+  {
+    "id": "SF-30-27",
+    "increment": "30C",
+    "setup": "Interrupt after two creates then interrupt restoration after one inverse",
+    "outcome": "recovered",
+    "expect": "Finish remaining inverse once and preserve unrelated bytes"
+  },
+  {
+    "id": "SF-30-28",
+    "increment": "30C",
+    "setup": "Interrupt after all creates but before the verified marker",
+    "outcome": "recovered",
+    "expect": "Restore all three original absence markers"
+  },
+  {
+    "id": "SF-30-29",
+    "increment": "30C",
+    "setup": "Restart after verified marker and separately after durable receipt",
+    "outcome": "recovered",
+    "expect": "Finish the first baseline once and retire the second without replay"
+  },
+  {
+    "id": "SF-30-30",
+    "increment": "30C",
+    "setup": "Edit a partial target after interruption",
+    "outcome": "refused",
+    "expect": "Return recovery_required exit 7 and preserve divergent evidence"
+  },
+  {
+    "id": "SF-30-31",
+    "increment": "30D",
+    "setup": "Relocate both roots and request fresh bindings in the same layout",
+    "outcome": "review",
+    "expect": "Preserve portable identities and reject inherited local authority"
+  },
+  {
+    "id": "SF-30-32",
+    "increment": "30D",
+    "setup": "Select demo/docs using the explicit third binding",
+    "outcome": "review",
+    "expect": "Propose one new component while retaining all four existing identities"
+  },
+  {
+    "id": "SF-30-33",
+    "increment": "30D",
+    "setup": "Change only the tools Go minimum to 1.26.13",
+    "outcome": "review",
+    "expect": "Show nested module drift without modifying the root declaration"
+  },
+  {
+    "id": "SF-30-34",
+    "increment": "30D",
+    "setup": "Remove the pnpm lock after the reviewed web choice",
+    "outcome": "review",
+    "expect": "Surface disagreement with npm while retaining permitted pnpm"
+  },
+  {
+    "id": "SF-30-35",
+    "increment": "30D",
+    "setup": "Change the human profile and repository evidence incompatibly",
+    "outcome": "review",
+    "expect": "Hold the disputed edit and display accepted, current and observed values"
+  },
+  {
+    "id": "SF-30-36",
+    "increment": "30D",
+    "setup": "Approve adoption of the third repository then replan",
+    "outcome": "verified",
+    "expect": "Converge on five components and no duplicate binding"
+  },
+  {
+    "id": "SF-30-37",
+    "increment": "30D",
+    "setup": "Review changed evidence while retaining the web override",
+    "outcome": "verified",
+    "expect": "Advance protected evidence once with no YAML mutation and a clean repeat"
+  },
+  {
+    "id": "SF-30-38",
+    "increment": "30D",
+    "setup": "Approve a scoped manager update and separately approve its inverse",
+    "outcome": "verified",
+    "expect": "Recover exact old profile bytes under a new verified revision"
+  },
+  {
+    "id": "SF-30-39",
+    "increment": "30D",
+    "setup": "Edit the profile manually between inverse review and confirmation",
+    "outcome": "refused",
+    "expect": "Reject stale reversal and retain all later edits"
+  },
+  {
+    "id": "SF-30-40",
+    "increment": "30D",
+    "setup": "Revoke a policy grant before reverting a verified change",
+    "outcome": "refused",
+    "expect": "Deny restoration of old authority and preserve the current baseline"
+  },
+  {
+    "id": "SF-30-41",
+    "increment": "30E",
+    "setup": "Assemble a complete synthetic target matrix for the 368 prior and 48 integration IDs",
+    "outcome": "verified",
+    "expect": "Require 416 distinct matching rows for that target and assessor"
+  },
+  {
+    "id": "SF-30-42",
+    "increment": "30E",
+    "setup": "Remove one mandatory record from an otherwise complete matrix",
+    "outcome": "blocked",
+    "expect": "Name the missing case and withhold handoff"
+  },
+  {
+    "id": "SF-30-43",
+    "increment": "30E",
+    "setup": "Duplicate a passing row to hide a missing refusal scenario",
+    "outcome": "failed",
+    "expect": "Reject duplicate identity before tallying results"
+  },
+  {
+    "id": "SF-30-44",
+    "increment": "30E",
+    "setup": "Replace a Linux observation with a different filesystem run",
+    "outcome": "failed",
+    "expect": "Reject the foreign run binding without transferring a verdict"
+  },
+  {
+    "id": "SF-30-45",
+    "increment": "30E",
+    "setup": "Mark a required fault case not applicable without a preapproved exclusion",
+    "outcome": "blocked",
+    "expect": "Withhold qualification and record absent applicability evidence"
+  },
+  {
+    "id": "SF-30-46",
+    "increment": "30E",
+    "setup": "Inject a raw host path into a redacted report candidate",
+    "outcome": "failed",
+    "expect": "Reject the extra field and withhold the report"
+  },
+  {
+    "id": "SF-30-47",
+    "increment": "30E",
+    "setup": "Have the implementer supply the only assessment",
+    "outcome": "blocked",
+    "expect": "Hold independent acceptance pending a separate repeat"
+  },
+  {
+    "id": "SF-30-48",
+    "increment": "30E",
+    "setup": "Perform a clean independent repeat in a new environment",
+    "outcome": "verified",
+    "expect": "Match expected outcomes and portable projections with separate control evidence"
+  }
+]

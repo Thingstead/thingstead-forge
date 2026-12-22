@@ -8,8 +8,10 @@ import jsonschema
 
 ROOT = Path(__file__).resolve().parent
 SIZES = {21: (5, 8), 22: (4, 8), 23: (4, 8), 24: (4, 10), 25: (4, 8), 26: (4, 8),
-         27: (4, 10), 28: (5, 10), 29: (4, 10)}
+         27: (4, 10), 28: (5, 10), 29: (4, 10), 30: (5, 10), 31: (4, 6)}
 OUTCOMES = {
+    30: {"ready", "blocked", "failed", "review", "refused", "verified", "recovered"},
+    31: {"ready", "blocked", "failed", "review", "refused", "verified"},
     27: {"review", "cancel", "planned", "refuse"},
     28: {"commit", "refuse", "recover", "hold"},
     29: {"unchanged", "review", "propose", "blocked"},
@@ -48,7 +50,7 @@ def digest(value):
 def check_cases(issue, rows, handoff):
     count, width = SIZES[issue]
     sections = handoff.split("\n## ")[1:]
-    total = 48 if issue == 28 else count * width
+    total = 48 if issue in (28, 30) else count * width
     require(len(rows) == total and len(sections) == count, "coverage")
     require(len({row["setup"] for row in rows}) == len(rows), "duplicate stimulus")
     require({row["outcome"] for row in rows} == OUTCOMES[issue], "outcomes")
@@ -339,4 +341,4 @@ for issue in SIZES:
             continue
         raise AssertionError(issue)
 
-print("M1.5 static validation passed: 11 vectors, 44 rejection checks, 336 case definitions, 38 handoffs")
+print("M1.5 static validation passed: 11 vectors, 48 rejection checks, 408 case definitions, 47 handoffs")

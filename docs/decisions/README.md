@@ -39,6 +39,8 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D33](D33-review.md) | Proposed | Guided review and persistent workspace dashboard |
 | [D34](D34-transactions.md) | Proposed | Approval-bound workspace transactions and recovery |
 | [D35](D35-reconciliation.md) | Proposed | Evidence-based workspace reconciliation |
+| [D36](D36-qualification.md) | Proposed | Independent workspace qualification and portable acceptance evidence |
+| [D37](D37-self-adoption.md) | Proposed | Public self-adoption and reproducible factory bootstrap |
 
 ## Still open
 

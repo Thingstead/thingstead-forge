@@ -1,0 +1,21 @@
+{
+  "revision": "0e7a5f5b883d7d3bf033bdc04c10353da0b05de2",
+  "tracked": 495,
+  "protected": {
+    ".tforge/design.yaml": "6293d305f179eda0ceb2c35a346c33577b015fab960f98852b5beecf616d9e24",
+    ".tforge/nidavellir.yaml": "f54fedb34d2bb8c68c1c29fd6e948f80b278af381d59ff76a7c63e99f625049e",
+    ".tforge/project.yaml": "e68ca29e50186b2e19c5f5240aca6209b95d8e62ed1badaeb0bb02dcc96ffd94",
+    "docs/brand/forge-gold.svg": "bfc6ed37ba37165538b346456d87201945ee5a537278cc8fd35710461658ce21",
+    "docs/brand/forge-ink.svg": "255f65ea6a71f8cb131bf1cb7ee589c5fcf3cba3b74f5dff800f5b93a0dbc8fc"
+  },
+  "manifests": {
+    "dev/aspire/Lab.csproj": "28204c8834ef114e07a260d7cad8b28df452e689e1dee395e658c24e64e2ef28",
+    "dev/aspire/lab/go.mod": "e4b1e7db1808e4dfc749a9709128dbcd89494a708238e36641026e22ac55a7d2",
+    "dev/aspire/x2/go.mod": "63496205041bdb625f368dc27238a28d3f3d01dd1d4cc1216661d001b2ae51b1",
+    "go.mod": "97ca3abe40fe3cfa6d1059f30cb4bd84efdd7f8a03033dcbf2c0e1f6281668ff",
+    "mise.toml": "d8172c3e039c5054edecf268724338b4da3f9806b016f0a5343f4ed6dc0d0022",
+    "spikes/sf09a/catalog/go.mod": "1e8ac31f8c9dc6d68161cc6f50e77f8402973f63ac4dd776c9e0a8bd781fdef3",
+    "spikes/sf09a/peer/go.mod": "6009f47aeab7c86af02d335b8f336cd02bcdddb494d7b553bd052c3551458bda",
+    "spikes/sf09b/gopeer/go.mod": "9fa935dad187f799a71b8b77b79358b117b5dde8add853f861c79496805e865d"
+  }
+}

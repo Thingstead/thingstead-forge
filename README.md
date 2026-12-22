@@ -17,13 +17,29 @@ The planned home is `forge.thingstead.io`. The CLI will use `thingstead-forge`, 
 
 ## Try the project preview today
 
-There is no released CLI yet. The Python preview reads the project blueprint and backlog, then shows the proposed repository settings, GitHub Project, milestone and issue dependencies. From a trusted checkout with Python 3.11+ and uv installed, run
+Preview the project plan from the [seed](.tforge/project.yaml) and [backlog](docs/bootstrap/BACKLOG.csv). The Python tool reads local files and prints JSON. It needs no credentials and makes no changes on GitHub.
+
+From the root of a trusted checkout with Python 3.11+ and uv installed, prepare the locked dependencies once. This step may need internet access.
 
 ```sh
-uv run --frozen python tools/preview.py
+uv sync --frozen
 ```
 
-The first run may download Python dependencies. The preview itself reads local files, prints JSON and needs no credentials. It does not create repositories or publish issues. See [how to adapt the blueprint](blueprints/open-source-product/README.md).
+You can now run the preview offline.
+
+```sh
+uv run --offline --frozen python tools/preview.py
+```
+
+Look for `"mode": "offline-preview"`. The output describes the original project plan, so it won't reflect live issue status.
+
+- `inventory` shows the proposed visibility, description and topics for `thingstead-forge`.
+- `milestone` names **M1 — Understand and Recover**. Of the 16 entries in `issues`, 15 belong to M1. The SF-10 research spike has a null milestone.
+- Find SF-05 in `issues`. Its `parent` is the SF-01 initiative. Its `blockedBy` list contains SF-04, a prerequisite. In `completionOrder`, SF-04 comes before SF-05, which in turn precedes SF-01.
+
+To try the Go CLI, [build it from source](CONTRIBUTING.md#run-the-offline-go-slice) and use explicit repository paths. There is no released CLI yet. The [M1 demo](docs/bootstrap/M1.md#proposed-acceptance-demo) shows planned shortcuts such as `tforge discover .`.
+
+See [how to adapt the blueprint](blueprints/open-source-product/README.md).
 
 ## Explore the design
 

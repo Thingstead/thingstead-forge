@@ -36,6 +36,9 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D30](D30-practices.md) | Proposed | Adaptive engineering profile inference |
 | [D31](D31-catalog.md) | Proposed | Portable workspace catalog and relationships |
 | [D32](D32-presets.md) | Proposed | Built-in profiles and progressive configuration |
+| [D33](D33-review.md) | Proposed | Guided review and persistent workspace dashboard |
+| [D34](D34-transactions.md) | Proposed | Approval-bound workspace transactions and recovery |
+| [D35](D35-reconciliation.md) | Proposed | Evidence-based workspace reconciliation |
 
 ## Still open
 

@@ -1,0 +1,282 @@
+[
+  {
+    "id": "SF-29-01",
+    "increment": "29A",
+    "setup": "Rescan accepted shared evidence without changes",
+    "outcome": "unchanged",
+    "expect": "Empty change list and identical baseline"
+  },
+  {
+    "id": "SF-29-02",
+    "increment": "29A",
+    "setup": "Present the same facts in reverse input order",
+    "outcome": "unchanged",
+    "expect": "Equal normalized proposal and no review noise"
+  },
+  {
+    "id": "SF-29-03",
+    "increment": "29A",
+    "setup": "Explicitly add demo/docs with a root Go module",
+    "outcome": "propose",
+    "expect": "Propose one binding and node with previous IDs unchanged"
+  },
+  {
+    "id": "SF-29-04",
+    "increment": "29A",
+    "setup": "Place an unselected sibling beside the workspace",
+    "outcome": "unchanged",
+    "expect": "Zero sibling reads and no proposal"
+  },
+  {
+    "id": "SF-29-05",
+    "increment": "29A",
+    "setup": "Remove demo/api from the selected set",
+    "outcome": "review",
+    "expect": "Surface scope loss without automatic deletion"
+  },
+  {
+    "id": "SF-29-06",
+    "increment": "29A",
+    "setup": "Change declared Go minimum in tools/go.mod only",
+    "outcome": "propose",
+    "expect": "Show nested tool evolution and leave root module untouched"
+  },
+  {
+    "id": "SF-29-07",
+    "increment": "29A",
+    "setup": "Remove both web lock markers",
+    "outcome": "review",
+    "expect": "Flag missing evidence and preserve reviewed pnpm"
+  },
+  {
+    "id": "SF-29-08",
+    "increment": "29A",
+    "setup": "Rename the web directory to client",
+    "outcome": "review",
+    "expect": "Request an identity mapping and preserve the old node"
+  },
+  {
+    "id": "SF-29-09",
+    "increment": "29A",
+    "setup": "Report incomplete observations for the API",
+    "outcome": "blocked",
+    "expect": "Suppress actionable reconciliation and retain prior baseline"
+  },
+  {
+    "id": "SF-29-10",
+    "increment": "29A",
+    "setup": "Open a copied workspace with no local binding history",
+    "outcome": "review",
+    "expect": "Require binding and adoption review before comparing"
+  },
+  {
+    "id": "SF-29-11",
+    "increment": "29B",
+    "setup": "Replace both locks with npm only under the accepted pnpm override",
+    "outcome": "review",
+    "expect": "Keep permitted pnpm and surface disagreement"
+  },
+  {
+    "id": "SF-29-12",
+    "increment": "29B",
+    "setup": "Move a single npm observation to pnpm without a configured choice",
+    "outcome": "propose",
+    "expect": "Propose changed evidence without generating a permanent override"
+  },
+  {
+    "id": "SF-29-13",
+    "increment": "29B",
+    "setup": "Manually edit the profile manager to npm while evidence stays fixed",
+    "outcome": "review",
+    "expect": "Preserve exact human bytes and request adoption"
+  },
+  {
+    "id": "SF-29-14",
+    "increment": "29B",
+    "setup": "Edit the manager to npm while new evidence favors pnpm",
+    "outcome": "review",
+    "expect": "Show the three values and withhold automatic merge"
+  },
+  {
+    "id": "SF-29-15",
+    "increment": "29B",
+    "setup": "Change a disjoint catalog node while a human edits profile tests",
+    "outcome": "propose",
+    "expect": "Leave the profile untouched and isolate the catalog proposal"
+  },
+  {
+    "id": "SF-29-16",
+    "increment": "29B",
+    "setup": "Change comments only in a managed YAML file",
+    "outcome": "review",
+    "expect": "Preserve formatting and flag changed preimage"
+  },
+  {
+    "id": "SF-29-17",
+    "increment": "29B",
+    "setup": "Introduce duplicate YAML keys in current settings",
+    "outcome": "blocked",
+    "expect": "Stop comparison without rewriting invalid input"
+  },
+  {
+    "id": "SF-29-18",
+    "increment": "29B",
+    "setup": "Delete a previously owned catalog manually",
+    "outcome": "review",
+    "expect": "Report intentional absence as unresolved without recreation"
+  },
+  {
+    "id": "SF-29-19",
+    "increment": "29B",
+    "setup": "Resolve both current edit and new observation to npm",
+    "outcome": "review",
+    "expect": "Offer explicit baseline adoption without a file rewrite"
+  },
+  {
+    "id": "SF-29-20",
+    "increment": "29B",
+    "setup": "Change an unrelated manual profile field while web needs a manager change",
+    "outcome": "review",
+    "expect": "Hold the overlapping file for explicit review and preserve edits"
+  },
+  {
+    "id": "SF-29-21",
+    "increment": "29C",
+    "setup": "Revoke permission for the explicit pnpm choice",
+    "outcome": "blocked",
+    "expect": "Block affected work with no implicit npm substitution"
+  },
+  {
+    "id": "SF-29-22",
+    "increment": "29C",
+    "setup": "Remove a required organization policy binding",
+    "outcome": "blocked",
+    "expect": "Refuse fallback to Personal and retain the old snapshot"
+  },
+  {
+    "id": "SF-29-23",
+    "increment": "29C",
+    "setup": "Change policy digest without changing effective practices",
+    "outcome": "propose",
+    "expect": "Invalidate prior approval and show policy-only baseline difference"
+  },
+  {
+    "id": "SF-29-24",
+    "increment": "29C",
+    "setup": "Install bundle 0.2.0 beside accepted 0.1.0",
+    "outcome": "unchanged",
+    "expect": "Keep old version and digest without automatic upgrade"
+  },
+  {
+    "id": "SF-29-25",
+    "increment": "29C",
+    "setup": "Request the shared 0.2.0 retrospective upgrade",
+    "outcome": "propose",
+    "expect": "Show inherited advisory to disabled change with both pins"
+  },
+  {
+    "id": "SF-29-26",
+    "increment": "29C",
+    "setup": "Remove the accepted bundle from the trusted local set",
+    "outcome": "blocked",
+    "expect": "Explain missing pin without registry access"
+  },
+  {
+    "id": "SF-29-27",
+    "increment": "29C",
+    "setup": "Rebind both checkouts after relocation",
+    "outcome": "review",
+    "expect": "Keep portable IDs and require fresh local consent"
+  },
+  {
+    "id": "SF-29-28",
+    "increment": "29C",
+    "setup": "Map two renamed components to the same destination",
+    "outcome": "blocked",
+    "expect": "Reject collision and preserve old graph"
+  },
+  {
+    "id": "SF-29-29",
+    "increment": "29C",
+    "setup": "Remove the target of a previously declared web dependency",
+    "outcome": "review",
+    "expect": "Withhold stale edge and report unresolved endpoint"
+  },
+  {
+    "id": "SF-29-30",
+    "increment": "29C",
+    "setup": "Attempt to regain revoked worker proof by selecting old policy",
+    "outcome": "blocked",
+    "expect": "Leave deployment blocked under current requirements"
+  },
+  {
+    "id": "SF-29-31",
+    "increment": "29D",
+    "setup": "Review adding demo/docs in interactive and read-only modes",
+    "outcome": "propose",
+    "expect": "Equivalent logical diffs with no automatic writes"
+  },
+  {
+    "id": "SF-29-32",
+    "increment": "29D",
+    "setup": "Defer an upgrade after preview",
+    "outcome": "review",
+    "expect": "Leave accepted pins intact and surface the same next diff"
+  },
+  {
+    "id": "SF-29-33",
+    "increment": "29D",
+    "setup": "Change the tool declaration between diff and apply",
+    "outcome": "blocked",
+    "expect": "Invalidate the old approval with exit 6"
+  },
+  {
+    "id": "SF-29-34",
+    "increment": "29D",
+    "setup": "Edit the destination between reconciliation and publication",
+    "outcome": "blocked",
+    "expect": "Preserve human update and require a new review"
+  },
+  {
+    "id": "SF-29-35",
+    "increment": "29D",
+    "setup": "Repeat after approved repository addition and verified SF-28 commit",
+    "outcome": "unchanged",
+    "expect": "No duplicate binding or component and no second write"
+  },
+  {
+    "id": "SF-29-36",
+    "increment": "29D",
+    "setup": "Repeat after separately accepting changed evidence without file changes",
+    "outcome": "unchanged",
+    "expect": "No further baseline delta or destination writes"
+  },
+  {
+    "id": "SF-29-37",
+    "increment": "29D",
+    "setup": "Request evidence-only approval without supported baseline transaction",
+    "outcome": "review",
+    "expect": "Keep preview pending and never emit a fake file update"
+  },
+  {
+    "id": "SF-29-38",
+    "increment": "29D",
+    "setup": "Begin reconciliation during journal recovery",
+    "outcome": "blocked",
+    "expect": "Require SF-28 recovery before any new proposal is applied"
+  },
+  {
+    "id": "SF-29-39",
+    "increment": "29D",
+    "setup": "Repeat a verified profile upgrade with identical evidence",
+    "outcome": "unchanged",
+    "expect": "Retain new pins and return unchanged"
+  },
+  {
+    "id": "SF-29-40",
+    "increment": "29D",
+    "setup": "Compare two consecutive previews of the same unapproved tool change",
+    "outcome": "propose",
+    "expect": "Show identical pending delta with no state advancement"
+  }
+]

@@ -1,0 +1,28 @@
+apiVersion: factory/v1alpha1
+kind: Initiative
+metadata:
+  name: configure-workspace
+  version: 0.1.0
+spec:
+  intent: Turn selected checkouts into a portable workspace with clear defaults and explicit ownership.
+  workflow: feature
+  product: thingstead-forge
+  requirements:
+  - id: P01
+    description: Plan and adopt locally without a hosted service.
+    acceptance:
+    - Produce the same logical plan offline after explicitly rebinding moved roots.
+    - Require no model, remote worker or cloud account.
+  - id: P02
+    description: Preserve conventions in mixed projects.
+    acceptance:
+    - Keep conflicting evidence visible after a scoped choice.
+    - Treat mise configuration as data and never run project tasks during onboarding.
+  - id: P07
+    description: Preserve authority boundaries.
+    acceptance:
+    - Refuse stale approvals, out-of-scope writes and implicit grants.
+  - id: P10
+    description: Adopt selectively.
+    acceptance:
+    - Preserve overrides, explain drift and refuse rollback over intervening edits.

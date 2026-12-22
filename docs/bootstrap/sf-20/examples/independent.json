@@ -1,0 +1,40 @@
+{
+  "apiVersion": "factory/v1alpha1",
+  "kind": "AdoptionPlan",
+  "workspace": "demo",
+  "layout": "independent",
+  "repositories": [
+    "demo/api",
+    "demo/app"
+  ],
+  "inputsDigest": "6621c75d3a415dcb9be6c295e55ccc4c40733f417c3cb4c236f7a4f032a5c10a",
+  "policyDigest": "09e0dca4fa8578c139c495c3540f26c23137d5430ad033cb06ba6b5f7103c066",
+  "baselineDigest": "40484e9c59942961cf6765b3c408cddd550d8eea3b5cc8cfd12aa1d88092abec",
+  "changes": [
+    {
+      "path": ".tforge/workspace.yaml",
+      "action": "create",
+      "before": null,
+      "after": "70273a83c60d7c357681b6d5ecabc611f08812be976443a5ecd959e55c4fbaa1",
+      "reason": "workspace"
+    }
+  ],
+  "decisions": [
+    {
+      "repository": "demo/app",
+      "componentDigest": "fc4bd7a870c3a25f392ac0288a50bd6a28627baf7b9349590e94cfc89e9989ff",
+      "observed": [
+        "npm"
+      ],
+      "configured": null,
+      "effective": "npm",
+      "reason": "observed"
+    }
+  ],
+  "readiness": {
+    "local": "unknown",
+    "deployment": "blocked"
+  },
+  "outcome": "planned",
+  "planDigest": "13efcf2685d0e9cdd81febfc73dcd2fc8f7eb0dbfcce2a85aebd1d5608e13efa"
+}

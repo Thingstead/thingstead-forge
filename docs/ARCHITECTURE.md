@@ -50,7 +50,10 @@ One workspace has one active authority for writes. A connected laptop caches aut
 ## Automatic workspace configuration
 
 [M1.5](bootstrap/M1.5.md) adds a planning step before any work runs.
-Havn scopes the inputs and owns the workspace destination. Fjord proposes
+Under [proposed D26](decisions/D26-workspace-adoption.md), Havn accepts
+explicit roots in both independent and parent-directory layouts. A parent
+destination permits no sibling discovery. Only its own disjoint, reviewed
+configuration files can change. See [SF-20](bootstrap/sf-20/README.md). Fjord proposes
 components and evidenced relationships. Rune resolves practices against
 reviewed policy. A readiness check explains eligible workers independently
 of model selection. The CLI and future conversational clients show the same

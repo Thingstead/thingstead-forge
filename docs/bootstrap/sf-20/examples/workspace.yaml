@@ -1,0 +1,10 @@
+apiVersion: factory/v1alpha1
+kind: Workspace
+metadata:
+  name: demo
+  version: 0.1.0
+spec:
+  mode: local
+  repositories:
+    - demo/api
+    - demo/app

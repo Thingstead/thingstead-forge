@@ -46,8 +46,9 @@ Within a case keep all unrelated outputs unchanged.
 
 ## Contract conventions
 
-[contracts.schema.json](contracts.schema.json) describes the closed internal
-fixture vocabulary. Use an explicit version and kind. Reject duplicate keys
+[contracts.schema.json](contracts.schema.json) describes the original five vectors.
+The checker validates the closed OnboardingFixture separately and uses
+the existing public schemas for its three document projections. Use an explicit version and kind. Reject duplicate keys
 and unknown versions. Use lowercase SHA-256 of raw file bytes. Canonical
 structured digests use SF-20 sorted compact JSON. Order components by their
 SF-05 tuple, decisions by tuple and practice, evidence by relative path and
@@ -85,3 +86,39 @@ optional retrospective may suggest changes only.
 Run `uv run --frozen python tools/check.py` from a trusted checkout.
 [check.py](check.py) validates static examples, negative controls, case
 definitions and handoff coverage. No repository-under-test code is invoked.
+
+## Onboarding extensions
+
+[SF-22](../sf-22/README.md), [SF-23](../sf-23/README.md) and
+[SF-25](../sf-25/README.md) add 96 case definitions and 12 handoffs.
+Follow the same isolation, independent observation, reporting and reversal
+rules above. Use a fresh baseline per case. Outcomes apply to the named
+slice. An unrelated unresolved choice remains unresolved. All variants
+are synthetic data. No new runtime, dependency, public field or permission.
+
+1. Start with workspace.json and inventory.json. Apply reviewOverlay only
+   when specified. Compare the reviewed candidate to [engineering](engineering.json),
+   [catalog](catalog.json) and [workspace](configured.json). These JSON
+   objects describe YAML content for SF-20's existing three destinations.
+   Reuse the SF-20 encoding and ordering rules. No implied write.
+2. For extended cases overlay [onboarding](onboarding.json) addFiles by
+   exact virtual path, replacing web/package.json and adding admin.
+   Rebuild inventory and pins. With reviewed pnpm the two effective
+   manager/test pairs must match expected. Preserve the conflicting locks.
+3. For the positive edge case bind declaration to the current baseline
+   as a reviewed input with pointer /declaration and the digest of the
+   containing document. Append it to the baseline relationships. In all
+   other cases start without edges unless the setup provides one.
+4. For presets start with [minimal Workspace](../../factory-spec/examples/Workspace.minimal.yaml)
+   and bundle plus pin. Hash canonical compact sorted-key JSON of bundle
+   only, using the same UTF-8 digest convention as component IDs.
+   Apply restriction and request separately at mandatory organization and
+   local preference scope when specified. Reuse the fixed clock and routes.
+   Simulate accepted baselines in memory. Upgrade cases use a freshly pinned
+   0.2.0 copy with retrospective disabled unless the case corrupts a pin.
+
+Each implementation verifier compares exact projections, unchanged siblings,
+explanation references and side effects against these expectations. Record
+the pinned base, candidate, observed and expected results per ID, isolation
+controls, remaining risk and reversal. Missing independent observation blocks
+acceptance. Revert the affected increment and invalidate derived evidence.

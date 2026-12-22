@@ -1,0 +1,37 @@
+{
+  "apiVersion": "factory/v1alpha1",
+  "kind": "Catalog",
+  "metadata": {
+    "name": "demo",
+    "version": "0.1.0"
+  },
+  "spec": {
+    "components": [
+      {
+        "id": "2648cf654deebf382a26ada5d12c07233b817325d1f5852bd5e9c094a25b273c",
+        "repository": "demo/api",
+        "stack": "dotnet",
+        "path": "."
+      },
+      {
+        "id": "29bed7f7cfa0c392ac12cd56f993249372f77809fd5588bf727bfaf109b53b1e",
+        "repository": "demo/app",
+        "stack": "go",
+        "path": "."
+      },
+      {
+        "id": "98a14ef225f0c17b3f6c3b36ef3c5519529d15be2c38dd4bd44e384df9e4d053",
+        "repository": "demo/app",
+        "stack": "go",
+        "path": "tools"
+      },
+      {
+        "id": "05e944ce24ce6141b30a624c4853808093f8657068c2dbc13020e7a09db98435",
+        "repository": "demo/app",
+        "stack": "node",
+        "path": "web"
+      }
+    ],
+    "relationships": []
+  }
+}

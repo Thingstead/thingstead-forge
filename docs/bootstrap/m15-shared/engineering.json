@@ -1,0 +1,19 @@
+{
+  "apiVersion": "factory/v1alpha1",
+  "kind": "Profile",
+  "metadata": {
+    "name": "engineering",
+    "version": "0.1.0"
+  },
+  "spec": {
+    "practices": [],
+    "overrides": [
+      {
+        "repository": "demo/app",
+        "path": "web",
+        "manager": "pnpm",
+        "tests": []
+      }
+    ]
+  }
+}

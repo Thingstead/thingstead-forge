@@ -1,0 +1,64 @@
+{
+  "version": "internal/1",
+  "kind": "OnboardingFixture",
+  "addFiles": {
+    "app/web/package.json": "{\"name\":\"web\",\"private\":true,\"devDependencies\":{\"vitest\":\"1.0.0\"}}\n",
+    "app/admin/package.json": "{\"name\":\"admin\",\"devDependencies\":{\"jest\":\"29.0.0\"}}\n",
+    "app/admin/package-lock.json": "{}\n"
+  },
+  "expected": {
+    "admin": [
+      "npm",
+      "jest"
+    ],
+    "web": [
+      "pnpm",
+      "vitest"
+    ]
+  },
+  "declaration": {
+    "source": "05e944ce24ce6141b30a624c4853808093f8657068c2dbc13020e7a09db98435",
+    "target": "2648cf654deebf382a26ada5d12c07233b817325d1f5852bd5e9c094a25b273c",
+    "relation": "consumesApi",
+    "evidence": "declared"
+  },
+  "bundle": {
+    "version": "0.1.0",
+    "base": {
+      "mode": "local",
+      "method": "STEAD",
+      "engineering": "adaptive",
+      "remote": false,
+      "metered": false,
+      "publication": "unconfigured",
+      "retrospective": "advisory"
+    },
+    "layers": {
+      "Personal": [],
+      "Open Source": [
+        "contributor-checks",
+        "disclosure-review",
+        "release-review"
+      ],
+      "Team": [
+        "shared-practices",
+        "review-owners"
+      ],
+      "Organization": [
+        "policy-binding",
+        "worker-proof",
+        "approval-gates"
+      ]
+    }
+  },
+  "pin": {
+    "version": "0.1.0",
+    "digest": "a99f2b6144c03043c85e065c44c1dd07c07f237c0ddbdfa8fee0b2146556b32e"
+  },
+  "restriction": {
+    "remote": false
+  },
+  "request": {
+    "remote": true
+  }
+}

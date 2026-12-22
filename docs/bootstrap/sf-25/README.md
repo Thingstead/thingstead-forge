@@ -1,0 +1,59 @@
+# SF-25 · Built-in profiles and progressive configuration
+
+[Issue #78](https://github.com/Thingstead/thingstead-forge/issues/78) ·
+[D32](../../decisions/D32-presets.md) · [Cases](cases.json) ·
+[STEAD handoffs](handoff.md) · [Shared inputs and controls](../m15-shared/README.md#onboarding-extensions)
+
+## First visit
+
+Resolve [minimal Workspace](../../factory-spec/examples/Workspace.minimal.yaml)
+offline with no credentials, agent, VM, subscription, external binaries
+or selected repositories. Resolution alone never initiates inspection.
+Offer **Use existing practices** first. Show the baseline, let users change
+individual settings and expose the complete explanation on demand. SF-27
+owns presentation. All views consume one resolution.
+
+Use the synthetic [bundle](../m15-shared/onboarding.json) as the initial
+reference. These presets compose versioned local resources and review
+expectations. They add no public enum. Personal supplies the common base.
+Union selected checklist entries in the order below, deduplicating by ID.
+Resolve engineering preferences separately through [Rune](../sf-24/README.md).
+
+| Starting point | Review behavior |
+| --- | --- |
+| Personal | Local STEAD preview, adaptive practices, advisory retrospective, remote and metered use off, publication unconfigured. |
+| Open Source | Review contributions, disclosure and release evidence. Visibility stays unchanged. |
+| Team | Present shared practices and reviewer assignments. Missing reviewers remain unresolved. |
+| Organization | Require a verified policy binding. Check worker proof and approvals per workload. No implicit grant. |
+
+Select Personal automatically only for new unconfigured workspaces.
+Never infer a selection from ownership, visibility, remotes or repository
+count. Retain explicit choices. Intersect mandatory constraints across all
+layers even when switching presets. Missing required policy blocks dependent
+work. Do not fall back to Personal. SF-26 alone evaluates worker readiness.
+
+## Explanations and upgrades
+
+For each value expose key, effective value, scope, reason, source version,
+digest, pointer, mutability and any shadowed or denied preferences. Base
+values use factory scope and reason built-in unless superseded. For example,
+a local request for remote work under the sample restriction is blocked.
+Show false, the request and the mandatory policy reference. Preferences
+cannot turn readiness into authorization.
+
+Bind ordered selections, bundle version and canonical SHA-256 digest,
+referenced resource pins and policy digest to the reviewed adoption
+baseline under SF-28 ownership. Keep these in review state until that
+durable contract exists. No fourth output file or new Workspace field.
+If pin persistence is unavailable, allow preview only. A copied legacy
+workspace without its baseline needs explicit binding review.
+
+Verify pins before expansion. No network fallback. Compare old, edited
+and candidate effective settings on upgrade. Show even inherited changes.
+Decline retains prior pins. Acceptance requires a fresh review and atomic
+baseline update. Reversal verifies the prior bundle against current policy
+and requires a fresh diff. Never restore old authority.
+
+**resolved** means configuration is explained, **review** requires a
+choice, **blocked** denies affected use and **invalid** rejects malformed
+or mismatched inputs. These internal outcomes add no CLI exit codes.

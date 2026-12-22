@@ -16,7 +16,7 @@ Open source under Apache-2.0. Designed for local use and self-hosting.
 
 ## Publishing plan
 
-Keep technical documentation beside the code. Publish at `forge.thingstead.io` and link from the Thingstead directory. The proposed source location is `website/` in the product repository with independent deployment. Public builds must work without private package access. Confirm redistribution rights before including brand assets. Resolve Markdown links to public repository URLs when publishing. Verify the catalog entry before adding another card. Use the public repository as the primary destination until a release exists.
+Keep technical documentation beside the code. Publish at `forge.thingstead.io` and link from the Thingstead directory. The [static site](../website/index.html) lives in `website/` and deploys independently. Public builds must work without private package access. Confirm redistribution rights before including brand assets. Resolve Markdown links to public repository URLs when publishing. Verify the catalog entry before adding another card. Use the public repository as the primary destination until a release exists.
 
 - **First public commit** — Verify README links, prerequisites, private reporting and the offline preview from a clean checkout. Include an explanation of what is still planned.
 - **M1 development** — Change behavior and its docs in the same PR. Include a synthetic discovery walkthrough, supported platforms, filesystem access and explanations of unknown and stale evidence. Test the actual commands before publishing a quickstart.
@@ -26,6 +26,20 @@ Keep technical documentation beside the code. Publish at `forge.thingstead.io` a
 ## M1 review direction
 
 SF-13 pairs a simulated terminal with two spatial buildings. Show the role of each repository when selected. Accept `thingstead-forge explain git-shelf` and `tforge explain git-shelf`. The visitor can propose an archive rename, verify the stale reference and reset the example. Use synthetic data, no shell execution and no credentials. Support keyboard navigation, small viewports and reduced motion.
+
+### Local verification
+
+Open `website/index.html` directly in a browser. The four files in `website/` need no build, dependencies or server. Keep `website/forge.svg` identical to the [gold master](brand/forge-gold.svg).
+
+1. Tab to the terminal. Run both command forms above and confirm the same Git Shelf → Homebrew tap relationship.
+2. Choose **Verify** before a rename. The reference matches and installation remains unknown.
+3. Use **Plan rename**, then focus each building with Tab and inspect it with Enter or Space. Git Shelf proposes `shelf.tar.gz` while the formula still names `git-shelf.tar.gz`.
+4. **Verify** reports a blocked release. **Reset** clears the proposal and history. Verify again to confirm the match.
+5. Repeat at a narrow viewport and with reduced motion enabled. Check visible focus, readable status messages, a stationary connector under reduced motion and working navigation.
+
+Repeat these checks signed out at `forge.thingstead.io` before closing SF-13.
+
+### Catalog integration
 
 SF-14 verifies a single catalog entry leading to `forge.thingstead.io`, with accessible public source and documentation links. Verify as a signed-out visitor before announcing availability.
 

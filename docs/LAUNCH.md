@@ -31,4 +31,4 @@ SF-14 verifies a single catalog entry leading to `forge.thingstead.io`, with acc
 
 ## Dark appearance
 
-Preview the hybrid demo in [Nidavellir](IDENTITY.md). Keep the short Forge headline next to the Thingstead navigation. Use the [Contour mark](IDENTITY.md#forge-mark) in the preview. Check its legibility at 16, 24 and 32 pixels before choosing the favicon. Keep alternate studies separate from the public package.
+Preview the hybrid demo in [Nidavellir](IDENTITY.md). Keep the short Forge headline next to the Thingstead navigation. Use the [N3 hammer](IDENTITY.md#forge-mark) in the preview. Check its legibility at 16, 24 and 32 pixels before choosing the favicon. Keep alternate studies separate from the public package.

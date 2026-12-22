@@ -1,0 +1,226 @@
+[
+  {
+    "id": "I01",
+    "group": "scope",
+    "setup": "Preview the independent example with both explicit bindings.",
+    "expect": "Match independent.json and access no sibling.",
+    "exit": 0
+  },
+  {
+    "id": "I02",
+    "group": "scope",
+    "setup": "Preview the parent example with an unreadable private sibling and planted task.",
+    "expect": "Match parent.json. Observe no parent enumeration, sibling open or task execution.",
+    "exit": 0
+  },
+  {
+    "id": "I03",
+    "group": "scope",
+    "setup": "Repeat a repository ID for two different paths.",
+    "expect": "Reject the duplicate before scanning.",
+    "exit": 2
+  },
+  {
+    "id": "I04",
+    "group": "scope",
+    "setup": "Bind one directory twice under different IDs, then try a root inside another root.",
+    "expect": "Reject both alias and nested repository selections.",
+    "exit": 3
+  },
+  {
+    "id": "I05",
+    "group": "scope",
+    "setup": "Set W equal to a checkout, inside it, then mix external and child roots.",
+    "expect": "Reject all three layouts.",
+    "exit": 3
+  },
+  {
+    "id": "I06",
+    "group": "scope",
+    "setup": "Select a root under C, a linked root, then a path through another workspace authority.",
+    "expect": "Reject all three without exposing link targets.",
+    "exit": 3
+  },
+  {
+    "id": "I07",
+    "group": "ownership",
+    "setup": "Place project.yaml and theme data under the selected child .tforge.",
+    "expect": "Preserve their bytes. Only the parent workspace output may be proposed.",
+    "exit": 0
+  },
+  {
+    "id": "I08",
+    "group": "ownership",
+    "setup": "Leave unrelated design assets and a seed under W/.tforge.",
+    "expect": "Keep unrelated files intact and propose only missing owned configuration.",
+    "exit": 0
+  },
+  {
+    "id": "I09",
+    "group": "ownership",
+    "setup": "Put a valid but unmanaged workspace.yaml at the destination.",
+    "expect": "Require explicit adoption. No ownership inferred.",
+    "exit": 3
+  },
+  {
+    "id": "I10",
+    "group": "ownership",
+    "setup": "Replace C with a symlink to a checkout before preview.",
+    "expect": "Refuse before opening any redirected target.",
+    "exit": 3
+  },
+  {
+    "id": "I11",
+    "group": "ownership",
+    "setup": "Offer a hard-linked owned destination and a case-colliding path in separate runs.",
+    "expect": "Refuse both aliases without writing.",
+    "exit": 3
+  },
+  {
+    "id": "I12",
+    "group": "ownership",
+    "setup": "Run a preview over the accepted baseline without drift.",
+    "expect": "Match unchanged.json. No files, timestamps or local records change.",
+    "exit": 0
+  },
+  {
+    "id": "I13",
+    "group": "planning",
+    "setup": "Reverse repeated repo arguments in the parent preview.",
+    "expect": "Identical canonical plan bytes and digest.",
+    "exit": 0
+  },
+  {
+    "id": "I14",
+    "group": "planning",
+    "setup": "Move the parent and both children together and explicitly rebind them.",
+    "expect": "Reproduce the logical plan. Require fresh local authorization.",
+    "exit": 0
+  },
+  {
+    "id": "I15",
+    "group": "planning",
+    "setup": "Change only the policy version with compatible defaults.",
+    "expect": "Change policyDigest and planDigest even when output bytes match.",
+    "exit": 0
+  },
+  {
+    "id": "I16",
+    "group": "planning",
+    "setup": "Keep both locks and supply a reviewed path selection for pnpm.",
+    "expect": "Keep both observations, effective pnpm and untouched sibling decisions.",
+    "exit": 0
+  },
+  {
+    "id": "I17",
+    "group": "planning",
+    "setup": "Prohibit all observed tools for app in mandatory policy.",
+    "expect": "Report restricted choice and no effective manager.",
+    "exit": 5
+  },
+  {
+    "id": "I18",
+    "group": "planning",
+    "setup": "Exceed the entry budget for one selected root.",
+    "expect": "Report incomplete evidence. Suppress actionable plan and writes.",
+    "exit": 4
+  },
+  {
+    "id": "I19",
+    "group": "review",
+    "setup": "Cancel at the interactive scope prompt.",
+    "expect": "No inspection or state creation.",
+    "exit": 130
+  },
+  {
+    "id": "I20",
+    "group": "review",
+    "setup": "Decline the final write after resolving a choice interactively.",
+    "expect": "Discard staged choices. No destination or coordinator state created.",
+    "exit": 130
+  },
+  {
+    "id": "I21",
+    "group": "review",
+    "setup": "Request JSON with both locks and a terminal available.",
+    "expect": "Match ambiguous.json. No prompts or writes.",
+    "exit": 5
+  },
+  {
+    "id": "I22",
+    "group": "review",
+    "setup": "Pipe affirmative input to text mode with the two conflicting locks.",
+    "expect": "Report the same unresolved choice. Never consume a piped approval.",
+    "exit": 5
+  },
+  {
+    "id": "I23",
+    "group": "review",
+    "setup": "Run bare init without a terminal.",
+    "expect": "Reject missing explicit inputs without consulting the current tree.",
+    "exit": 2
+  },
+  {
+    "id": "I24",
+    "group": "approval",
+    "setup": "Approve the exact parent plan interactively and reload.",
+    "expect": "Only the approved workspace bytes appear. A subsequent preview is unchanged.",
+    "exit": 0
+  },
+  {
+    "id": "I25",
+    "group": "approval",
+    "setup": "Change package.json after the last reviewed preview.",
+    "expect": "Reject stale inputs and require a new review.",
+    "exit": 6
+  },
+  {
+    "id": "I26",
+    "group": "approval",
+    "setup": "Swap the destination for a link immediately before publication.",
+    "expect": "Refuse redirected access, leave the target unchanged.",
+    "exit": 3
+  },
+  {
+    "id": "I27",
+    "group": "approval",
+    "setup": "Change the destination baseline or policy after review in separate runs.",
+    "expect": "Reject both stale approvals without overwriting intervening edits.",
+    "exit": 6
+  },
+  {
+    "id": "I28",
+    "group": "approval",
+    "setup": "Replay a consumed grant, then attempt approval against a different physical root.",
+    "expect": "Reject both attempts even when the portable digest is identical.",
+    "exit": 6
+  },
+  {
+    "id": "I29",
+    "group": "recovery",
+    "setup": "Load an unsupported future version and a duplicate-key document separately.",
+    "expect": "Refuse both without conversion or partial output.",
+    "exit": 2
+  },
+  {
+    "id": "I30",
+    "group": "recovery",
+    "setup": "Load an older document with no reviewed converter.",
+    "expect": "Refuse implicit upgrade and explain the migration prerequisite.",
+    "exit": 2
+  },
+  {
+    "id": "I31",
+    "group": "recovery",
+    "setup": "Interrupt each commit boundary and separately make recovery evidence unavailable after a visible write.",
+    "expect": "Recover to a verified baseline or completion when provable. With missing evidence hold and block successors.",
+    "exit": 7
+  },
+  {
+    "id": "I32",
+    "group": "recovery",
+    "setup": "Edit an owned output manually before confirming inverse changes.",
+    "expect": "Stop reversal, preserve human edits and all unrelated files.",
+    "exit": 6
+  }
+]

@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SF-20 logical adoption preview",
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$(?![\\s\\S])"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}(/[a-z][a-z0-9-]{0,62})?$(?![\\s\\S])"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "apiVersion",
+    "kind",
+    "workspace",
+    "layout",
+    "repositories",
+    "inputsDigest",
+    "policyDigest",
+    "baselineDigest",
+    "changes",
+    "decisions",
+    "readiness",
+    "outcome",
+    "planDigest"
+  ],
+  "properties": {
+    "apiVersion": {
+      "const": "factory/v1alpha1"
+    },
+    "kind": {
+      "const": "AdoptionPlan"
+    },
+    "workspace": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$(?![\\s\\S])"
+    },
+    "layout": {
+      "enum": [
+        "parent",
+        "independent"
+      ]
+    },
+    "repositories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/repository"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "inputsDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "policyDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "baselineDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "action",
+          "before",
+          "after",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "enum": [
+              ".tforge/workspace.yaml",
+              ".tforge/profiles/engineering.yaml",
+              ".tforge/catalog.yaml"
+            ]
+          },
+          "action": {
+            "enum": [
+              "create",
+              "update"
+            ]
+          },
+          "before": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "const": null
+              }
+            ]
+          },
+          "after": {
+            "$ref": "#/$defs/digest"
+          },
+          "reason": {
+            "enum": [
+              "workspace",
+              "practices",
+              "catalog"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "action": {
+                "const": "create"
+              },
+              "before": {
+                "const": null
+              }
+            }
+          },
+          {
+            "properties": {
+              "action": {
+                "const": "update"
+              },
+              "before": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 0
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "componentDigest",
+          "observed",
+          "configured",
+          "effective",
+          "reason"
+        ],
+        "properties": {
+          "repository": {
+            "$ref": "#/$defs/repository"
+          },
+          "componentDigest": {
+            "$ref": "#/$defs/digest"
+          },
+          "observed": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9._+-]{0,63}$(?![\\s\\S])"
+            },
+            "uniqueItems": true,
+            "minItems": 0
+          },
+          "configured": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._+-]{0,63}$(?![\\s\\S])"
+              },
+              {
+                "const": null
+              }
+            ]
+          },
+          "effective": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._+-]{0,63}$(?![\\s\\S])"
+              },
+              {
+                "const": null
+              }
+            ]
+          },
+          "reason": {
+            "enum": [
+              "observed",
+              "override",
+              "default",
+              "conflict",
+              "restricted"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "properties": {
+              "reason": {
+                "const": "observed"
+              },
+              "effective": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._+-]{0,63}$(?![\\s\\S])"
+              }
+            }
+          },
+          {
+            "properties": {
+              "reason": {
+                "const": "override"
+              },
+              "effective": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._+-]{0,63}$(?![\\s\\S])"
+              }
+            }
+          },
+          {
+            "properties": {
+              "reason": {
+                "const": "default"
+              },
+              "effective": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9._+-]{0,63}$(?![\\s\\S])"
+              }
+            }
+          },
+          {
+            "properties": {
+              "reason": {
+                "const": "conflict"
+              },
+              "effective": {
+                "const": null
+              }
+            }
+          },
+          {
+            "properties": {
+              "reason": {
+                "const": "restricted"
+              },
+              "effective": {
+                "const": null
+              }
+            }
+          }
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 0
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local",
+        "deployment"
+      ],
+      "properties": {
+        "local": {
+          "enum": [
+            "ready",
+            "blocked",
+            "unknown"
+          ]
+        },
+        "deployment": {
+          "enum": [
+            "blocked",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "planned",
+        "unchanged",
+        "needs_decision"
+      ]
+    },
+    "planDigest": {
+      "$ref": "#/$defs/digest"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "outcome": {
+          "const": "planned"
+        },
+        "changes": {
+          "minItems": 1
+        },
+        "decisions": {
+          "not": {
+            "contains": {
+              "properties": {
+                "effective": {
+                  "const": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "unchanged"
+        },
+        "changes": {
+          "maxItems": 0
+        },
+        "decisions": {
+          "not": {
+            "contains": {
+              "properties": {
+                "effective": {
+                  "const": null
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "outcome": {
+          "const": "needs_decision"
+        },
+        "decisions": {
+          "contains": {
+            "properties": {
+              "effective": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

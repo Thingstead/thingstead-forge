@@ -1,0 +1,32 @@
+{
+  "apiVersion": "factory/v1alpha1",
+  "kind": "AdoptionPlan",
+  "workspace": "demo",
+  "layout": "parent",
+  "repositories": [
+    "demo/api",
+    "demo/app"
+  ],
+  "inputsDigest": "6621c75d3a415dcb9be6c295e55ccc4c40733f417c3cb4c236f7a4f032a5c10a",
+  "policyDigest": "09e0dca4fa8578c139c495c3540f26c23137d5430ad033cb06ba6b5f7103c066",
+  "baselineDigest": "4274b66350bdd20a40fe8c4a39e62af0f92af7c2258c9f6633c378e81924ff87",
+  "changes": [],
+  "decisions": [
+    {
+      "repository": "demo/app",
+      "componentDigest": "fc4bd7a870c3a25f392ac0288a50bd6a28627baf7b9349590e94cfc89e9989ff",
+      "observed": [
+        "npm"
+      ],
+      "configured": null,
+      "effective": "npm",
+      "reason": "observed"
+    }
+  ],
+  "readiness": {
+    "local": "unknown",
+    "deployment": "blocked"
+  },
+  "outcome": "unchanged",
+  "planDigest": "27472afefd79775d310dbe909fad46337af23a8f957df3d6e3fca53fc8aa1732"
+}

@@ -13,6 +13,7 @@ from preview import BACKLOG, BLUEPRINT, ROOT, SEED, plan, preview
 contracts = ROOT / "docs/factory-spec"
 runpy.run_path(str(contracts / "validate.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/sf-09/check.py"))
+runpy.run_path(str(ROOT / "docs/bootstrap/sf-20/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/sf-08/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/approval-store/check.py"))
 runpy.run_path(str(ROOT / "docs/bootstrap/approval-store/integration/check.py"))

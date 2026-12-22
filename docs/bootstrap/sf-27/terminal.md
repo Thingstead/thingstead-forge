@@ -18,7 +18,7 @@
 ## Anatomy
 
 Use the Thingstead home path and Forge wordmark in text. Rich clients use
-the approved Contour asset. Retain the host background by default. Apply
+the approved N3 hammer. Retain the host background by default. Apply
 these trusted Nidavellir defaults where supported. Symbols always have labels.
 
 | Semantic token | Value | Role |

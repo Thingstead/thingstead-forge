@@ -53,9 +53,11 @@ The proposed palette uses charcoal surfaces, ivory text, muted gold for focus an
 
 ## Forge mark
 
-**Contour** is the Thingstead Forge mark. A rounded border follows the silhouette of the S3C Rounded hammer. The left half of the T forms the tapered peen. The two straight arms of the F align to form the flat striking face. Preserve the 18° tilt, spacing between the border and hammer, rounded corners and open gap between the parallel handle strokes.
+The **N3 snub-nosed hammer** identifies Thingstead Forge. Preserve the angle, paired rounded shoulders, short flat nose, softened corners, split handle and tilde. Keep the original viewBox and scale the mark proportionally.
 
 Use the [gold SVG](brand/forge-gold.svg) on dark backgrounds and the [ink SVG](brand/forge-ink.svg) on light backgrounds. Pair it with **Forge** when the Thingstead name is already visible. Give standalone uses the accessible name **Thingstead Forge**.
+
+Use the [Nidavellir app icon](brand/forge-app.svg) for launcher tiles. Keep its rounded background out of standalone marks.
 
 ### Using the name and logo
 

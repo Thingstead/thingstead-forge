@@ -150,3 +150,36 @@ SF-24D rule references, digest binding and plan projection.
 
 Run `go test -count=1 ./internal/rune -run TestResolve` for cases 21–30,
 the two shared practice projections, policy ties and malformed targets.
+
+## SF-24D · Review pins and manager projection
+
+Call `rune.Review` with a complete portable inventory and a trusted rule
+index. Each item pairs an SF-24C component with its SF-20 tuple digest
+and same-directory evidence paths. Supply lowercase raw SHA-256 file pins.
+An empty digest denotes a presence marker. A manifest always needs a pin.
+Observation sources identify those relative paths. The caller maps the
+validated graph, mandatory policy and reviewed overlay to their applicable
+rules. Index each rule by its pinned document digest, `#` and JSON Pointer,
+for example the policy digest followed by `#/allowed`. The mapper verifies
+document trust and scope. Rune checks indexed values and tuple identities
+before projecting any manager. It never opens a path or resolves a pointer
+against an external service.
+
+Retain the local traces, including test choices, shadowed sources and
+denying rules. Two competing defaults suppressed by an unsupported
+declaration retain a configuration conflict without selecting a manager.
+For demo/app, removing the web overlay restores both lock observations
+and the conflict. The manager projection has a null effective value and
+exit 5. With the reviewed overlay both configured and effective are pnpm.
+Required unknowns and blocking test decisions stop projection.
+
+Compare both `InputPin` and `PolicyDigest` before reusing a review. A change
+to either invalidates it. The local Rune pin covers the ordered component
+tuples, evidence pins, applicable rule references, preferences and decisions.
+The coordinator retains responsibility for the full SF-20 inputsDigest
+over inventory, resolution and bundle pin, plus any relied-on proof references.
+New local bindings still require consent even if the portable review matches.
+
+Run `go test -count=1 ./internal/rune -run TestReview` for cases 31–40
+and the shared review-plan decision comparison. On regression withhold
+the projection and invalidate dependent reviews.

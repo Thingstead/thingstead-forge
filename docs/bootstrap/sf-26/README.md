@@ -72,3 +72,16 @@ expose a reviewed adapter contract. Deployment operators own private worker
 custody, measurements, local controls and approval decisions. A private
 qualification profile may require a VM. Preserve portable alternatives for
 other workloads. No privileged Thingstead route is assumed.
+
+## SF-26A · Offline inventory check
+
+Call `readiness.Check` with one requested route and a supplied inventory.
+The example local preview needs the read capability and no provider.
+The synthetic deployment route requires isolation and a compatible provider.
+An advertised control can satisfy this input check without proving the
+control is effective. An incompatible route never selects another worker.
+
+Run `go test -count=1 ./internal/ravn/readiness` for cases 01–08.
+The internal snapshot uses `internal/1` for the synthetic adapter protocol.
+A compatible snapshot is input for SF-26B. Proof, eligibility, capacity
+and portable reporting remain separate. No provider or worker is contacted.

@@ -24,6 +24,31 @@ OUTCOMES = {
 }
 
 
+# Pin each lane's expected outcomes by case number independently of cases.json.
+CASE_OUTCOMES = {
+    21: {
+        "complete": (1, 2, 8, 13, 14, 15, 17, 18, 21, 23, 24, 25, 26, 29, 33, 35, 37, 38, 39),
+        "unsafe": (3, 4, 5, 6, 7, 40),
+        "incomplete": (9, 10, 11, 12, 22, 32),
+        "diagnostic": (16, 19, 20, 27, 28, 30, 31, 34, 36),
+    },
+    24: {
+        "resolved": (1, 11, 14, 15, 17, 18, 20, 22, 23, 25, 27, 29, 31, 32, 34, 36, 37, 38),
+        "invalid": (2, 3, 4, 5, 6, 7, 8, 9, 10, 40),
+        "blocked": (12, 13, 19, 35),
+        "ambiguous": (16, 21, 24, 26, 33, 39),
+        "unknown": (28, 30),
+    },
+    26: {
+        "eligible": (1, 10, 26, 30),
+        "invalid": (2, 3, 29),
+        "blocked": (4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 31, 32),
+        "unavailable": (24, 27, 28),
+    },
+}
+SCOPE_CONTROLS = {"remote-v1": "isolation", "local-v1": "read"}
+
+
 def require(ok, context):
     if not ok:
         raise ValueError(context)
@@ -54,6 +79,13 @@ def check_cases(issue, rows, handoff):
     require(len(rows) == total and len(sections) == count, "coverage")
     require(len({row["setup"] for row in rows}) == len(rows), "duplicate stimulus")
     require({row["outcome"] for row in rows} == OUTCOMES[issue], "outcomes")
+    if issue in CASE_OUTCOMES:
+        expected = sorted(
+            (f"SF-{issue}-{number:02}", outcome)
+            for outcome, numbers in CASE_OUTCOMES[issue].items()
+            for number in numbers
+        )
+        require([(row["id"], row["outcome"]) for row in rows] == expected, f"SF-{issue} case outcomes")
     for i, section in enumerate(sections):
         key = f"{issue}{chr(65+i)}"
         require(section.startswith(f"SF-{key} · "), key)
@@ -134,6 +166,7 @@ def check_vectors(data):
                 "route binding")
         require(proof["scope"] == route["scope"] and proof["verifier"] == "observer"
                 and [proof["control"]] == route["required"] == route["advertised"], "proof scope")
+        require(proof["control"] == SCOPE_CONTROLS[route["scope"]], "scope control")
         require(not proof["revoked"] and proof["issued"] <= fixture["clock"], "invalid proof")
         valid = fixture["clock"] < proof["expires"]
         require(result["eligible"] == valid and not result["denied"], "eligibility")
@@ -324,16 +357,47 @@ for path, bad in [
     raise AssertionError(path)
 
 
+# Keep all reports consistent with each other while changing the control
+# under the original proof scope.
+altered = copy.deepcopy(vectors)
+route = altered["workspace"]["routes"][1]
+finding = altered["readiness"]["findings"][1]
+for record in (route, finding):
+    record["required"] = ["isolation"]
+    record["advertised"] = ["isolation"]
+finding["verified"] = ["isolation"]
+altered["workspace"]["proofs"][1]["control"] = "isolation"
+missed = []
+try:
+    check_vectors(altered)
+except ValueError as exc:
+    require(str(exc) == "scope control", str(exc))
+else:
+    missed.append("local-v1 control substitution")
+
+
 terminal = (ROOT.parent / "sf-27/terminal.md").read_text()
 principles = terminal.split("## Ten design principles")[1].split("## Anatomy")[0]
 require([line.split(".")[0] for line in principles.splitlines() if line.strip()]
         == [str(i) for i in range(1, 11)], "ten ordered principles")
 
+# Swap valid outcomes without changing aggregate coverage.
+swaps = {21: 3, 24: 5, 26: 9}
 for issue in SIZES:
     folder = ROOT.parent / f"sf-{issue}"
     cases = read(folder / "cases.json")
     text = (folder / "handoff.md").read_text()
     check_cases(issue, cases, text)
+    if issue in swaps:
+        swapped = copy.deepcopy(cases)
+        first, other = swapped[0], swapped[swaps[issue] - 1]
+        first["outcome"], other["outcome"] = other["outcome"], first["outcome"]
+        try:
+            check_cases(issue, swapped, text)
+        except ValueError as exc:
+            require(str(exc) == f"SF-{issue} case outcomes", str(exc))
+        else:
+            missed.append(f"SF-{issue} outcome swap")
     for bad, doc in [(cases[:-1], text), (cases, text.replace("**Assess**", "", 1))]:
         try:
             check_cases(issue, bad, doc)
@@ -341,4 +405,5 @@ for issue in SIZES:
             continue
         raise AssertionError(issue)
 
-print("M1.5 static validation passed: 11 vectors, 48 rejection checks, 408 case definitions, 47 handoffs")
+require(not missed, f"accepted invalid fixtures: {missed}")
+print("M1.5 static validation passed: 11 vectors, 52 rejection checks, 408 case definitions, 47 handoffs")

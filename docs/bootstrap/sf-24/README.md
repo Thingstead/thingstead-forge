@@ -117,3 +117,36 @@ effective value. Component matching and multi-value tests belong to SF-24C.
 
 Run `go test -count=1 ./internal/rune -run 'Rank|ScopePrecedence'` for cases
 11–20, permutations, input validation and ownership checks.
+
+## SF-24C · Practice decisions per component
+
+Pass the complete reviewed inventory to `rune.Resolve` in canonical order.
+Include projects without manager or test evidence so a directory override
+cannot silently select one of several projects. Map normalized manager
+and test observations to their inventory sources, a supported declaration
+to `Declaration`, and an unsupported declaration to
+`UnsupportedManagerSource`. Supply applicable restrictions per practice
+and set `Required` for inputs needed by the plan.
+
+For example, demo/app at web/package.json has npm and pnpm locks.
+Without the overlay, the manager is ambiguous. An exact override for
+demo/app at web selects pnpm and keeps both observations and the conflict.
+It cannot affect web-old or demo/other. Supply defaults with a stack and
+an exact directory or `**`. Supply overrides with an exact directory and
+no stack selector. Use `.` for the repository root.
+
+An unsupported manager declaration suppresses defaults. If policy permits
+only pnpm and an npm lock is present, the result remains blocked even
+with an unsupported declaration. Keep the lock sources and unsupported
+declaration source. With only a forbidden npm default and the unsupported
+declaration, the result is unknown. A permitted exact override can still
+resolve the choice.
+
+Compatible xunit and nunit observations select both. An empty tests override
+makes no explicit choice, so observed xunit remains effective. A supported
+list alone selects nothing. A required practice without a resolution is
+incomplete. Preserve the pinned inputs alongside these decisions for
+SF-24D rule references, digest binding and plan projection.
+
+Run `go test -count=1 ./internal/rune -run TestResolve` for cases 21–30,
+the two shared practice projections, policy ties and malformed targets.

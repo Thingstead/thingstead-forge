@@ -90,3 +90,36 @@ Keep content local to parsers. Go and mise interpretation follow in C and D.
 Run `go test -count=1 ./internal/workspace ./internal/discovery -run 'Onboarding|EntriesA05'`
 for the scope and coordination regressions. CLI exit mapping and complete
 inventory integration remain later checks.
+
+## SF-21C · Passive Go module evidence
+
+Pass each ordered batch from `CollectInputs` to `discovery.ReadGo`. For
+example, a root and a nested `tools/go.mod` yield two components keyed by
+repository, stack `go` and relative manifest path even if their bytes match.
+A declaration `go 1.26.12` with `toolchain go1.26.13` yields minimum
+`1.26.12` and preference `go1.26.13` with the same manifest digest.
+A local replacement yields `ignored-replace` without exposing its target.
+Within one go.mod, repeated replacements for the same module must have
+identical literal targets. For example, replacing example.org/x with both
+`../one` and `../two` makes that module incomplete. The reader neither
+normalizes nor opens either target. Distinct modules may use different targets.
+A go.work digest yields `workspace-marker-only` regardless of membership.
+A go.sum marker carries no digest. Neither marker authorizes another read.
+
+The dependency-free goreader leaf accepts a bounded subset of unquoted
+ASCII directives, line comments, one module, optional numeric Go 1.x and
+toolchain declarations, simple require lines or blocks with release or
+timestamp-hash versions, and single local replacement lines. It checks
+require major suffixes but does no dependency resolution or verification.
+Quoted paths, gopkg.in paths, other directives and unsupported versions
+conservatively yield `invalid-or-unsupported-module`, as do malformed
+declarations and inputs over 1 MiB, 4096 bytes per line or 4096 nonempty
+lines after removing comments. Affected modules yield no component.
+Retain sibling evidence for diagnosis and withhold the plan. A broader
+grammar remains subject to [parser review](dependencies.md).
+
+Run `go test -count=1 ./internal/discovery/...` for cases 17–24 and parser
+seeds. Run `go test -bench BenchmarkModule ./internal/discovery/goreader`
+for synthetic allocation measurements. Independent access observations
+remain required before acceptance. On regression disable the projection
+and invalidate downstream inventory.

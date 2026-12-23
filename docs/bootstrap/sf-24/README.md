@@ -25,8 +25,10 @@ without substitution. A supported list alone does not require all tools.
 2. For competing preferences use increasing scope from factory, organization,
    workspace, blueprint, repository to initiative. Within a scope prefer exact
    directory over `**` and an explicit derived value over the inherited default
-   at equal specificity. Coalesce identical candidates. Different winners
-   at the same rank are ambiguous. Never break a tie by filename or order.
+   at equal specificity. Coalesce identical candidates. Different top choices
+   at the same rank are ambiguous only when policy permits them all. A veto
+   of any tied choice blocks selection. Keep every tied choice and its
+   distinct sources in either case. Never break a tie by filename or order.
 3. For managers use a permitted exact override first, then compatible
    declarations and observations. Distinct names require a decision even
    when one is a default. For tests preserve multiple compatible observations.
@@ -58,7 +60,7 @@ hashing. Preserve meaningful ordered lists. Never include local paths.
 | Internal state | Meaning |
 | --- | --- |
 | resolved | Use the explained effective values. An observed conflict can persist. |
-| ambiguous | Equally ranked candidates or competing manager evidence require review. |
+| ambiguous | Permitted choices tie or competing manager evidence requires review. |
 | blocked | A mandatory constraint prevents selection. |
 | unknown | Insufficient evidence. Only an optional unresolved practice may be omitted. |
 | invalid | Reject a malformed input graph before emitting decisions. |
@@ -91,3 +93,27 @@ Run `go test -count=1 ./internal/rune ./internal/onboarding` for cases
 01–10. Inspect each returned digest and rule pointer against the original
 document. A failed graph yields no partial expansion. Constraint ranking
 belongs to SF-24B. The SF-05 query still accepts self-contained inputs only.
+
+## SF-24B · Scalar policy ranking
+
+Pass applicable restrictions and candidates for one scalar practice to
+`rune.Rank`. Omit absent restrictions. An explicit restriction with zero
+values blocks selection. For example, intersecting an organization policy
+allowing npm and pnpm with a repository policy allowing only pnpm leaves
+pnpm available. A pnpm default resolves an evidence-free component. An
+exact initiative override requesting npm instead blocks selection.
+
+If npm and pnpm defaults tie under that pnpm-only policy, the result is
+`blocked`. If policy permits both, the tie is `ambiguous`. Both outcomes
+retain the two choices and their sources without selecting a value or
+falling back to a lower-ranked default.
+
+The caller supplies reviewed source references and retains all inputs.
+Observations carry no preference scope. Exact overrides outrank observations,
+which outrank defaults. Within each kind the six scopes, directory specificity
+and inheritance determine precedence. The result lists all top choices and
+their distinct sources in sorted order. Only a resolved choice has an
+effective value. Component matching and multi-value tests belong to SF-24C.
+
+Run `go test -count=1 ./internal/rune -run 'Rank|ScopePrecedence'` for cases
+11–20, permutations, input validation and ownership checks.

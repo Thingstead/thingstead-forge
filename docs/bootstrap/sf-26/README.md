@@ -85,3 +85,21 @@ Run `go test -count=1 ./internal/ravn/readiness` for cases 01–08.
 The internal snapshot uses `internal/1` for the synthetic adapter protocol.
 A compatible snapshot is input for SF-26B. Proof, eligibility, capacity
 and portable reporting remain separate. No provider or worker is contacted.
+
+## SF-26B · Synthetic proof coverage
+
+For each required control, pass the compatible snapshot from SF-26A,
+independently selected environment pins, the control, a synthetic claim
+and a trusted evaluation context to `readiness.CheckProof`. The context
+selects one trusted verifier for this check and supplies an authenticity
+result and revocation observation keyed by the entire claim. A change to
+any claim field requires a matching observation. The revocation check
+must be current at the supplied evaluation tick.
+
+For example, a deployment isolation proof issued at 50 and expiring at
+100 can cover the selected route at 99. At 100 the result is `expired`.
+The local preview's separate read proof can still be `verified`. Carry
+only verified controls into coverage and keep every other required
+control missing with its reason. SF-26C owns policy and eligibility.
+
+Run `go test -count=1 ./internal/ravn/readiness -run Proof` for cases 09–16.

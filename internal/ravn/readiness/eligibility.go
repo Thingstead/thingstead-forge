@@ -14,6 +14,7 @@ type Capacity uint8
 const (
 	Available Capacity = iota + 1
 	Busy
+	Disconnected
 )
 
 // ProviderTerms describe a specific proposed use. Costs and limits are in
@@ -37,14 +38,15 @@ type RoutePolicy struct {
 }
 
 const (
-	AbsentProof     Reason = "missing_proof"
-	TransferDenied  Reason = "transfer_denied"
-	TransferUnknown Reason = "transfer_unknown"
-	BillingDenied   Reason = "billing_denied"
-	BillingUnknown  Reason = "billing_unknown"
-	ContextRequired Reason = "interactive_context_required"
-	NoCapacity      Reason = "no_capacity"
-	CapacityUnknown Reason = "capacity_unknown"
+	AbsentProof        Reason = "missing_proof"
+	TransferDenied     Reason = "transfer_denied"
+	TransferUnknown    Reason = "transfer_unknown"
+	BillingDenied      Reason = "billing_denied"
+	BillingUnknown     Reason = "billing_unknown"
+	ContextRequired    Reason = "interactive_context_required"
+	WorkerDisconnected Reason = "worker_disconnected"
+	NoCapacity         Reason = "no_capacity"
+	CapacityUnknown    Reason = "capacity_unknown"
 )
 
 // Finding contains no route identifiers or raw policy or verifier inputs.
@@ -115,6 +117,9 @@ func Assess(w Workload, inv Inventory, policy RoutePolicy, claims map[Control]Pr
 	switch policy.Capacity {
 	case Available:
 		f.Capacity = Available
+	case Disconnected:
+		f.Capacity = Disconnected
+		f.Reasons = append(f.Reasons, WorkerDisconnected)
 	case Busy:
 		f.Capacity = Busy
 		f.Reasons = append(f.Reasons, NoCapacity)

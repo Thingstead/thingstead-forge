@@ -130,3 +130,33 @@ known cost even when free. Local preview needs no provider terms.
 Run `go test -count=1 ./internal/ravn/readiness -run Assess` for cases
 17–24. No finding selects a fallback, reserves capacity or grants
 execution. Portable reporting and summary projection belong to SF-26D.
+
+## SF-26D · Redacted readiness report
+
+Call `readiness.Evaluate` with one workspace, its supplied inventory,
+coordinator proposals and a shared trusted proof context. Repeat at the
+current tick for every preview. A blank workspace, a mixed workspace,
+an unknown workload or a duplicate workload and route pair rejects the
+report. A mismatched policy blocks its route without revealing its details.
+
+Findings follow workload, worker, provider, scope and placement order.
+This order distinguishes routes even when several workers share a placement.
+Keep the mapping private. Only the validated placement label appears
+alongside the workload and assessment. Hidden routes reveal no worker
+or placement. Keep findings local. Project only `Report.Summary` into
+SF-20. Each proposed route is required. A failed gate, busy worker or
+known disconnection blocks that workload even when another route passes.
+An absent workload or otherwise eligible route with uncertain capacity
+yields unknown. Only eligible, available local preview can be ready.
+
+At tick 100 the shared local read proof still covers preview and the
+remote isolation proof has expired. The result is local ready and
+deployment blocked. Renewing the remote proof with matching independent
+evidence and sufficient capacity changes deployment to unknown. It grants
+nothing. These displayed summaries participate in planDigest. Reissuing
+proof with unchanged summaries leaves preview identity unchanged.
+Proof-dependent authorization remains outside this preview.
+
+Run `go test -count=1 ./internal/ravn/readiness` to replay A–D, including
+the shared readiness vector and cases 25–32. Invalidate stale summaries
+and withdraw the projection on regression.

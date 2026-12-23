@@ -5,20 +5,34 @@ from tempfile import TemporaryDirectory
 import tarfile
 import unittest
 
-from spikes.sf09a.run import ROOT
+from spikes.sf09a.run import ENV, ROOT, command
 from tools.sf08 import packaging, verify as v
 
 
 class Integrity(unittest.TestCase):
-    def test_offline_evidence_includes_approval(self):
+    def test_offline_inventory_matches_linux_tests(self):
+        # Only the test consults the trusted checkout. Reports cannot define their own inventory.
+        packages = command("go", "list", "-mod=readonly", "-f",
+                           "{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}", "./...",
+                           env=dict(ENV, GOOS="linux", GOARCH="amd64", CGO_ENABLED="0"))
+        prefix = "github.com/Thingstead/thingstead-forge/internal/"
+        self.assertIn("approval", v.PACKAGES)
+        self.assertCountEqual(packages.splitlines(), [prefix + name for name in v.PACKAGES])
+
+    def test_offline_evidence_requires_exact_fresh_results(self):
         prefix = "ok\tgithub.com/Thingstead/thingstead-forge/internal/"
-        others = [f"{prefix}{name}\t0.100s" for name in v.PACKAGES if name != "approval"]
-        approval = f"{prefix}approval\t0.100s"
+        results = [f"{prefix}{name}\t0.100s" for name in v.PACKAGES]
+        v.test_evidence(list(reversed(results)))
+        for i, name in enumerate(v.PACKAGES):
+            others = results[:i] + results[i + 1:]
+            with self.subTest(missing=name), self.assertRaisesRegex(RuntimeError, "missing or repeated"):
+                v.test_evidence(others)
+            with self.subTest(repeated=name), self.assertRaisesRegex(RuntimeError, "missing or repeated"):
+                v.test_evidence([*results, results[i]])
+            with self.subTest(cached=name), self.assertRaisesRegex(RuntimeError, "unexpected or cached"):
+                v.test_evidence([*others, f"{prefix}{name}\t(cached)"])
         with self.assertRaisesRegex(RuntimeError, "missing or repeated"):
-            v.test_evidence(others)
-        v.test_evidence([*others, approval])
-        with self.assertRaisesRegex(RuntimeError, "missing or repeated"):
-            v.test_evidence([*others, approval, approval])
+            v.test_evidence([*results, f"{prefix}unexpected\t0.100s"])
 
     def test_s05_verify_before_unpack(self):
         payload = packaging.pack("root", {"file": (0o644, b"hello")})

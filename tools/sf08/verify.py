@@ -187,6 +187,7 @@ CONTROLS = ["socket SIGSYS", "connect SIGSYS", "missing vendor rejected"]
 
 
 PACKAGES = ("approval", "cli", "conventions", "discovery", "discovery/goreader",
+            "discovery/misereader",
             "explain", "fjord/homebrew", "knowledge", "ravn/readiness",
             "recovery", "transport/mcp", "workspace")
 PACKAGES += ("onboarding", "rune")

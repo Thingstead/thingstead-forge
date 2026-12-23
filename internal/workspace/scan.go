@@ -48,8 +48,9 @@ func Scan(bindings []string, limits Limits) ([]Inventory, error) {
 }
 
 type binding struct {
-	id  string
-	dir directory
+	name string
+	id   string
+	dir  directory
 }
 
 // Selection pins the identities used for both profile exclusion and traversal.
@@ -72,7 +73,11 @@ func Bind(bindings []string) (Selection, error) {
 	}
 	var roots []binding
 	for _, id := range slices.Sorted(maps.Keys(paths)) {
-		dir, err := resolve(paths[id])
+		name, err := launchPath(paths[id])
+		if err != nil {
+			return Selection{}, errUnsafe
+		}
+		dir, err := resolve(name)
 		if err != nil {
 			return Selection{}, errUnsafe
 		}
@@ -81,7 +86,7 @@ func Bind(bindings []string) (Selection, error) {
 				return Selection{}, errUnsafe
 			}
 		}
-		roots = append(roots, binding{id, dir})
+		roots = append(roots, binding{name: name, id: id, dir: dir})
 	}
 	return Selection{roots}, nil
 }

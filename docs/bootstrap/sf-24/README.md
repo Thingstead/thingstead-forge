@@ -72,3 +72,22 @@ override to configured. Omit optional unknowns and test lists from that
 envelope. Stop incomplete required input before plan construction. Never
 discard provenance from the local review. SF-25 supplies defaults and SF-27
 renders the decision. Neither may expand permission.
+
+## SF-24A · Local graph check
+
+Supply reviewed IDs, paths and raw SHA-256 pins to
+`onboarding.LoadProfiles` with a bound checkout selection. It applies the
+SF-05 file boundary before calling `rune.Expand`. Recheck every checkout
+binding before and after each read and before returning the graph. If a
+checkout is replaced or an ancestor redirects to a different directory,
+discard the entire result even when the profile digest matches.
+
+For example, a reviewed
+profile with `spec.extends` set to `builtin/base` requires that exact ID in
+the supplied set. Its verified parent appears first even if supplied last.
+No profile can cause a lookup on disk or in a registry through its ID.
+
+Run `go test -count=1 ./internal/rune ./internal/onboarding` for cases
+01–10. Inspect each returned digest and rule pointer against the original
+document. A failed graph yields no partial expansion. Constraint ranking
+belongs to SF-24B. The SF-05 query still accepts self-contained inputs only.

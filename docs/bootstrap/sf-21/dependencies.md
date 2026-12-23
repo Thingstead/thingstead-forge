@@ -17,3 +17,18 @@ the [D19 offline bundle checks](../../decisions/D19-hybrid-dependencies.md).
 Review module pins and sums separately. Defer an affected reader if the
 limits cannot be enforced. SF-24 and SF-26 require no additional runtime
 library for their proposed pure evaluation steps.
+
+## SF-21D dependency decision
+
+Use a Go standard library subset reader in a pure discovery leaf. No new
+parser module, transitive package, license or offline bundle change. The
+full TOML candidate remains unapproved. Avoid matching fragments of
+unknown syntax by checking the entire file before releasing hints.
+
+Bound each file to 1 MiB, 4096 bytes per line and 4096 statements.
+Allow bare keys, tables up to two segments deep and one level of arrays.
+Check duplicate declarations and key/table collisions. Reject multiline
+and escaped basic strings, nested arrays and unknown grammar with no
+partial hints. Only copy bounded numeric versions and fixed codes to
+results. Probe duplicate keys, oversized inputs, hostile strings, allocation
+cost and invalid suffixes before considering broader grammar support.

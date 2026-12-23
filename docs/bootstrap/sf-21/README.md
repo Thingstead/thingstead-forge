@@ -123,3 +123,27 @@ seeds. Run `go test -bench BenchmarkModule ./internal/discovery/goreader`
 for synthetic allocation measurements. Independent access observations
 remain required before acceptance. On regression disable the projection
 and invalidate downstream inventory.
+
+## SF-21D · Passive mise hints
+
+Call `discovery.ReadMise` on each complete `CollectInputs` batch. For
+example, `[tools]` followed by `go = "1.26.12"` in mise.toml supplies a
+root preference at `.` with the file digest. A child .mise.toml can record
+`node = "24"` independently. Neither changes a native minimum. Competing
+values in the same directory yield `conflicting-hints` and preserve both
+sources without selecting either.
+
+The [bounded reader](dependencies.md) recognizes bare keys, simple tables,
+single-line quoted strings without basic-string escapes, booleans and
+flat single-line arrays of those scalars. Only quoted numeric components
+separated by dots, up to 64 bytes, qualify for Go or Node hints. Dynamic
+strings, arrays and booleans yield `unsupported-hint` in the tools table.
+Tasks, environment and includes produce fixed diagnostics. No task runs,
+template expands or include loads. Duplicate keys, malformed files and
+syntax outside the subset yield `invalid-or-unsupported-mise`. Withhold
+the plan but preserve sibling observations for diagnosis.
+
+Run `go test -count=1 ./internal/discovery/...` for cases 25–32 and parser
+seeds. Run `go test -bench BenchmarkLiteral ./internal/discovery/misereader`
+for synthetic allocations. Independent observation remains required before
+acceptance. On regression disable the projection and retain markers only.

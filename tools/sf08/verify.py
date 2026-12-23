@@ -190,7 +190,7 @@ PACKAGES = ("approval", "cli", "conventions", "discovery", "discovery/goreader",
             "discovery/misereader",
             "explain", "fjord/homebrew", "knowledge", "ravn/readiness",
             "recovery", "transport/mcp", "workspace")
-PACKAGES += ("onboarding", "rune")
+PACKAGES += ("onboarding", "presets", "rune")
 DEMO = dict(helpForms=5, discovery="mixed and override", explanation="matched and unrelated",
             mcp="legacy and modern parity and sibling refusal",
             recall=["unbound", "confirmed", "changed", "missing"])

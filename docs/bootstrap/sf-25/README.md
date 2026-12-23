@@ -57,3 +57,24 @@ and requires a fresh diff. Never restore old authority.
 **resolved** means configuration is explained, **review** requires a
 choice, **blocked** denies affected use and **invalid** rejects malformed
 or mismatched inputs. These internal outcomes add no CLI exit codes.
+
+## SF-25A · Local composition
+
+`internal/presets.Compose` takes an expected pin and a selection. For an
+initial preview, use `BuiltinPin()` and set `NewUnconfigured` only when the
+caller has established that the workspace is new and unconfigured. With no
+IDs, other workspaces return `ErrReview`. Unknown IDs and pin mismatches
+return `ErrSelection` and `ErrPin` respectively, with no partial preview.
+
+The composer verifies the canonical digest of the compiled 0.1.0 bundle.
+It accepts no external bundle bytes. Selecting Team followed by Open Source
+returns Open Source then Team, the common seven base values and five checks.
+Personal appears in the selection only when requested or chosen by default.
+Organization lists requirements. Policy resolution, proof checks, access
+decisions and persistence remain outside this step.
+
+Run `go test -count=1 -v ./internal/presets` for cases SF-25-01 through
+SF-25-08 and pin controls. These tests exercise composition in memory.
+Independent observation remains required for acceptance. To reverse the
+increment, revert the package and inventory update together, discard
+derived previews and return to the prior verified baseline.

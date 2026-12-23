@@ -70,17 +70,25 @@ type pinnedRoot struct {
 	root *os.Root
 }
 
-func pin(name string) (pinnedRoot, error) {
+func launchPath(name string) (string, error) {
 	if name == "" {
-		return pinnedRoot{}, errUnsafe
+		return "", errUnsafe
 	}
 	if !filepath.IsAbs(name) {
 		cwd, err := os.Getwd()
 		if err != nil {
-			return pinnedRoot{}, errUnsafe
+			return "", errUnsafe
 		}
 		// Preserve link/.. until resolve checks the caller's original path.
 		name = cwd + string(filepath.Separator) + name
+	}
+	return name, nil
+}
+
+func pin(name string) (pinnedRoot, error) {
+	name, err := launchPath(name)
+	if err != nil {
+		return pinnedRoot{}, err
 	}
 	d, err := resolve(name)
 	if err != nil {

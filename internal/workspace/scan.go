@@ -104,7 +104,31 @@ func (s Selection) Scan(limits Limits) ([]Inventory, error) {
 }
 
 func (selection Selection) scan(limits Limits, beforeOpen func(string, string)) ([]Inventory, error) {
-	roots := selection.roots
+	return scanRoots(selection.roots, limits, beforeOpen, false)
+}
+
+// ScanInputs applies SF-05 bounds to the roots pinned by BindOnboarding.
+// The returned buffers belong to the coordinator, never to individual readers.
+func (scope *OnboardingScope) ScanInputs(limits Limits) ([]Inventory, error) {
+	return scope.scanInputs(limits, nil)
+}
+
+func (scope *OnboardingScope) scanInputs(limits Limits, beforeOpen func(string, string)) ([]Inventory, error) {
+	if !scope.Current() {
+		return nil, errUnsafe
+	}
+	roots := make([]binding, 0, len(scope.repositories))
+	for _, r := range scope.repositories {
+		roots = append(roots, binding{id: r.id, dir: directory{path: r.root.Name(), info: r.identity()}})
+	}
+	got, err := scanRoots(roots, limits, beforeOpen, true)
+	if err != nil || !scope.Current() {
+		return nil, errUnsafe
+	}
+	return got, nil
+}
+
+func scanRoots(roots []binding, limits Limits, beforeOpen func(string, string), onboarding bool) ([]Inventory, error) {
 	max := DefaultLimits()
 	if len(roots) == 0 || limits.Depth < 0 || limits.Depth > max.Depth ||
 		limits.Entries < 0 || limits.Entries > max.Entries ||
@@ -114,7 +138,7 @@ func (selection Selection) scan(limits Limits, beforeOpen func(string, string)) 
 	}
 	results := make([]Inventory, 0, len(roots))
 	for _, b := range roots {
-		s := scanner{result: Inventory{ID: b.id}, remaining: limits, beforeOpen: beforeOpen}
+		s := scanner{onboarding: onboarding, result: Inventory{ID: b.id}, remaining: limits, beforeOpen: beforeOpen}
 		if err := s.walkRoot(b.dir); err != nil {
 			return nil, errUnsafe
 		}
@@ -125,8 +149,9 @@ func (selection Selection) scan(limits Limits, beforeOpen func(string, string)) 
 }
 
 type scanner struct {
-	result    Inventory
-	remaining Limits
+	onboarding bool
+	result     Inventory
+	remaining  Limits
 	// Per-scan seam for deterministic replacement tests. No shared mutable hooks.
 	beforeOpen func(id, relative string)
 }
@@ -168,6 +193,33 @@ func (d *level) matches(entry os.FileInfo) bool {
 	return err == nil && os.SameFile(entry, now) && d.current()
 }
 
+// Check the exact workspace marker before dispatching any child in a
+// bounded listing. A child can sort before .tforge. Never list its assets.
+func (d *level) checkAuthority(names []string) error {
+	for _, name := range names {
+		if !strings.EqualFold(name, ".tforge") {
+			continue
+		}
+		entry, err := d.root.Lstat(name)
+		if err != nil || !entry.IsDir() {
+			return errUnsafe
+		}
+		config, err := d.root.OpenRoot(name)
+		if err != nil {
+			return errUnsafe
+		}
+		defer config.Close()
+		info, err := config.Stat(".")
+		if err != nil || !os.SameFile(entry, info) || !d.matches(entry) {
+			return errUnsafe
+		}
+		if _, err := config.Lstat("workspace.yaml"); !os.IsNotExist(err) || !d.matches(entry) {
+			return errUnsafe
+		}
+	}
+	return nil
+}
+
 func (s *scanner) walkRoot(dir directory) error {
 	root, err := os.OpenRoot(dir.path)
 	if err != nil {
@@ -199,6 +251,9 @@ func (s *scanner) walk(d *level, rel string, depth int) error {
 		return nil
 	}
 	s.remaining.Entries -= len(names)
+	if s.onboarding && (!distinctNames(names) || d.checkAuthority(names) != nil) {
+		return errUnsafe
+	}
 	slices.Sort(names)
 	for _, name := range names {
 		if !safeName(name) {
@@ -215,7 +270,15 @@ func (s *scanner) walk(d *level, rel string, depth int) error {
 		}
 		switch {
 		case entry.IsDir():
-			switch name {
+			directoryName := name
+			if s.onboarding {
+				// A different spelling can still name the same excluded directory.
+				directoryName = strings.ToLower(name)
+			}
+			if s.onboarding && strings.EqualFold(name, ".tforge") {
+				continue
+			}
+			switch directoryName {
 			case ".git", "node_modules", "bin", "obj", "dist", "coverage", ".venv", "vendor":
 				continue
 			}
@@ -251,6 +314,20 @@ func (s *scanner) walk(d *level, rel string, depth int) error {
 	return nil
 }
 
+// Refuse case collisions even when the source filesystem permits both
+// spellings. The same inventory must remain unambiguous after relocation.
+func distinctNames(names []string) bool {
+	seen := make(map[string]bool, len(names))
+	for _, name := range names {
+		key := strings.ToLower(name)
+		if seen[key] {
+			return false
+		}
+		seen[key] = true
+	}
+	return true
+}
+
 func safeName(name string) bool {
 	if !utf8.ValidString(name) || strings.ContainsAny(name, "\\:") {
 		return false
@@ -267,6 +344,15 @@ func safeName(name string) bool {
 // only, even if its contents are large, malformed or executable.
 func (s *scanner) selectFile(d *level, rel string, entry os.FileInfo) error {
 	name := entry.Name()
+	if s.onboarding {
+		switch name {
+		case "go.mod", "go.work", "mise.toml", ".mise.toml":
+			return s.readContent(d, rel, entry)
+		case "go.sum":
+			s.result.Files = append(s.result.Files, File{Path: rel})
+			return nil
+		}
+	}
 	switch name {
 	case "package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb",
 		"global.json", "Directory.Packages.props", "mise.toml", ".mise.toml", ".tool-versions", ".nvmrc", ".node-version":
@@ -280,6 +366,20 @@ func (s *scanner) selectFile(d *level, rel string, entry os.FileInfo) error {
 	if name != "package.json" && path.Ext(name) != ".csproj" && path.Ext(name) != ".fsproj" {
 		return nil
 	}
+	return s.readContent(d, rel, entry)
+}
+
+// SameFile alone cannot detect a new link to the same inode.
+func (s *scanner) currentContent(d *level, entry os.FileInfo) bool {
+	now, err := d.root.Lstat(entry.Name())
+	return err == nil && os.SameFile(entry, now) && (!s.onboarding || singleLink(now)) && d.current()
+}
+
+func (s *scanner) readContent(d *level, rel string, entry os.FileInfo) error {
+	if s.onboarding && !singleLink(entry) {
+		return errUnsafe
+	}
+	name := entry.Name()
 	code, limit := "file-limit", s.remaining.FileBytes
 	if s.remaining.TotalBytes < limit {
 		code, limit = "byte-limit", s.remaining.TotalBytes
@@ -291,7 +391,7 @@ func (s *scanner) selectFile(d *level, rel string, entry os.FileInfo) error {
 	if s.beforeOpen != nil {
 		s.beforeOpen(s.result.ID, rel)
 	}
-	if !d.matches(entry) {
+	if !s.currentContent(d, entry) {
 		return errUnsafe
 	}
 	f, err := d.root.OpenFile(name, readFlags, 0)
@@ -300,17 +400,17 @@ func (s *scanner) selectFile(d *level, rel string, entry os.FileInfo) error {
 	}
 	defer f.Close()
 	opened, err := f.Stat()
-	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(entry, opened) {
+	if err != nil || !opened.Mode().IsRegular() || !os.SameFile(entry, opened) || (s.onboarding && !singleLink(opened)) {
 		return errUnsafe
 	}
-	if !d.matches(entry) {
+	if !s.currentContent(d, entry) {
 		return errUnsafe
 	}
 	data, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
 	if err != nil {
 		return err
 	}
-	if !d.matches(entry) {
+	if !s.currentContent(d, entry) {
 		return errUnsafe
 	}
 	if len(data) > limit {

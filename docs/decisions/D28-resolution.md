@@ -1,14 +1,14 @@
 # D28 · Deterministic configuration resolution with provenance
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/77#issuecomment-7961779507)
 · [SF-24](../bootstrap/sf-24/README.md) · [D26](D26-workspace-adoption.md)
 · [Governance](../../GOVERNANCE.md)
 
-Allow feedback through at least 2026-12-29 17:57:41 UTC. Record the
-lead decision and dissent separately after considering D26. Neither a
-specification merge nor elapsed time adopts this proposal.
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 17:57:41 UTC.
+New evidence can reopen this decision.
 
 ## Problem
 
@@ -18,7 +18,7 @@ Conflicting lockfiles, overrides and organization restrictions can produce diffe
 
 Last-file-wins hides conflicts. Choosing a default for every ambiguity could migrate an existing project without review. A mandatory policy can veto a selection but cannot silently choose a substitute.
 
-## Proposed decision
+## Decision
 
 Resolve pinned local profiles per repository, component and practice. Intersect mandatory rules before selecting preferences. Retain observed, configured and effective values with rule and evidence references. Preserve conflicts even after an exact override. Reject cycles and pause on competing equally specific choices.
 

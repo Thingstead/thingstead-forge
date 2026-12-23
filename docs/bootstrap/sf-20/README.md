@@ -1,7 +1,7 @@
 # SF-20 · Initialize an existing workspace
 
 [Issue #73](https://github.com/Thingstead/thingstead-forge/issues/73) ·
-[Proposed D26](../../decisions/D26-workspace-adoption.md) · [M1.5](../M1.5.md)
+[D26](../../decisions/D26-workspace-adoption.md) · [M1.5](../M1.5.md)
 · [CLI](cli.md) · [Ownership and migration](ownership.md) · [Handoffs](handoff.md)
 
 **Specification only.** The following commands describe the first implementation.

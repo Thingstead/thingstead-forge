@@ -49,10 +49,10 @@ One workspace has one active authority for writes. A connected laptop caches aut
 
 ## Automatic workspace configuration
 
-[Proposed D38](decisions/D38-go-boundaries.md) defines the Go package boundaries, shared values and verification plan for this workflow.
+[D38](decisions/D38-go-boundaries.md) defines the Go package boundaries, shared values and verification plan for this workflow.
 
 [M1.5](bootstrap/M1.5.md) adds a planning step before any work runs.
-Under [proposed D26](decisions/D26-workspace-adoption.md), Havn accepts
+Under [D26](decisions/D26-workspace-adoption.md), Havn accepts
 explicit roots in both independent and parent-directory layouts. A parent
 destination permits no sibling discovery. Only its own disjoint, reviewed
 configuration files can change. See [SF-20](bootstrap/sf-20/README.md). Fjord proposes

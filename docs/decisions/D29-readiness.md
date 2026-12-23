@@ -1,14 +1,14 @@
 # D29 · Portable execution readiness
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/79#issuecomment-7961780049)
 · [SF-26](../bootstrap/sf-26/README.md) · [D26](D26-workspace-adoption.md)
 · [Governance](../../GOVERNANCE.md)
 
-Allow feedback through at least 2026-12-29 17:57:42 UTC. Record the
-lead decision and dissent separately after considering D26. Neither a
-specification merge nor elapsed time adopts this proposal.
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 17:57:42 UTC.
+New evidence can reopen this decision.
 
 ## Problem
 
@@ -18,7 +18,7 @@ A worker advertising a tool or sandbox gives a maintainer too little information
 
 A binary presence check misses policy and custody. Requiring one specific hypervisor excludes otherwise eligible workers. A single global ready flag conflates onboarding and deployment.
 
-## Proposed decision
+## Decision
 
 Evaluate supplied synthetic worker inventories and workload requirements offline. Separate agent provider from placement, advertised controls from independent proof, and eligibility from capacity. Check verifier trust, scope, versions, expiry and revocation. Pause on uncertainty without fallback. Never enroll, probe secrets, contact workers or dispatch.
 

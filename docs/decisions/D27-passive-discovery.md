@@ -1,14 +1,14 @@
 # D27 · Bounded discovery for mixed repositories
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/74#issuecomment-7961778920)
 · [SF-21](../bootstrap/sf-21/README.md) · [D26](D26-workspace-adoption.md)
 · [Governance](../../GOVERNANCE.md)
 
-Allow feedback through at least 2026-12-29 17:57:40 UTC. Record the
-lead decision and dissent separately after considering D26. Neither a
-specification merge nor elapsed time adopts this proposal.
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 17:57:40 UTC.
+New evidence can reopen this decision.
 
 ## Problem
 
@@ -18,7 +18,7 @@ Forge contains multiple Go modules alongside a .NET project and mise configurati
 
 A single stack per repository loses nested modules. Invoking native tools could execute untrusted configuration. Extending the existing closed result enum in place could break clients.
 
-## Proposed decision
+## Decision
 
 Keep SF-05 traversal limits and explicit bindings. Use a separate internal inventory for onboarding. Read Go module declarations and literal mise tool hints from bounded bytes. Treat workspace and replacement paths as data. Never follow them to expand access, run tasks or infer installed versions. Support both D26 layouts.
 

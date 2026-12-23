@@ -81,6 +81,23 @@ CASE_OUTCOMES = {
         "review": (5, 7, 8, 10, 11, 13, 14, 16, 18, 19, 20, 27, 29, 32, 37),
         "blocked": (9, 17, 21, 22, 26, 28, 30, 33, 34, 38),
     },
+    30: {
+        "ready": (1, 2, 3),
+        "blocked": (4, 5, 6, 10, 42, 45, 47),
+        "failed": (7, 8, 9, 43, 44, 46),
+        "review": (11, 12, 13, 14, 15, 16, 17, 31, 32, 33, 34, 35),
+        "refused": (18, 19, 20, 23, 24, 30, 39, 40),
+        "verified": (21, 22, 36, 37, 38, 41, 48),
+        "recovered": (25, 26, 27, 28, 29),
+    },
+    31: {
+        "ready": (1, 2, 3),
+        "blocked": (4, 5, 6, 23),
+        "review": (7, 8, 9, 10),
+        "verified": (11, 13, 14, 17, 19, 20, 24),
+        "failed": (12, 15, 21, 22),
+        "refused": (16, 18),
+    },
 }
 SCOPE_CONTROLS = {"remote-v1": "isolation", "local-v1": "read"}
 
@@ -115,13 +132,12 @@ def check_cases(issue, rows, handoff):
     require(len(rows) == total and len(sections) == count, "coverage")
     require(len({row["setup"] for row in rows}) == len(rows), "duplicate stimulus")
     require({row["outcome"] for row in rows} == OUTCOMES[issue], "outcomes")
-    if issue in CASE_OUTCOMES:
-        expected = sorted(
-            (f"SF-{issue}-{number:02}", outcome)
-            for outcome, numbers in CASE_OUTCOMES[issue].items()
-            for number in numbers
-        )
-        require([(row["id"], row["outcome"]) for row in rows] == expected, f"SF-{issue} case outcomes")
+    expected = sorted(
+        (f"SF-{issue}-{number:02}", outcome)
+        for outcome, numbers in CASE_OUTCOMES[issue].items()
+        for number in numbers
+    )
+    require([(row["id"], row["outcome"]) for row in rows] == expected, f"SF-{issue} case outcomes")
     for i, section in enumerate(sections):
         key = f"{issue}{chr(65+i)}"
         require(section.startswith(f"SF-{key} · "), key)
@@ -500,23 +516,22 @@ for number, replacement in [(2, "2."), (7, "7."), (3, "3.   ")]:
 # Swap valid outcomes without changing aggregate coverage.
 swaps = {
     21: (1, 3), 22: (17, 19), 23: (1, 6), 24: (1, 5), 25: (1, 19), 26: (1, 9),
-    27: (2, 22), 28: (1, 2), 29: (1, 9),
+    27: (2, 22), 28: (1, 2), 29: (1, 9), 30: (41, 43), 31: (1, 5),
 }
 for issue in SIZES:
     folder = ROOT.parent / f"sf-{issue}"
     cases = read(folder / "cases.json")
     text = (folder / "handoff.md").read_text()
     check_cases(issue, cases, text)
-    if issue in swaps:
-        swapped = copy.deepcopy(cases)
-        first, other = (swapped[number - 1] for number in swaps[issue])
-        first["outcome"], other["outcome"] = other["outcome"], first["outcome"]
-        try:
-            check_cases(issue, swapped, text)
-        except ValueError as exc:
-            require(str(exc) == f"SF-{issue} case outcomes", str(exc))
-        else:
-            missed.append(f"SF-{issue} outcome swap")
+    swapped = copy.deepcopy(cases)
+    first, other = (swapped[number - 1] for number in swaps[issue])
+    first["outcome"], other["outcome"] = other["outcome"], first["outcome"]
+    try:
+        check_cases(issue, swapped, text)
+    except ValueError as exc:
+        require(str(exc) == f"SF-{issue} case outcomes", str(exc))
+    else:
+        missed.append(f"SF-{issue} outcome swap")
     for bad, doc in [(cases[:-1], text), (cases, text.replace("**Assess**", "", 1))]:
         try:
             check_cases(issue, bad, doc)
@@ -525,4 +540,4 @@ for issue in SIZES:
         raise AssertionError(issue)
 
 require(not missed, f"accepted invalid fixtures: {missed}")
-print("M1.5 static validation passed: 11 vectors, 68 rejection checks, 408 case definitions, 47 handoffs")
+print("M1.5 static validation passed: 11 vectors, 70 rejection checks, 408 case definitions, 47 handoffs")

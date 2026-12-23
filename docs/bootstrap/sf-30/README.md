@@ -24,7 +24,9 @@ Use the [run schema](run.schema.json) and [case record schema](record.schema.jso
 The [sample run](sample-run.json) and [one record](sample-record.json)
 are deliberately incomplete synthetic examples. They grant no qualification.
 The static checker exercises document shape and cross-record controls with
-fabricated data. Real acceptance needs external observations.
+fabricated data. It counts raw UTF-8 bytes, including whitespace, before
+decoding each run and record. A 65,536-byte document is within the limit.
+One more byte fails validation. Real acceptance needs external observations.
 
 Use the existing Python validation environment for definitions. Evaluate
 native observation adapters separately under review. No runtime dependency,

@@ -85,7 +85,7 @@ optional retrospective may suggest changes only.
 
 Run `uv run --frozen python tools/check.py` from a trusted checkout.
 [check.py](check.py) validates static examples, negative controls, case
-definitions and handoff coverage. For SF-21 through SF-29 it checks each
+definitions and handoff coverage. For SF-21 through SF-31 it checks each
 case ID against its expected outcome. The shared proof scopes bind remote-v1
 to isolation and local-v1 to read. Changing all matching fields together
 cannot substitute a different control. No repository-under-test code is invoked.

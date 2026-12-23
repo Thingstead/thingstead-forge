@@ -103,3 +103,30 @@ only verified controls into coverage and keep every other required
 control missing with its reason. SF-26C owns policy and eligibility.
 
 Run `go test -count=1 ./internal/ravn/readiness -run Proof` for cases 09–16.
+
+## SF-26C · Route eligibility and capacity
+
+Call `readiness.Assess` once per proposed workload and route. Supply a
+trusted `RoutePolicy` for that exact workspace, workload and destination,
+one synthetic claim per required control and a fresh proof context.
+The coordinator supplies current policy pins, transfer permission,
+provider terms and capacity independently of the worker. A policy change
+requires a new pin. Verify all mandatory controls even when advertised.
+Keep failed proofs in missing and record explicit route denials separately.
+
+For an in-scope deployment requiring read and isolation, a worker might
+advertise only isolation. A valid isolation proof still counts. Read stays
+missing even if a claim exists for it. A transfer denial and the supplied
+capacity remain visible. The route stays ineligible and `Check` withholds
+the snapshot. Hidden or incompatible routes reveal no partial findings.
+
+For example, at tick 100 a remote isolation claim valid from 50 to 150
+can satisfy proof. A cost of one unit against a zero allowance still
+denies the route. With one unit allowed, transfer permitted and any
+required interaction available, a busy worker remains eligible but
+unavailable. Unknown capacity also pauses use. A provider route needs a
+known cost even when free. Local preview needs no provider terms.
+
+Run `go test -count=1 ./internal/ravn/readiness -run Assess` for cases
+17–24. No finding selects a fallback, reserves capacity or grants
+execution. Portable reporting and summary projection belong to SF-26D.

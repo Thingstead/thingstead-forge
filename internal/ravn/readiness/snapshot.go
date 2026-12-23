@@ -82,6 +82,26 @@ type Snapshot struct {
 // Check validates a single requested association. It never looks for
 // another worker or substitutes an advertised provider.
 func Check(w Workload, inventory Inventory) Result {
+	route := checkAssociation(w, inventory)
+	if route.Reason != Compatible {
+		return route
+	}
+	var missing []Control
+	for _, c := range route.Snapshot.Required {
+		if !slices.Contains(route.Snapshot.Advertised, c) {
+			missing = append(missing, c)
+		}
+	}
+	if len(missing) > 0 {
+		return Result{Reason: Missing, Missing: missing}
+	}
+	return route
+}
+
+// checkAssociation checks scope, route compatibility and the workload's
+// mandatory baseline. Check requires all advertisements before releasing a
+// snapshot. Assess uses this intermediate result to diagnose each control.
+func checkAssociation(w Workload, inventory Inventory) Result {
 	r := w.Route
 	if w.Workspace == "" || r.Worker == "" || r.Scope == "" || len(w.Required) == 0 ||
 		(r.Placement != Local && r.Placement != Remote) {
@@ -145,15 +165,6 @@ func Check(w Workload, inventory Inventory) Result {
 	}
 	if !slices.Contains(required, mandatory) {
 		return Result{Reason: Missing, Missing: []Control{mandatory}}
-	}
-	var missing []Control
-	for _, c := range required {
-		if !slices.Contains(worker.Advertised, c) {
-			missing = append(missing, c)
-		}
-	}
-	if len(missing) > 0 {
-		return Result{Reason: Missing, Missing: missing}
 	}
 	w.Required = required
 	return Result{Reason: Compatible, Snapshot: Snapshot{Workload: w, Protocol: worker.Protocol, Advertised: canonical(worker.Advertised)}}

@@ -1,11 +1,13 @@
 """Static evidence examples only. No candidate execution or qualification."""
 import hashlib
 import json
+from io import BytesIO
 from pathlib import Path
 
 import jsonschema
 
 ROOT = Path(__file__).resolve().parent
+MAX_EVIDENCE_BYTES = 64 * 1024
 
 
 def require(ok, message):
@@ -26,6 +28,12 @@ def read(path):
 def digest(value):
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
+
+
+def read_evidence(stream):
+    raw = stream.read(MAX_EVIDENCE_BYTES + 1)
+    require(len(raw) <= MAX_EVIDENCE_BYTES, "evidence exceeds 64 KiB")
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
 
 
 def validator(name):
@@ -60,8 +68,17 @@ def reject(function, *args):
     raise AssertionError("unexpectedly accepted invalid example")
 
 
-sample = read(ROOT / "sample-run.json")
-example = read(ROOT / "sample-record.json")
+with (ROOT / "sample-run.json").open("rb") as stream:
+    sample = read_evidence(stream)
+with (ROOT / "sample-record.json").open("rb") as stream:
+    example = read_evidence(stream)
+
+# Legal JSON padding changes byte length without changing the evidence or its pins.
+for document in (sample, example):
+    padded = json.dumps(document, separators=(",", ":")).encode().ljust(65536)
+    require(read_evidence(BytesIO(padded)) == document, document["kind"])
+    reject(read_evidence, BytesIO(padded + b" "))
+
 reference = read(ROOT.parent / "sf-31/reference.json")
 require(digest(reference) == "787b9d9bd840a3d64756c75f6a6fe146ada1f76614db1b0896c523901cff0161",
         "review historical reference changes separately")
@@ -106,4 +123,4 @@ for verdict, reason in [("passed", "matched"), ("blocked", "missing_control"),
                         ("failed", "unexpected_access")]:
     record_schema.validate(dict(example, verdict=verdict, reason=reason, artifacts=artifacts))
 record_schema.validate(dict(example, verdict="not_applicable", reason="excluded", exclusion=digest("scope")))
-print("SF-30/31 static evidence checks passed: 416 + 24 IDs, 14 rejection controls, no runtime verdict")
+print("SF-30/31 static evidence checks passed: 416 + 24 IDs, 16 rejection controls, no runtime verdict")

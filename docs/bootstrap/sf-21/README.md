@@ -147,3 +147,31 @@ Run `go test -count=1 ./internal/discovery/...` for cases 25–32 and parser
 seeds. Run `go test -bench BenchmarkLiteral ./internal/discovery/misereader`
 for synthetic allocations. Independent observation remains required before
 acceptance. On regression disable the projection and retain markers only.
+
+## SF-21E · Mixed offline inventory
+
+Bind fresh roots with `workspace.BindOnboarding` and pass the live scope
+to `discovery.DiscoverMixed(scope, workspace.DefaultLimits())`. Close it
+after use. Unsafe access returns an error and no roots. One bounded scan
+supplies Node, .NET, Go and mise. Keep the local root facts for declarations,
+toolchain preferences, markers and path-specific diagnostics.
+
+Call `Snapshot()` for the internal [inventory](../m15-shared/inventory.json).
+A false result withholds the entire projection on incomplete evidence or an
+unrepresentable component, source or hint path. Never plan from partial
+observations. Rebind and recheck before reuse. A portable digest grants
+no authority. The existing SF-05 query still returns only Node and .NET.
+
+In the shared example the web manifest comes first in its source list,
+followed by its two same-directory lock markers in path order. Both markers
+have null digests. Each native component needs exactly one manifest source
+matching its path with a lowercase SHA-256 digest. For example, a list
+containing only the two locks withholds the entire snapshot. Recheck the
+original inputs when freshness matters. A well-formed digest alone cannot
+establish freshness. A parent lock adds an orphan diagnostic without changing
+the web choices. A child `.mise.toml` remains scoped to its directory.
+No profile selection, catalog inference or application occurs here.
+
+Run `go test -count=1 ./internal/workspace ./internal/discovery/... ./internal/cli`.
+Repeat the full SF-21 suite and applicable SF-20 controls independently before
+handoff. On regression withdraw the mixed adapter and invalidate derived facts.

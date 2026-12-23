@@ -39,23 +39,27 @@ func CollectInputs(scope *workspace.OnboardingScope, limits workspace.Limits) ([
 	}
 	batches := make([]ReaderBatch, 0, len(roots))
 	for _, root := range roots {
-		b := ReaderBatch{ID: root.ID, Complete: root.Limit == nil}
-		if root.Limit != nil {
-			b.Diagnostics = []workspace.Diagnostic{*root.Limit}
-		}
-		for _, f := range root.Files {
-			in := ReaderInput{Source: Source{Repository: root.ID, Path: f.Path}}
-			if f.Data != nil {
-				in.content = string(f.Data)
-				in.Digest = fmt.Sprintf("%x", sha256.Sum256(f.Data))
-			} else if path.Base(f.Path) == ".tool-versions" {
-				b.Diagnostics = append(b.Diagnostics, workspace.Diagnostic{Path: f.Path, Code: "unsupported-hint"})
-			}
-			b.Inputs = append(b.Inputs, in)
-		}
-		batches = append(batches, b)
+		batches = append(batches, readerBatch(root))
 	}
 	return batches, nil
+}
+
+func readerBatch(root workspace.Inventory) ReaderBatch {
+	b := ReaderBatch{ID: root.ID, Complete: root.Limit == nil}
+	if root.Limit != nil {
+		b.Diagnostics = []workspace.Diagnostic{*root.Limit}
+	}
+	for _, f := range root.Files {
+		in := ReaderInput{Source: Source{Repository: root.ID, Path: f.Path}}
+		if f.Data != nil {
+			in.content = string(f.Data)
+			in.Digest = fmt.Sprintf("%x", sha256.Sum256(f.Data))
+		} else if path.Base(f.Path) == ".tool-versions" {
+			b.Diagnostics = append(b.Diagnostics, workspace.Diagnostic{Path: f.Path, Code: "unsupported-hint"})
+		}
+		b.Inputs = append(b.Inputs, in)
+	}
+	return b
 }
 
 // MergeSources combines built-in readers' provenance without collapsing

@@ -10,6 +10,11 @@ No runtime, provider, privilege, schema migration or infrastructure is enabled.
 | [SF-24](../sf-24/README.md) | Inventory and pinned local configuration | Practice decisions with provenance | SF-25 and SF-27 |
 | [SF-26](../sf-26/README.md) | Workload, route, proof and fixed evaluation context | Eligibility and availability by workload | SF-27 |
 
+Inventory hint paths end in exactly `mise.toml` or `.mise.toml` at the
+root or beneath portable relative directories. For example, `web/.mise.toml`
+is valid. Hidden directories, traversal and other filenames are rejected.
+Component and source paths retain the ordinary relative path rule.
+
 ## Repeatable setup
 
 [workspace.json](workspace.json) is a virtual file tree with inert UTF-8

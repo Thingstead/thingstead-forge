@@ -113,7 +113,10 @@ pinned Go toolchain. It never executes candidate scripts on the host.
 - **S06–S08** mount the staged source and Go tree read-only into a scratch
   image. Each build or test gets a new temporary filesystem and empty caches.
   Require the missing SDK control to fail specifically under vendor mode,
-  then build and run uncached tests with the complete tree. Replay the demos
+  then build and run uncached tests with the complete tree. Require one fresh
+  pass per package in the reviewed `PACKAGES` inventory. When adding a tested
+  package, update that inventory in the same change. The unit controls compare
+  it with the trusted checkout’s Linux x64 test packages. Replay the demos
   on the resulting executable in the toolchain-free runtime.
 - **V02–V07** use the [SF-09E guard](../../spikes/sf09e/linux/guard.c)
   in independent network-disabled scratch containers. Require socket and

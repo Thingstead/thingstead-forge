@@ -49,3 +49,19 @@ and catalog generation. SF-24 may use the pinned inventory in parallel.
 Never add Go to the existing SF-05 closed result enum without public review.
 The Forge baseline contains six go.mod files. Reproduce that topology with
 synthetic data first. SF-31 owns the actual clean checkout exercise.
+
+## SF-21A · Scope check
+
+Use `workspace.BindOnboarding` with an existing destination and explicit
+repository bindings. It checks directory identities and the selected routes
+before any reader runs. On macOS and Linux each component is opened relative
+to the pinned parent directory. Temporarily replacing its name cannot redirect
+a child or marker lookup. For example, selecting `demo/app=app` and
+`demo/api=api` returns the same ordered IDs for a common parent and for a
+disjoint destination. Close the scope after use. A failed `Current` check
+invalidates the selection. Rebind explicitly before retrying.
+
+Run `go test -count=1 ./internal/workspace -run Onboarding` for cases
+01–08. This increment neither scans a checkout nor claims ownership of
+existing outputs. The SF-05 query remains separate. Reader budgets belong
+to SF-21B and native access observations remain an acceptance requirement.

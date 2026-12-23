@@ -280,7 +280,8 @@
                 "minLength": 1
               },
               "path": {
-                "$ref": "#/$defs/relative"
+                "type": "string",
+                "pattern": "^(?:[A-Za-z0-9_-][A-Za-z0-9._-]*/)*\\.?mise\\.toml(?![\\s\\S])"
               },
               "digest": {
                 "$ref": "#/$defs/hash"

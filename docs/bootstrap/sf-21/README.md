@@ -65,3 +65,28 @@ Run `go test -count=1 ./internal/workspace -run Onboarding` for cases
 01–08. This increment neither scans a checkout nor claims ownership of
 existing outputs. The SF-05 query remains separate. Reader budgets belong
 to SF-21B and native access observations remain an acceptance requirement.
+
+## SF-21B · Bounded reader inputs
+
+Call `discovery.CollectInputs(scope, workspace.DefaultLimits())` before
+dispatching built-in readers. A failed scope or unsafe entry discards all
+batches. A budget failure leaves only a diagnostic for that repository.
+Withhold the plan if any batch is incomplete. Other batches remain available
+for diagnosis. Limits count excluded entries but skip their descendants.
+Onboarding also skips case variants of reserved directories and checks only
+the exact workspace marker inside a checkout-local `.tforge` directory.
+Check that marker before entering children, even when a name such as
+`!first` sorts earlier. A manifest with multiple hard links is unsafe.
+Verify its link count before opening, on the opened file and after reading.
+These extra checks apply only to onboarding.
+
+For example, `app/go.mod` supplies immutable content and its SHA-256.
+`app/go.sum` supplies presence alone. An empty file selected for reading still
+has a digest. Pass only the source references to `discovery.MergeSources`
+to combine reader provenance. A `.tool-versions` marker is an unsupported
+optional hint and neither establishes a tool version nor blocks the scan.
+Keep content local to parsers. Go and mise interpretation follow in C and D.
+
+Run `go test -count=1 ./internal/workspace ./internal/discovery -run 'Onboarding|EntriesA05'`
+for the scope and coordination regressions. CLI exit mapping and complete
+inventory integration remain later checks.

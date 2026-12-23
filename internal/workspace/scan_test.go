@@ -131,6 +131,10 @@ func TestEntriesA05(t *testing.T) {
 	}
 	put(t, root, "0", nil)
 	checkLimit(t, one(t, root, DefaultLimits()), "entry-limit", ".")
+	// SF-21-11 shares the exact enumeration ceiling.
+	got, err := bindReaderRoots(t, root).ScanInputs(DefaultLimits())
+	must(t, err)
+	checkLimit(t, got[0], "entry-limit", ".")
 }
 
 func TestDirectoryBudget(t *testing.T) {

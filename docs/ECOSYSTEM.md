@@ -13,7 +13,7 @@ Apache permits commercial reuse and closed modifications subject to its conditio
 | Decision | Proposed owner and record |
 |---|---|
 | Bug fix within an existing contract | Area maintainer reviews a PR with regression evidence. |
-| Public API, schema, security model or method change | Open a short proposal with alternatives and migration impact. Invite public comments for seven days by default. Thingstead lead records the decision and dissent in an ADR. |
+| Public API, schema, security model or method change | Open a short proposal with alternatives and migration impact. Follow the [feedback and solo-maintainer rules](../GOVERNANCE.md). Thingstead lead records the decision and dissent in an ADR. |
 | Maintainer appointment or removal | Lead publishes scope, rationale and a review date. Grant only needed privileges. Document a release backup before promising service continuity. |
 | Vulnerability | Private reporting channel and restricted triage. Permit expedited fixes with a public advisory and follow-up record after coordination. |
 | License, brand or release trust changes | Thingstead steward documents impacts and obtains any required rights and legal review. Publish a migration plan. |

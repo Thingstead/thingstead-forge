@@ -63,6 +63,24 @@ CASE_OUTCOMES = {
         "blocked": (4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 31, 32),
         "unavailable": (24, 27, 28),
     },
+    27: {
+        "review": (1, 3, 4, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25, 28, 30, 32),
+        "cancel": (2, 35, 36, 37),
+        "refuse": (5, 6, 10, 29, 33, 38, 40),
+        "planned": (22, 23, 26, 27, 31, 34, 39),
+    },
+    28: {
+        "commit": (1, 11, 12, 21, 22, 23, 24, 30, 41, 42, 48),
+        "refuse": (2, 3, 4, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 17, 18, 19, 20, 25, 26, 43, 44, 45, 46),
+        "hold": (27, 28, 29, 37, 38, 39),
+        "recover": (31, 32, 33, 34, 35, 36, 40, 47),
+    },
+    29: {
+        "unchanged": (1, 2, 4, 24, 35, 36, 39),
+        "propose": (3, 6, 12, 15, 23, 25, 31, 40),
+        "review": (5, 7, 8, 10, 11, 13, 14, 16, 18, 19, 20, 27, 29, 32, 37),
+        "blocked": (9, 17, 21, 22, 26, 28, 30, 33, 34, 38),
+    },
 }
 SCOPE_CONTROLS = {"remote-v1": "isolation", "local-v1": "read"}
 
@@ -367,11 +385,14 @@ def check_lifecycle(plan, trials):
     require(trials["recovery"] == [["intent", i, "restore"] for i in range(total + 1)] + [
         ["verified", total, "finish"], ["committed", total, "retire"], ["edited", 1, "hold"]
     ], "recovery boundaries")
+    # JSON booleans compare equal to 0 and 1 in Python.
+    require(all(not isinstance(step[1], bool) for step in trials["recovery"]), "recovery count type")
     removed = "web/pnpm-lock.yaml"
     require("app/" + removed in vectors["workspace"]["files"], "lock source")
     require(trials["drift"] == dict(repository=choice["repository"], path="web", removed=removed,
             remaining=["npm"], override=choice["configured"], outcome="review", automaticWrites=0),
             "drift preservation")
+    require(not isinstance(trials["drift"]["automaticWrites"], bool), "automatic writes type")
 
 
 lifecycle = [read(ROOT / name) for name in ("review-plan.json", "trials.json")]
@@ -383,6 +404,9 @@ for path, bad in [
     ((1, "review", 1), "approve"),
     ((1, "recovery", 6, 2), "restore"),
     ((1, "drift", "automaticWrites"), 1),
+    ((1, "recovery", 0, 1), False),
+    ((1, "recovery", 1, 1), True),
+    ((1, "drift", "automaticWrites"), False),
 ]:
     candidate = copy.deepcopy(lifecycle)
     current = candidate
@@ -453,13 +477,31 @@ for flag in ("remote", "metered"):
     expect_onboarding_rejection(altered, f"base {flag} type")
 
 
+def check_principles(lines):
+    require(len(lines) == 10, "ten ordered principles")
+    for number, line in enumerate(lines, 1):
+        ordinal, separator, body = line.partition(".")
+        require(ordinal == str(number) and separator and body.strip(), f"principle {number}")
+
+
 terminal = (ROOT.parent / "sf-27/terminal.md").read_text()
 principles = terminal.split("## Ten design principles")[1].split("## Anatomy")[0]
-require([line.split(".")[0] for line in principles.splitlines() if line.strip()]
-        == [str(i) for i in range(1, 11)], "ten ordered principles")
+lines = [line for line in principles.splitlines() if line.strip()]
+check_principles(lines)
+for number, replacement in [(2, "2."), (7, "7."), (3, "3.   ")]:
+    altered = lines.copy()
+    altered[number - 1] = replacement
+    try:
+        check_principles(altered)
+    except ValueError:
+        continue
+    missed.append(f"blank principle {number}")
 
 # Swap valid outcomes without changing aggregate coverage.
-swaps = {21: (1, 3), 22: (17, 19), 23: (1, 6), 24: (1, 5), 25: (1, 19), 26: (1, 9)}
+swaps = {
+    21: (1, 3), 22: (17, 19), 23: (1, 6), 24: (1, 5), 25: (1, 19), 26: (1, 9),
+    27: (2, 22), 28: (1, 2), 29: (1, 9),
+}
 for issue in SIZES:
     folder = ROOT.parent / f"sf-{issue}"
     cases = read(folder / "cases.json")
@@ -483,4 +525,4 @@ for issue in SIZES:
         raise AssertionError(issue)
 
 require(not missed, f"accepted invalid fixtures: {missed}")
-print("M1.5 static validation passed: 11 vectors, 59 rejection checks, 408 case definitions, 47 handoffs")
+print("M1.5 static validation passed: 11 vectors, 68 rejection checks, 408 case definitions, 47 handoffs")

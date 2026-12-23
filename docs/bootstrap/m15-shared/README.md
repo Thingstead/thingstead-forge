@@ -85,7 +85,7 @@ optional retrospective may suggest changes only.
 
 Run `uv run --frozen python tools/check.py` from a trusted checkout.
 [check.py](check.py) validates static examples, negative controls, case
-definitions and handoff coverage. For SF-21 through SF-26 it checks each
+definitions and handoff coverage. For SF-21 through SF-29 it checks each
 case ID against its expected outcome. The shared proof scopes bind remote-v1
 to isolation and local-v1 to read. Changing all matching fields together
 cannot substitute a different control. No repository-under-test code is invoked.
@@ -134,4 +134,7 @@ acceptance. Revert the affected increment and invalidate derived evidence.
 
 See the [lifecycle trials](lifecycle.md) for the SF-27 through SF-29
 plan, recovery and reconciliation controls. Static checks cover the
-definitions only. Runtime acceptance requires separate evidence.
+definitions only. The checker requires ten ordered terminal principles with
+nonblank text. Recovery positions and automatic write counts must be numbers.
+For example, zero automatic writes must use `0` or its numeric equivalent
+instead of `false`. Runtime acceptance requires separate evidence.

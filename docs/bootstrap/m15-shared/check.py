@@ -32,12 +32,30 @@ CASE_OUTCOMES = {
         "incomplete": (9, 10, 11, 12, 22, 32),
         "diagnostic": (16, 19, 20, 27, 28, 30, 31, 34, 36),
     },
+    22: {
+        "observed": (1, 2, 3, 5, 6, 8, 9, 12, 13, 15, 26, 30),
+        "review": (4, 10, 11, 14, 20, 21, 23),
+        "invalid": (7, 22, 27, 28),
+        "blocked": (16, 19, 31),
+        "proposed": (17, 18, 24, 25, 29, 32),
+    },
+    23: {
+        "projected": (1, 2, 3, 4, 5, 9, 10, 11, 15, 27, 28, 32),
+        "invalid": (6, 7, 8, 25, 26, 30),
+        "review": (12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 29, 31),
+    },
     24: {
         "resolved": (1, 11, 14, 15, 17, 18, 20, 22, 23, 25, 27, 29, 31, 32, 34, 36, 37, 38),
         "invalid": (2, 3, 4, 5, 6, 7, 8, 9, 10, 40),
         "blocked": (12, 13, 19, 35),
         "ambiguous": (16, 21, 24, 26, 33, 39),
         "unknown": (28, 30),
+    },
+    25: {
+        "resolved": (1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13, 14, 17, 18, 23, 28, 30),
+        "invalid": (8, 24, 25, 26),
+        "review": (12, 16, 29, 31),
+        "blocked": (15, 19, 20, 21, 22, 27, 32),
     },
     26: {
         "eligible": (1, 10, 26, 30),
@@ -208,6 +226,27 @@ for path, replacement in mutations:
     raise AssertionError(path)
 
 
+def check_package_evidence(files, expected):
+    # These closed fixtures contain only npm and pnpm locks. Only web has an override.
+    for directory, (manager, *tests) in expected.items():
+        prefix = f"app/{directory}/"
+        manifest = json.loads(files[prefix + "package.json"], object_pairs_hook=unique)
+        locks = {name for filename, name in (("package-lock.json", "npm"), ("pnpm-lock.yaml", "pnpm"))
+                 if prefix + filename in files}
+        required = {"npm", "pnpm"} if directory == "web" else {"npm"}
+        require(locks == required and manager in locks, f"{directory} locks")
+        if "packageManager" in manifest:
+            declaration = manifest["packageManager"]
+            require(isinstance(declaration, str) and declaration.partition("@")[0] == manager,
+                    f"{directory} manager evidence")
+        observed = set()
+        for section in ("dependencies", "devDependencies"):
+            deps = manifest.get(section, {})
+            require(isinstance(deps, dict), f"{directory} {section}")
+            observed.update({"jest", "vitest"}.intersection(deps))
+        require(sorted(observed) == tests, f"{directory} test evidence")
+
+
 def check_onboarding(data):
     for key, kind in (("catalog", "Catalog"), ("configured", "Workspace"), ("engineering", "Profile")):
         schema_path = ROOT.parents[1] / "factory-spec/schemas" / f"{kind}.schema.json"
@@ -239,9 +278,7 @@ def check_onboarding(data):
     require(set(files) == {"app/web/package.json", "app/admin/package.json",
                            "app/admin/package-lock.json"}, "extension scope")
     require(extra["expected"] == {"web": ["pnpm", "vitest"], "admin": ["npm", "jest"]}, "pairs")
-    for path, (_, test) in extra["expected"].items():
-        manifest = json.loads(files[f"app/{path}/package.json"], object_pairs_hook=unique)
-        require(list(manifest["devDependencies"]) == [test], "test scope")
+    check_package_evidence(base["files"] | files, extra["expected"])
     bundle = extra["bundle"]
     require(extra["pin"] == dict(version=bundle["version"], digest=digest(bundle)), "bundle pin")
     require(set(bundle) == {"version", "base", "layers"} and bundle["version"] == "0.1.0", "bundle")
@@ -251,6 +288,8 @@ def check_onboarding(data):
         "Team": ["shared-practices", "review-owners"],
         "Organization": ["policy-binding", "worker-proof", "approval-gates"],
     }, "layers")
+    for flag in ("remote", "metered"):
+        require(isinstance(bundle["base"].get(flag), bool), f"base {flag} type")
     require(bundle["base"] == dict(mode="local", method="STEAD", engineering="adaptive",
             remote=False, metered=False, publication="unconfigured", retrospective="advisory"), "base")
     require(set(extra["restriction"]) == set(extra["request"]) == {"remote"}, "policy keys")
@@ -376,13 +415,51 @@ else:
     missed.append("local-v1 control substitution")
 
 
+def change_manifest(data, directory, **fields):
+    files = data["onboarding"]["addFiles"]
+    path = f"app/{directory}/package.json"
+    manifest = json.loads(files[path], object_pairs_hook=unique)
+    files[path] = json.dumps(manifest | fields)
+
+
+def expect_onboarding_rejection(data, reason):
+    try:
+        check_onboarding(data)
+    except ValueError as exc:
+        require(str(exc) == reason, str(exc))
+    else:
+        missed.append(reason)
+
+
+altered = copy.deepcopy(extension)
+change_manifest(altered, "admin", packageManager="pnpm@9.0.0")
+expect_onboarding_rejection(altered, "admin manager evidence")
+altered = copy.deepcopy(extension)
+change_manifest(altered, "admin", dependencies={"vitest": "1.0.0"})
+expect_onboarding_rejection(altered, "admin test evidence")
+
+# SF-22-06 retains both web frameworks without changing the admin observation.
+altered = copy.deepcopy(extension)
+change_manifest(altered, "web", dependencies={"jest": "29.0.0"})
+check_package_evidence(vectors["workspace"]["files"] | altered["onboarding"]["addFiles"],
+                       {"web": ["pnpm", "jest", "vitest"], "admin": ["npm", "jest"]})
+
+# Refresh the bundle pin so the type check must reject the numeric value.
+for flag in ("remote", "metered"):
+    altered = copy.deepcopy(extension)
+    fixture = altered["onboarding"]
+    fixture["bundle"]["base"][flag] = 0
+    fixture["pin"]["digest"] = digest(fixture["bundle"])
+    expect_onboarding_rejection(altered, f"base {flag} type")
+
+
 terminal = (ROOT.parent / "sf-27/terminal.md").read_text()
 principles = terminal.split("## Ten design principles")[1].split("## Anatomy")[0]
 require([line.split(".")[0] for line in principles.splitlines() if line.strip()]
         == [str(i) for i in range(1, 11)], "ten ordered principles")
 
 # Swap valid outcomes without changing aggregate coverage.
-swaps = {21: 3, 24: 5, 26: 9}
+swaps = {21: (1, 3), 22: (17, 19), 23: (1, 6), 24: (1, 5), 25: (1, 19), 26: (1, 9)}
 for issue in SIZES:
     folder = ROOT.parent / f"sf-{issue}"
     cases = read(folder / "cases.json")
@@ -390,7 +467,7 @@ for issue in SIZES:
     check_cases(issue, cases, text)
     if issue in swaps:
         swapped = copy.deepcopy(cases)
-        first, other = swapped[0], swapped[swaps[issue] - 1]
+        first, other = (swapped[number - 1] for number in swaps[issue])
         first["outcome"], other["outcome"] = other["outcome"], first["outcome"]
         try:
             check_cases(issue, swapped, text)
@@ -406,4 +483,4 @@ for issue in SIZES:
         raise AssertionError(issue)
 
 require(not missed, f"accepted invalid fixtures: {missed}")
-print("M1.5 static validation passed: 11 vectors, 52 rejection checks, 408 case definitions, 47 handoffs")
+print("M1.5 static validation passed: 11 vectors, 59 rejection checks, 408 case definitions, 47 handoffs")

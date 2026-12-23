@@ -29,19 +29,69 @@ Status applies to the decision, not to an implemented feature. The agreed princi
 | [D23](D23-preview-integrity.md) | Accepted for specification | Preview packaging and release integrity |
 | [D24](D24-macos-qualification.md) | Accepted for specification | macOS ARM64 standalone qualification |
 | [D25](D25-approval-store.md) | Proposed | Protected approval store and individual and organization release policies |
-| [D26](D26-workspace-adoption.md) | Proposed | Reviewable workspace adoption in separate and parent directories |
-| [D27](D27-passive-discovery.md) | Proposed | Bounded discovery for mixed repositories |
-| [D28](D28-resolution.md) | Proposed | Deterministic configuration resolution with provenance |
-| [D29](D29-readiness.md) | Proposed | Portable execution readiness |
-| [D30](D30-practices.md) | Proposed | Adaptive engineering profile inference |
-| [D31](D31-catalog.md) | Proposed | Portable workspace catalog and relationships |
-| [D32](D32-presets.md) | Proposed | Built-in profiles and progressive configuration |
-| [D33](D33-review.md) | Proposed | Guided review and persistent workspace dashboard |
-| [D34](D34-transactions.md) | Proposed | Approval-bound workspace transactions and recovery |
-| [D35](D35-reconciliation.md) | Proposed | Evidence-based workspace reconciliation |
-| [D36](D36-qualification.md) | Proposed | Independent workspace qualification and portable acceptance evidence |
-| [D37](D37-self-adoption.md) | Proposed | Public self-adoption and reproducible factory bootstrap |
-| [D38](D38-go-boundaries.md) | Proposed | M1.5 Go application architecture and capability boundaries |
+| [D26](D26-workspace-adoption.md) | Accepted for specification | Reviewable workspace adoption in separate and parent directories |
+| [D27](D27-passive-discovery.md) | Accepted for specification | Bounded discovery for mixed repositories |
+| [D28](D28-resolution.md) | Accepted for specification | Deterministic configuration resolution with provenance |
+| [D29](D29-readiness.md) | Accepted for specification | Portable execution readiness |
+| [D30](D30-practices.md) | Accepted for specification | Adaptive engineering profile inference |
+| [D31](D31-catalog.md) | Accepted for specification | Portable workspace catalog and relationships |
+| [D32](D32-presets.md) | Accepted for specification | Built-in profiles and progressive configuration |
+| [D33](D33-review.md) | Accepted for specification | Guided review and persistent workspace dashboard |
+| [D34](D34-transactions.md) | Accepted for specification | Approval-bound workspace transactions and recovery |
+| [D35](D35-reconciliation.md) | Accepted for specification | Evidence-based workspace reconciliation |
+| [D36](D36-qualification.md) | Accepted for specification | Independent workspace qualification and portable acceptance evidence |
+| [D37](D37-self-adoption.md) | Accepted for specification | Public self-adoption and reproducible factory bootstrap |
+| [D38](D38-go-boundaries.md) | Accepted for specification | M1.5 Go application architecture and capability boundaries |
+
+## M1.5 solo review
+
+On 23 December 2026, @jwill824 chose early specification acceptance for
+D26–D38 under the [solo-maintainer process](../../GOVERNANCE.md).
+This disposition takes effect only after the policy is in force and these
+records land on main. With one maintainer and no other contributors,
+the lead chose to record the design now while keeping each original
+December 29 feedback invitation open.
+
+**Solo review and dissent.** The lead directed this disposition. At the
+December 23 check, issues [#73](https://github.com/Thingstead/thingstead-forge/issues/73)
+through [#84](https://github.com/Thingstead/thingstead-forge/issues/84)
+each contained only the proposal comment. [#91](https://github.com/Thingstead/thingstead-forge/issues/91)
+had no replies. No dissent was recorded. Reassess new objections, record the
+response and reopen affected decisions when warranted.
+
+**Scope and rationale.** Each linked decision retains its alternatives,
+compatibility constraints and review triggers. D26 establishes explicit
+selection in either layout. D27–D29 separate observation, policy and
+readiness. D30 builds on D27 and D28, D31 on D27 and D26, and D32 on D28
+and D26. D33–D35 keep review, mutation and reconciliation separate so
+that a preview cannot authorize writes. D36 and D37 require independent
+qualification and reproducible public adoption. D38 keeps local authority
+out of shared Go values while allowing the three capabilities to evolve
+independently.
+
+**Specification checks.** Codex checked the design against
+[main c463764](https://github.com/Thingstead/thingstead-forge/tree/c46376484e043ca1d2ed51036b0f186a50c775f7).
+Run `uv run --offline --frozen python tools/check.py` and
+`uv run --offline --frozen python tools/preview.py` to repeat the
+bootstrap and preview checks. Both passed. The results below describe
+static checks and separate synthetic probes.
+
+| Decisions | Evidence and result |
+| --- | --- |
+| D26 | [#98](https://github.com/Thingstead/thingstead-forge/pull/98) corrected component identity validation. Four plans and 18 rejection checks passed across 32 case definitions. |
+| D27–D29 | [#99](https://github.com/Thingstead/thingstead-forge/pull/99) bound the 112 discovery, resolution and readiness outcomes to case IDs. Both proof scope substitutions failed as expected. |
+| D30–D32 | [#100](https://github.com/Thingstead/thingstead-forge/pull/100) covered 96 practice, catalog and preset definitions. Conflicting evidence and numeric policy flags failed. Multiple web frameworks were preserved. |
+| D33–D35 | [#101](https://github.com/Thingstead/thingstead-forge/pull/101) covered 128 review, transaction and reconciliation definitions. All 1,859 incorrect outcome swaps failed, as did Boolean counts and empty principles. |
+| D36–D37 | [#102](https://github.com/Thingstead/thingstead-forge/pull/102) covered 48 integration and 24 adoption definitions. All 1,197 incorrect swaps failed. Run and record samples passed at 65,536 bytes and failed at 65,537. |
+| D38 | Compared [#92](https://github.com/Thingstead/thingstead-forge/pull/92) with [D16](D16-explain.md) and the [parallel plan](../bootstrap/m15-shared/parallel.md). The single module, inward dependencies and Havn, Rune and Ravn ownership agree. Import and authority checks still require implementation evidence. |
+
+**Remaining gates.** This review covers 440 case definitions and 51
+handoffs. No runtime qualification, separate reviewer approval, release
+authority or issue closure follows. Assess SF-20 separately before starting
+SF-21A, SF-24A or SF-26A. Preserve all predecessor and independent
+assessment requirements. Specify exact proof issuance binding before a
+proof-dependent operation. Keep the SF-31 fresh-maintainer trial pending
+until someone independent can reproduce it.
 
 ## Still open
 

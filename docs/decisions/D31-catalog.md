@@ -1,15 +1,15 @@
 # D31 · Portable workspace catalog and relationships
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/76#issuecomment-7963056342)
 · [SF-23](../bootstrap/sf-23/README.md) · [Governance](../../GOVERNANCE.md)
 
-Keep feedback open through at least 2026-12-29 18:37:28 UTC.
-Consider D27 and D26 before disposition. The lead records outcome and dissent.
-Elapsed time and specification merge grant no approval.
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 18:37:28 UTC.
+New evidence can reopen this decision.
 
-## Problem and proposed decision
+## Problem and decision
 
 Host paths break relocation and speculative dependencies misdirect impact analysis. Use the SF-20 component digest, relative directories and consumer-to-provider edges with source evidence. Keep uncertain links in review.
 

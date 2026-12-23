@@ -1,16 +1,18 @@
 # D35 · Evidence-based workspace reconciliation
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/82#issuecomment-7964957222)
 · [SF-29](../bootstrap/sf-29/README.md) · [Governance](../../GOVERNANCE.md)
 
-Keep feedback open through at least 2026-12-29 19:37:34 UTC.
-Record lead disposition and dissent separately. Neither merge nor elapsed
-time adopts this proposal. Implementation requires accepted SF-28
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 19:37:34 UTC.
+New evidence can reopen this decision.
+
+Implementation requires accepted SF-28
 and applicable governing decisions.
 
-## Problem and proposed decision
+## Problem and decision
 
 Repository changes and human edits can disagree. Compare the last verified baseline, current configuration and fresh explicitly scoped observations. Explain minimal changes, retain overrides, flag missing evidence and route accepted proposals through fresh review and transaction checks.
 

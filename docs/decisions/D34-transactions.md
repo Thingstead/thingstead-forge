@@ -1,16 +1,18 @@
 # D34 · Approval-bound workspace transactions and recovery
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/81#issuecomment-7964956799)
 · [SF-28](../bootstrap/sf-28/README.md) · [Governance](../../GOVERNANCE.md)
 
-Keep feedback open through at least 2026-12-29 19:37:34 UTC.
-Record lead disposition and dissent separately. Neither merge nor elapsed
-time adopts this proposal. Implementation requires accepted SF-27
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 19:37:34 UTC.
+New evidence can reopen this decision.
+
+Implementation requires accepted SF-27
 and applicable governing decisions.
 
-## Problem and proposed decision
+## Problem and decision
 
 An interrupted multi-file update can strand a workspace. Bind one-use local approval to exact bytes, actor, roots, policy and plan. Require a protected single writer, revalidation, durable recovery intent before publication, verified output and baseline commit. Preserve later edits and block ambiguous recovery.
 

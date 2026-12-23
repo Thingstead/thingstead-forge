@@ -1,6 +1,6 @@
 # M1.5 · Parallel Go implementation and architectural verification
 
-[Proposed D38](../../decisions/D38-go-boundaries.md) · [Method](../../METHOD.md)
+[D38](../../decisions/D38-go-boundaries.md) · [Method](../../METHOD.md)
 · [Shared inputs and gates](README.md) · [Issue dependencies](../M1.5.md#delivery-and-dependencies)
 
 This is a coordination plan for three existing increments. It adds no fixtures

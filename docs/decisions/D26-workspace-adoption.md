@@ -1,13 +1,13 @@
 # D26 · Reviewable workspace adoption
 
-**Proposed · 22 December 2026 · Thingstead Forge maintainers**
+**Accepted for specification · 23 December 2026 · @jwill824**
 
 [Proposal and feedback](https://github.com/Thingstead/thingstead-forge/issues/73#issuecomment-7958114542)
 · [SF-20](../bootstrap/sf-20/README.md) · [Governance](../../GOVERNANCE.md)
 
-Allow feedback until at least 2026-12-29 16:08:39 UTC, seven days after
-posting. The lead records the outcome, independent review and dissent here.
-Merging the specification or reaching the deadline confers no authority.
+[Solo review and evidence](README.md#m15-solo-review) · Proposed 22 December.
+Feedback remains open through at least 2026-12-29 16:08:39 UTC.
+New evidence can reopen this decision.
 
 ## Problem and options
 
@@ -20,7 +20,7 @@ opening unrelated projects, losing existing settings or trusting checkout code.
 | Enumerate the parent and configure automatically | Few initial prompts | Reveals unrelated projects and can persist wrong choices |
 | Explicit roots, independent or parent destination, reviewed plan | Fits both layouts with bounded reads | Requires identity checks and a review step |
 
-## Proposed decision
+## Decision
 
 Support both layouts in the first implementation. Havn separates authority
 over selected inputs from ownership of a narrow output directory. The only
@@ -49,4 +49,4 @@ becoming transferable grants.
 Require [32 cases](../bootstrap/sf-20/cases.json) and independent evidence
 per [handoff](../bootstrap/sf-20/handoff.md). Reopen for implicit root discovery,
 nested authorities, automated writes, changed trust boundaries or an unsafe
-platform. No runtime change or permission is part of this proposal.
+platform. No runtime change or permission is part of this decision.

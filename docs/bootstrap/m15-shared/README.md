@@ -85,7 +85,7 @@ optional retrospective may suggest changes only.
 
 Run `uv run --frozen python tools/check.py` from a trusted checkout.
 [check.py](check.py) validates static examples, negative controls, case
-definitions and handoff coverage. For SF-21, SF-24 and SF-26 it checks each
+definitions and handoff coverage. For SF-21 through SF-26 it checks each
 case ID against its expected outcome. The shared proof scopes bind remote-v1
 to isolation and local-v1 to read. Changing all matching fields together
 cannot substitute a different control. No repository-under-test code is invoked.
@@ -108,6 +108,9 @@ are synthetic data. No new runtime, dependency, public field or permission.
    exact virtual path, replacing web/package.json and adding admin.
    Rebuild inventory and pins. With reviewed pnpm the two effective
    manager/test pairs must match expected. Preserve the conflicting locks.
+   Check literal manager declarations and same-directory locks. Collect Jest
+   and Vitest from both dependencies and devDependencies. SF-22-06 adds Jest
+   to web alongside Vitest while admin keeps only Jest.
 3. For the positive edge case bind declaration to the current baseline
    as a reviewed input with pointer /declaration and the digest of the
    containing document. Append it to the baseline relationships. In all
@@ -115,6 +118,7 @@ are synthetic data. No new runtime, dependency, public field or permission.
 4. For presets start with [minimal Workspace](../../factory-spec/examples/Workspace.minimal.yaml)
    and bundle plus pin. Hash canonical compact sorted-key JSON of bundle
    only, using the same UTF-8 digest convention as component IDs.
+   Require JSON booleans for remote and metered, even after refreshing pins.
    Apply restriction and request separately at mandatory organization and
    local preference scope when specified. Reuse the fixed clock and routes.
    Simulate accepted baselines in memory. Upgrade cases use a freshly pinned

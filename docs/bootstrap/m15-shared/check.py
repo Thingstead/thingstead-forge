@@ -232,6 +232,30 @@ def check_vectors(data):
         require("DO_NOT_" not in json.dumps(data[name]), "canary leaked")
 
 
+def check_hint_paths():
+    # Test schema boundaries separately from the exact rehearsal fixture.
+    inventory = copy.deepcopy(vectors["inventory"])
+    hint = inventory["hints"][0]
+    for name in ("mise.toml", ".mise.toml"):
+        for directory in ("", "web/", "apps/client.v2/"):
+            hint["path"] = directory + name
+            validator.validate(inventory)
+    for invalid in ("", ".", "../mise.toml", "web/../.mise.toml", "./mise.toml",
+                    "/mise.toml", "web//mise.toml", "web\\.mise.toml", ".git/.mise.toml",
+                    ".mise.toml/mise.toml", "web/.env", "web/file.toml", "mise.toml\n",
+                    "web/mise.toml.bak", "web/..mise.toml", "web/miseXtoml"):
+        hint["path"] = invalid
+        require(not validator.is_valid(inventory), "invalid hint path accepted")
+    hint["path"] = "mise.toml"
+    component = inventory["components"][0]
+    for record in (component, component["sources"][0]):
+        original = record["path"]
+        record["path"] = "web/.mise.toml"
+        require(not validator.is_valid(inventory), "hint exception escaped its field")
+        record["path"] = original
+
+
+check_hint_paths()
 check_vectors(vectors)
 mutations = [
     (("workspace", "version"), "future"),

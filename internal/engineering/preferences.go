@@ -109,10 +109,14 @@ func normalizedTests(tests []string) []string {
 	return slices.Compact(values)
 }
 
+func (s Selector) matches(p rune.Preference) bool {
+	return p.Repository == s.Repository && p.Directory == s.Directory && p.Scope == rune.Repository && p.Kind == rune.Override && !p.Inherited
+}
+
 func (s Selector) editable(prefs []rune.Preference) ([]string, error) {
 	var values []string
 	for _, p := range prefs {
-		if p.Repository == s.Repository && p.Directory == s.Directory && p.Scope == rune.Repository && p.Kind == rune.Override && !p.Inherited {
+		if s.matches(p) {
 			if values != nil {
 				return nil, rune.ErrProfile
 			}

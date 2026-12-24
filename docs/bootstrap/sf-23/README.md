@@ -62,6 +62,31 @@ unknown endpoints and unsupported claims stay out of the proposed graph.
 Report only bounded codes for out-of-scope targets. Never follow a path
 or expand scope to explain a dependency. Cycles cannot imply execution order.
 
+## SF-23B · Candidate relationships
+
+Run `go test -count=1 -v ./internal/catalog -run 'TestRelationships|TestDeclarationBinding'`.
+With no claims the four components yield no links. With the reviewed
+[shared declaration](../m15-shared/onboarding.json) at `/declaration`,
+web consumes the API. Two reviewed pointers for that triple produce one
+candidate edge and two local findings.
+
+Pass the ordered result of `Index`, candidate claims and a separate
+`DeclarationReview` to `catalog.ReviewRelationships`. The coordinator
+must verify the current inventory, approval and exact claims against
+the trusted input before supplying the review. Keep an independent
+snapshot of the reviewed components. Each claim identifies the containing
+document by the lowercase SHA-256 of its raw bytes and a pointer such as
+`/declarations/0`. This slice accepts pointer segments of ASCII letters,
+digits, underscores and hyphens. A matching digest alone cannot approve a link.
+
+Keep findings local. Pass candidate edges and supporting findings to SF-23C
+for conflict and drift checks before projection. Membership hints stay
+outside this interface. Case 15 exercises the unchanged component input
+after that separation. Actual hint extraction and independent observation
+of filesystem, process and network activity remain separate checks.
+On regression withdraw dependent candidates and revert the relationship
+code, tests and this section together.
+
 ## Reconciliation
 
 **projected** is a candidate for review. **review** withholds disputed

@@ -78,3 +78,24 @@ SF-25-08 and pin controls. These tests exercise composition in memory.
 Independent observation remains required for acceptance. To reverse the
 increment, revert the package and inventory update together, discard
 derived previews and return to the prior verified baseline.
+
+## SF-25B · Offline defaults
+
+For a new [minimal Workspace](../../factory-spec/examples/Workspace.minimal.yaml)
+call `presets.ResolveOffline(presets.OfflineInput{NewUnconfigured: true})`.
+The caller supplies the validated lifecycle state, never repository context.
+Existing workspaces need an accepted in-memory selection and pin. Missing
+baselines need review. Team needs assigned reviewers. Missing required policy
+blocks even when another layer also needs review.
+
+The preview retains the original bundle. Read effective environment and
+retrospective values from their Rune rankings. An unset environment stays
+unknown. Explicit user preferences target this workspace and carry user
+source IDs. Supply verified restrictions independently of preset choice.
+A blocked ranking has no effective alternative. The result cannot authorize
+work or save a baseline.
+
+Run `go test -count=1 -v ./internal/presets` for SF-25-09 through SF-25-16.
+Repository names are excluded at the input boundary. Independent checks
+must still observe ambient isolation and the supplied Workspace projection.
+To reverse, remove the offline resolver and its tests and discard resolutions.

@@ -1,0 +1,13 @@
+~/ Forge   demo
+Scope
+Destination /demo
+Layout parent
+Selected roots
+demo/api = /demo/api
+demo/app = /demo/app
+Inspection requires consent.
+Writing needs separate approval.
+Inspect these roots?
+> 1. No, cancel (Focused)
+  2. Yes, inspect
+Enter a number or ? for help.

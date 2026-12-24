@@ -19,6 +19,26 @@ The [baseline catalog](../m15-shared/catalog.json) has four components
 and zero relationships. Reversing bindings or relocating both checkouts
 leaves it unchanged. Rebind and reapprove access after any move.
 
+## SF-23A · Component index
+
+Run `go test -count=1 -v ./internal/catalog` to compare the
+[shared inventory](../m15-shared/inventory.json) with the four baseline
+components. For example, the two Go manifests yield distinct IDs with
+directories `.` and `tools`, even if their contents agree.
+
+Call `catalog.Index` with one complete root per selected repository.
+Group the observed stack and manifest pairs under their logical repository.
+The coordinator must first verify scope and supply a nonzero local token
+per physical checkout. Aliases must share a token. The index rejects
+repeated tokens before deriving IDs. On any error discard the entire
+candidate. Only the ordered components pass to relationship review.
+
+The tests model relocation and independent layouts with inert values.
+Physical alias detection, fresh consent and actual layout replay require
+separate upstream verification. No binding or access decision travels with
+a component. Revert this package, its check inventory and this section
+together on regression and discard dependent previews.
+
 ## Edge review
 
 For each candidate keep a local record of source ID, exact relation,

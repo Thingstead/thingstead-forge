@@ -92,3 +92,31 @@ Run `go test -count=1 -v ./internal/engineering` for cases 09–16 and
 the pin, scope and ordering checks. Independent observation and replay
 remain acceptance gates. On regression, discard derived candidates and
 revert the candidate implementation, its tests and this section together.
+
+## SF-22C · Scoped preferences
+
+Save `Candidates.Pins()` at review time. Pass both the Rune input pin and
+policy digest back to `engineering.Propose` with the fresh partition, policy
+and reviewed requests. The trusted mapper identifies editable Profile rows
+as direct, non-inherited repository overrides. Keep other scopes separate.
+A missing target, duplicate request or stale pin invalidates the whole batch.
+A selector matching several manifests stays in review, even across stacks.
+Use the exact relative directory, including `.` for a repository root.
+
+For example, request pnpm for demo/app at web and omit tests. With no prior
+row the patch adds the [shared override](../m15-shared/engineering.json)
+with an empty test list. With explicit Vitest it keeps Vitest. An explicit
+empty list clears the row's test preference. A test-only request needs an
+existing editable manager. Omit both choices to defer. A denied request
+remains visible in Findings with no replacement. Baseline retains both lock
+sources and the original conflict.
+
+Only Changes supplies provisional insertions and replacements, ordered by
+repository and directory. Leave all other rows, practices, inheritance,
+environment and metadata untouched. SF-22D must replay the resulting graph
+and verify unrelated decisions before use. This step writes nothing.
+
+Run `go test -count=1 -v ./internal/engineering` for cases 17–24 and the
+batch checks. Independent observation and replay remain acceptance gates.
+On regression discard provisional patches and revert the scoped preference
+code, tests and this section together.

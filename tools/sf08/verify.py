@@ -186,7 +186,7 @@ def missing_package(code, stderr):
 CONTROLS = ["socket SIGSYS", "connect SIGSYS", "missing vendor rejected"]
 
 
-PACKAGES = ("approval", "cli", "conventions", "discovery", "discovery/goreader",
+PACKAGES = ("approval", "catalog", "cli", "conventions", "discovery", "discovery/goreader",
             "discovery/misereader",
             "explain", "fjord/homebrew", "knowledge", "ravn/readiness",
             "recovery", "transport/mcp", "workspace")

@@ -124,3 +124,38 @@ result cannot authorize replacement or removal. Independent observation
 of private sibling access and other side effects remains an acceptance
 step. On regression discard dependent previews and revert the SF-23C
 code, tests and this section together.
+
+## SF-23D · Portable preview
+
+Run `go test -count=1 -v ./internal/catalog -run '^TestPreview'`.
+Call `catalog.Preview` with complete roots, desired metadata, the accepted
+and edited snapshots and both declaration sets. Use nil for an absent
+destination. The coordinator must validate the existing document schema,
+supply portable logical names and verify approvals against the current
+inputs. Metadata names, versions
+and stack names use ASCII tokens beginning with a letter, digit, underscore
+or hyphen and permit dots after that. Version is optional.
+
+Historical component IDs are unique, nonempty UTF-8 strings within each
+snapshot. Match them exactly as local keys. Never interpret them as paths
+or copy them into diagnostics. An unmapped custom ID stays in review.
+Only the current index supplies component IDs for the portable document.
+
+For example, a prior ID of `team/web` requires a separately reviewed mapping
+to the current digest of `demo/app`, `node`, `web/package.json`. Supply
+that pair in `ReviewedMappings` only after verifying both snapshots and
+the inventory. Each source must be a prior ID outside the current index.
+Each destination must be a distinct selected ID absent from both snapshots.
+The preview compares copies with mapped IDs and endpoints. A changed
+directory remains under review. Even after mapping, the link to the API
+needs a fresh declaration naming the selected digests.
+
+Give SF-27 the snapshots, mappings and result together. Only `projected`
+includes candidate bytes, encoded as SF-20 compact sorted-key JSON without
+a newline. The shared baseline regenerates the same logical Catalog with
+`Changed` false. Adding admin yields one addition and no new links without
+declarations. Ordering and formatting alone do not count as logical edits.
+Keep findings local. A review or invalid result withholds the entire
+document. No outcome authorizes writes or launches. Independent side-effect
+observation and destination byte checks remain separate. On regression
+discard dependent previews and revert this increment and its tests.

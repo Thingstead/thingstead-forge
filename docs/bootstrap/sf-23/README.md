@@ -96,3 +96,31 @@ Preserve existing custom IDs and edits pending reviewed one-to-one mappings.
 Renames change the derived identity. Never transfer approvals or delete
 missing nodes automatically. Revalidate references after mapping. SF-27
 shows the diff and SF-28 owns writes. A relationship grants no authority.
+
+## SF-23C · Identity drift
+
+Run `go test -count=1 -v ./internal/catalog -run '^TestReconcile'`.
+Supply `catalog.Reconcile` with validated accepted and edited snapshots
+(unique component IDs and edge triples), the fresh ordered index and
+separate positive and negative declarations. The coordinator verifies
+each polarity independently and supplies the complete current claims
+alongside their reviewed snapshots. Reconciliation repeats SF-23B checks
+for each side. A changed pin or opposing declaration holds the triple
+even alongside a reviewed assertion. Unknown endpoints and locators
+produce only reason codes.
+
+Manifest evidence is optional in each historical snapshot. Compare every
+known manifest for the same ID. If the accepted snapshot lacks a manifest
+and the edited snapshot names `Other.csproj` while the index names
+`Api.csproj`, hold the component and withhold dependent links. A matching
+edited manifest or two absent historical manifests allow projection when
+all other checks pass.
+
+Retain the two snapshots locally. Holds use zero-based positions in each
+snapshot, with -1 for absence. For example, moving web to client leaves
+web under review and lists client as an addition. No mapping is inferred.
+Give SF-23D the snapshots, index, holds and findings together. A review
+result cannot authorize replacement or removal. Independent observation
+of private sibling access and other side effects remains an acceptance
+step. On regression discard dependent previews and revert the SF-23C
+code, tests and this section together.

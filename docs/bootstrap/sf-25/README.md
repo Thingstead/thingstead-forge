@@ -99,3 +99,44 @@ Run `go test -count=1 -v ./internal/presets` for SF-25-09 through SF-25-16.
 Repository names are excluded at the input boundary. Independent checks
 must still observe ambient isolation and the supplied Workspace projection.
 To reverse, remove the offline resolver and its tests and discard resolutions.
+
+## SF-25C · Policy explanations
+
+Call `presets.Explain` once. Use the returned settings for details and
+`Compact()` for their effective values and source references. For example,
+a new unconfigured workspace shows remote work off with the factory pin and
+`/base/remote`. With the shared mandatory restriction and local request,
+remote stays false. The explanation cites `/restriction/remote` and keeps
+the denied `/request/remote` preference. The overall outcome is blocked.
+
+`Mutable` describes whether policy permits changing the effective value.
+An unrestricted or multi-value choice is mutable. A blocked setting or
+one with only one distinct permitted value after intersection is fixed.
+Editing or removing a preference cannot by itself override that limit.
+
+Keep all applicable references in `Mandatory`. For a blocked candidate,
+`Source` identifies a rule that excludes it. When several rules veto it,
+use the first by digest, version and pointer regardless of input order.
+For example, if one rule allows native and managed environments and a
+second permits only managed, the second explains a denied native request.
+With no candidate and an empty intersection, use `empty-intersection`
+and leave the individual source empty. The rules explain the conflict
+together.
+
+The coordinator verifies the source documents and maps their pins and
+values together. Supply every mandatory denial independently of the selected
+layers, including after a switch. Map offline Rune rule IDs to reviewed
+pins in RulePins. A missing required policy keeps remote and metered use
+off. The optional document is the JSON bundle object alone. It must match
+the compiled pin after canonicalization. Duplicate keys are invalid.
+Omit it to use the compiled bundle directly.
+
+Pass the two current Ravn statuses through Availability. ForDeployment
+requires a ready deployment status. Local readiness remains separate.
+These views grant no permissions. Retrospective suggestions cannot change
+approval gates. Proof verification and policy authentication stay upstream.
+
+Run `go test -count=1 -v ./internal/presets` for SF-25-17 through SF-25-24
+and earlier cases. Independently replay the shared denial and expired proof
+before acceptance. To reverse, revert the explanation code, document checks
+and tests together and discard derived views.

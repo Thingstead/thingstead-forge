@@ -37,6 +37,10 @@ var ErrBinding = errors.New("inconsistent preset binding")
 // ResolveOffline returns a preview only. Verified bindings and assignments
 // must come from the caller, never from the selected presets.
 func ResolveOffline(in OfflineInput) (Resolution, error) {
+	return builtin().resolve(in)
+}
+
+func (b bundle) resolve(in OfflineInput) (Resolution, error) {
 	binding := Binding{BuiltinPin(), in.InitialIDs}
 	if in.NewUnconfigured {
 		if in.Accepted != nil {
@@ -59,7 +63,7 @@ func ResolveOffline(in OfflineInput) (Resolution, error) {
 			return Resolution{}, ErrBinding
 		}
 	}
-	p, err := Compose(binding.Pin, Selection{IDs: binding.IDs, NewUnconfigured: in.NewUnconfigured})
+	p, err := b.compose(binding.Pin, Selection{IDs: binding.IDs, NewUnconfigured: in.NewUnconfigured})
 	if err != nil {
 		return Resolution{}, err
 	}

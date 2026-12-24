@@ -84,9 +84,15 @@ func (b bundle) pin() (Pin, error) {
 // Compose verifies the expected pin before expanding any layer. Personal's
 // base applies to every selection without adding an implicit selection ID.
 func Compose(expected Pin, selection Selection) (Preview, error) {
-	b := builtin()
+	if expected != BuiltinPin() {
+		return Preview{}, ErrPin
+	}
+	return builtin().compose(expected, selection)
+}
+
+func (b bundle) compose(expected Pin, selection Selection) (Preview, error) {
 	actual, err := b.pin()
-	if err != nil || actual != BuiltinPin() || expected != actual {
+	if err != nil || expected != actual {
 		return Preview{}, ErrPin
 	}
 	ids := selection.IDs

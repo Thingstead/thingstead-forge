@@ -11,9 +11,9 @@ import (
 
 var ErrDocument = errors.New("invalid preset document")
 
-// A supplied document can only attest the compiled bundle. Never expand
+// Verify a supplied document against an independent pin. Never expand
 // arbitrary resources. Reject duplicate keys before decoding into maps.
-func checkDocument(raw []byte) error {
+func checkDocument(raw []byte, expected Pin) error {
 	if len(raw) > 1<<20 {
 		return ErrDocument
 	}
@@ -29,7 +29,7 @@ func checkDocument(raw []byte) error {
 		return ErrDocument
 	}
 	canonical, err := json.Marshal(doc)
-	if err != nil || fmt.Sprintf("%x", sha256.Sum256(canonical)) != BuiltinPin().Digest {
+	if err != nil || fmt.Sprintf("%x", sha256.Sum256(canonical)) != expected.Digest {
 		return ErrPin
 	}
 	return nil

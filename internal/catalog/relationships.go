@@ -60,6 +60,11 @@ func ReviewRelationships(components []Component, claims []Claim, review Declarat
 			result.Edges = append(result.Edges, c.Edge)
 		}
 	}
+	normalize(&result)
+	return result
+}
+
+func normalize(result *Relationships) {
 	slices.SortFunc(result.Edges, compareEdges)
 	result.Edges = slices.Compact(result.Edges)
 	slices.SortFunc(result.Findings, func(a, b Finding) int {
@@ -68,7 +73,6 @@ func ReviewRelationships(components []Component, claims []Claim, review Declarat
 			cmp.Compare(a.Disposition, b.Disposition), cmp.Compare(a.Reason, b.Reason))
 	})
 	result.Findings = slices.Compact(result.Findings)
-	return result
 }
 
 func compareEdges(a, b Edge) int {

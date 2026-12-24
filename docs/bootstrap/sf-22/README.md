@@ -66,3 +66,29 @@ scope checks. The canary enters as a digest and diagnostic only.
 Independent observation of file, process and network activity remains
 an acceptance gate. Revert the package, verification inventory and this
 section together and discard dependent previews on regression.
+
+## SF-22B · Minimal candidates
+
+Call `engineering.Assess` with a fresh, complete partition and trusted
+policy. The coordinator supplies one component digest and applicable
+requirements per tuple, including unrestricted components, plus the
+policy digest, pinned rules and existing preferences. Keep the original
+index alongside the result for Go declarations, hints and diagnostics.
+
+Read each candidate row with the corresponding Rune trace in tuple order.
+A single pnpm lock needs no preference. With both locks, even a pnpm
+default leaves the manager in review. Without locks or a declaration,
+an allowed default can apply. An optional unknown stays visible in the
+trace and has no SF-20 manager entry. A test allowlist alone leaves tests
+unknown. A manager veto retains the denying rules. The empty intersection
+flag distinguishes incompatible requirements from a denied choice.
+
+Rune supplies the unchanged SF-20 projection. Invalid pins, incomplete
+inventory and Rune errors such as unresolved required tests withhold all
+rows. No candidate adds a preference or grants permission. Scoped choices
+belong to SF-22C.
+
+Run `go test -count=1 -v ./internal/engineering` for cases 09–16 and
+the pin, scope and ordering checks. Independent observation and replay
+remain acceptance gates. On regression, discard derived candidates and
+revert the candidate implementation, its tests and this section together.

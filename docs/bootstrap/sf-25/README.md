@@ -140,3 +140,34 @@ Run `go test -count=1 -v ./internal/presets` for SF-25-17 through SF-25-24
 and earlier cases. Independently replay the shared denial and expired proof
 before acceptance. To reverse, revert the explanation code, document checks
 and tests together and discard derived views.
+
+## SF-25D · Upgrade replay
+
+Give `ReplayUpgrade` an existing reviewed selection and the exact local
+bundle in `ReviewInput.Document`. Supply pins independently of the bytes.
+A nil proposal replays only the accepted version, even if newer bundles
+are installed. Missing bytes block resolution. Invalid documents and pin
+mismatches return errors. The local format keeps the original checklist
+layers and permits changes to version, retrospective, remote and metered
+defaults only. A true default is a request subject to current policy.
+
+When a required policy is missing and the bundle requests remote or
+metered use, both views show false with an empty source reference.
+The organization safeguard has no verified policy document to cite.
+Details show `missing-policy` and retain the denied bundle request or
+the explicit preference if present. A verified veto still cites its rule.
+
+Use `preview` to compare the old defaults, the accepted version with local
+edits and the proposed version with those edits. All three views use current
+constraints. For example, moving from advisory to disabled in 0.2.0 remains
+visible even if the user already disabled retrospectives. A reversal uses
+the same path with the previous version as the proposal.
+
+Use `decline` to replay the retained settings. Even `accept` yields at most
+a pending selection for review. SF-28 owns binding the complete resource
+and policy pins and committing a fresh, atomic baseline. No result grants
+permission or writes a file. To reverse this increment discard previews
+and revert the replay changes together.
+
+Run `go test -count=1 -v ./internal/presets` for SF-25-01 through SF-25-32.
+Independent replay and observation remain required before acceptance.

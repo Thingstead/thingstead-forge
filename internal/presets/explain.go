@@ -81,10 +81,14 @@ func validPin(p Pin) bool {
 
 func Explain(in ReviewInput) (Explanation, error) {
 	if in.Document != nil {
-		if err := checkDocument(in.Document); err != nil {
+		if err := checkDocument(in.Document, BuiltinPin()); err != nil {
 			return Explanation{}, err
 		}
 	}
+	return builtin().explain(in)
+}
+
+func (b bundle) explain(in ReviewInput) (Explanation, error) {
 	for _, status := range []string{in.Availability.Local, in.Availability.Deployment} {
 		switch status {
 		case "", "ready", "blocked", "unknown":
@@ -100,7 +104,7 @@ func Explain(in ReviewInput) (Explanation, error) {
 			return Explanation{}, ErrBinding
 		}
 	}
-	r, err := ResolveOffline(in.Offline)
+	r, err := b.resolve(in.Offline)
 	if err != nil {
 		return Explanation{}, err
 	}
@@ -217,6 +221,17 @@ func (d *Detail) applyPolicy(in ReviewInput, missing bool) error {
 		ref := Reference{rule.Pin, "/restriction/" + d.Key}
 		d.Mandatory = append(d.Mandatory, ref)
 		rules = append(rules, rune.Restriction{Source: ref.Pin.Digest + "#" + ref.Pointer, Allowed: []string{"false"}})
+	}
+	// A replayed default is also subject to the current veto. Keep
+	// the bundle reference when no explicit preference supersedes it.
+	if d.Effective == true && (missing || len(rules) > 0) {
+		original := d.Value
+		d.Denied = &original
+		d.Effective = false
+		// The bundle requested true. Only a verified rule below can
+		// supply a source for the enforced false value.
+		d.Source = Reference{}
+		d.Scope = "organization"
 	}
 	if len(rules) > 0 {
 		d.orderRules()

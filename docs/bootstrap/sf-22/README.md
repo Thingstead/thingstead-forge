@@ -42,3 +42,27 @@ discards unsafe or stale proposals. Keep unknowns visible. Use SF-24's
 SF-20 projection unchanged. Sort changes by repository and relative directory.
 Identical replays produce no diff. Revalidate before SF-28. A review never
 installs, migrates, runs tasks or edits repository files.
+
+## SF-22A · Component evidence
+
+Pass the practice facts from SF-21 to `engineering.Partition` in memory.
+The coordinator must set `Inventory.Complete` only after every selected
+root and reader succeeds. Include diagnostics from all readers, even when
+a failed root supplies no components. An invalid index retains safe
+diagnostics and withholds the projection.
+
+Use the detailed facts before snapshot flattening. Supply each manifest
+digest, the Node declaration or NuGet observation in `ManifestManager`,
+the unsupported declaration flag, test names and separate lock paths.
+For example, web retains both npm and pnpm presence markers. Adding Jest
+to admin leaves web unchanged. Keep Go minimum and toolchain separate.
+A mise hint compares literal versions only in its directory and descendants
+within one repository. A difference identifies a review question and
+leaves both sources intact. No installation, compatibility or selection
+follows from that comparison.
+
+Run `go test -count=1 -v ./internal/engineering` for cases 01–08 and
+scope checks. The canary enters as a digest and diagnostic only.
+Independent observation of file, process and network activity remains
+an acceptance gate. Revert the package, verification inventory and this
+section together and discard dependent previews on regression.

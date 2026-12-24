@@ -47,3 +47,23 @@ Cancel before the commit boundary restores terminal state and returns 130.
 After durable intent, interruptions enter SF-28 recovery. Surface 6 for
 stale authority and 7 for required recovery. Never print success before
 the verified receipt. See [shared outcomes](../m15-shared/lifecycle.md).
+
+## SF-27A implementation boundary
+
+The internal Go package `internal/review` covers cases 01–10. Start with
+`Start` and pass complete scope selections to `Reduce`. The host supplies
+absolute slash-separated paths and renders local scope only. Echo the current
+prompt handle on confirmation. A zero inspection value means no request.
+Resolve each emitted value with `ScopeFor` on the latest session immediately
+before inspection. Skip dispatch if it fails. Echo the value on reply.
+Keep both handles in memory and serialize transitions against the latest
+session. A scope edit invalidates both handles and discards derived data.
+
+The coordinator owns physical containment, baseline verification, completeness,
+and SF-20 validation of the trusted planner snapshot. The reducer checks
+scope correspondence and projects components, manager decisions, questions,
+readiness and the portable plan digest. Unsafe inspection takes precedence over
+incomplete required evidence. Only a safe, complete inspection can return to
+binding review for a missing baseline. Only a verified return shows Overview.
+No event can apply a plan. Terminal rendering, diff review and CLI integration
+remain separate. Run `go test -count=1 ./internal/review` for the session cases.

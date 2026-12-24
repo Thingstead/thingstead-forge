@@ -120,3 +120,30 @@ Run `go test -count=1 -v ./internal/engineering` for cases 17–24 and the
 batch checks. Independent observation and replay remain acceptance gates.
 On regression discard provisional patches and revert the scoped preference
 code, tests and this section together.
+
+## SF-22D · Whole graph replay
+
+Call `engineering.Replay` with the fresh partition and policy, the original
+review pins and the requests. It rebuilds the scoped patch, then runs Rune
+over all components again. A stale pin, missing evidence or a change to an
+unrelated practice discards the preview. A higher priority rule that keeps
+a proposed choice from taking effect also invalidates the patch.
+
+Keep Baseline, Findings and After together for SF-27. After contains the
+SF-20 manager projection and the full traces. In the extended example,
+admin keeps npm and Jest. Web selects pnpm and Vitest with both lock
+sources still visible. Changed rule pointers refer to the SHA-256 digest
+of Go's compact JSON encoding of Changes and the corresponding field,
+for example `#/0/Manager`. Unchanged practices retain their original pins.
+
+Only Changes supplies Profile upserts. Map Repository, Directory, Manager
+and Tests to repository, path, manager and tests. Preserve other fields.
+Reapplying the accepted row produces no diff. With fresh pins after a
+policy revocation, inspect the blocked trace and keep the existing file.
+Deployment proof expiry is assessed separately by Ravn. Nothing executes
+or persists. The coordinator still checks the complete SF-20 input digest.
+
+Run `go test -count=1 -v ./internal/engineering` for cases 25–32 and
+practice isolation. Independent observation and replay remain acceptance
+gates. On regression, discard dependent previews and revert the replay
+code, tests and this section together.

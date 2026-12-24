@@ -1,0 +1,26 @@
+~/ Forge   demo
+Practices
+Repository demo/app
+Manifest web/package.json
+Stack node
+Which manager should Forge use?
+> 1. npm (Focused)
+  2. pnpm
+  3. Decide later
+Existing files stay in place.
+Components (4)
+Repository demo/api
+Manifest Api.csproj
+Stack dotnet
+Repository demo/app
+Manifest go.mod
+Stack go
+Repository demo/app
+Manifest tools/go.mod
+Stack go
+> Repository demo/app
+Manifest web/package.json
+Stack node
+Local preview   ready
+Deployment      blocked
+Enter a number or ? for help.

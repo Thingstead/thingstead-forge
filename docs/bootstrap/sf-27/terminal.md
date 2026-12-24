@@ -90,3 +90,37 @@ Bubbles for controls and Lip Gloss for styling against the same transcript,
 accessibility, license, offline packaging and dependency gates. No toolkit
 is selected here. Keep the reducer independent and require dependency review
 before any addition. Defer graphical maps and natural-language commands.
+
+## SF-27B implementation boundary
+
+The internal Go package `internal/terminal` renders a static, monochrome
+ASCII frame from an SF-27A session. It never changes terminal modes or
+reads themes, environment variables or repositories. There is no timer,
+alternate screen or animation. The same output works with NO_COLOR and
+reduced motion. Non-ASCII characters and controls use visible Go escapes.
+Local path spaces appear as `\x20`. Paths over 4096 bytes disable the
+inspection question. The ASCII fallback avoids measuring host-dependent
+glyph widths. Native Unicode layout and rich styling remain unqualified.
+
+Use `Open` on each new session, then call `Render` with a column count and
+a linear-mode flag. Resize the same screen to retain keyboard focus. The
+whole frame is returned, with no viewport or scrolling. A host should
+announce changed headings and blockers only once. Pass logical key names
+and repeat status to `Key`. A number answers directly, arrows and Tab move
+focus, Enter answers and ? opens help. Escape dismisses help. Linear and narrow menus spell out “Focused” on the current option.
+The cursor alone never answers. A returned choice is a proposal tied to the displayed
+prompt or plan. The coordinator checks freshness before handling it.
+
+The question, catalog and manager summary label the repository, manifest
+and stack separately. This distinguishes a nested repository ID from a
+nested directory. If any focused identity field is empty or exceeds 4096
+bytes, the manager menu is unavailable and no answer can be submitted.
+An unrelated long label does not block a fully identified component.
+
+This slice exposes no writer, CLI entry point, diff or approval action.
+The dashboard shows only the verified revision and facts supplied by A.
+Keep the inspection cancellation control hidden until D handles pending
+requests. Projection of evidence and scoped replanning belong to C.
+
+Run `go test -count=1 ./internal/terminal` to compare the wide, stacked,
+linear and scope transcripts and exercise cases 11–20.

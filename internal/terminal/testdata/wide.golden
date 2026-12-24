@@ -1,0 +1,18 @@
+~/ Forge   demo
+Practices                                                  | Components (4)
+Repository demo/app                                        | Repository demo/api
+Manifest web/package.json                                  | Manifest Api.csproj
+Stack node                                                 | Stack dotnet
+Which manager should Forge use?                            | Repository demo/app
+> 1. npm                                                   | Manifest go.mod
+  2. pnpm                                                  | Stack go
+  3. Decide later                                          | Repository demo/app
+Existing files stay in place.                              | Manifest tools/go.mod
+                                                           | Stack go
+                                                           | > Repository demo/app
+                                                           | Manifest web/package.json
+                                                           | Stack node
+                                                           | Local preview   ready
+                                                           | Deployment      blocked
+Tab or arrows move focus
+Number or Enter selects   ? Help

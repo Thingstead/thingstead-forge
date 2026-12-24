@@ -188,7 +188,7 @@ CONTROLS = ["socket SIGSYS", "connect SIGSYS", "missing vendor rejected"]
 
 PACKAGES = ("approval", "catalog", "cli", "conventions", "discovery", "discovery/goreader",
             "discovery/misereader",
-            "explain", "fjord/homebrew", "knowledge", "ravn/readiness",
+            "engineering", "explain", "fjord/homebrew", "knowledge", "ravn/readiness",
             "recovery", "transport/mcp", "workspace")
 PACKAGES += ("onboarding", "presets", "rune")
 DEMO = dict(helpForms=5, discovery="mixed and override", explanation="matched and unrelated",

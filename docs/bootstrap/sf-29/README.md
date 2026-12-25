@@ -184,3 +184,40 @@ For unresolved links, group only identical source, relation and target
 triples. Preserve each supporting snapshot, document digest, relationship
 pointer and evidence class in protected review. A historical relation
 does not grant permission to project a new edge.
+
+## SF-29D · Convergence rehearsal
+
+Use the same protected diff for interactive and read-only preview. Bind
+the prior revision, normalized evidence, exact document digests, root
+identities, selected pins and reasons to the coordinator's current local
+authority fingerprint. No preview supplies consent. Deferral keeps the
+previous revision and the next preview repeats the same difference.
+
+For the shared demo/docs addition, verify that the candidate adds exactly
+one repository and one catalog node while keeping the profile unchanged.
+Keep repositories in ID order and components in SF-23 manifest tuple
+order, including additions between existing rows. Reject misplaced rows
+before issuing a binding. A human edit, changed input or newly denied
+observation invalidates a submitted decision (6).
+Unfinished intent requires recovery first (7). A review that still holds
+a file cannot advance the whole snapshot through a partial preview.
+
+The tool declaration and inherited preset upgrade can change protected
+evidence without changing destination bytes. Require separate evidence
+consent and a supported protected transaction. Without it, keep the
+decision pending with no invented file target. Bind pending status to
+the evidence decision and receipt. When support becomes available,
+require a fresh preview and consent. The coordinator must invalidate
+live approvals across intervening authority changes even if inputs
+later return to their previous values.
+
+The private rehearsal consumes coordinator projections of SF-27 decisions
+and SF-28 confirmations. Only SF-28 may consume a live approval, verify the
+entire write set and advance the protected revision. The synthetic store
+models that boundary. The comparator verifies the returned binding,
+revision transition and exact outputs, then repeats assessment. Identical
+accepted inputs must produce an empty difference and zero further writes.
+No production writer, command, portable grant or public schema is added.
+
+Run `go test -race -count=1 -v ./internal/reconciliation` for SF-29-01
+through SF-29-40 and the boundary checks.

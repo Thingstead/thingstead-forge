@@ -125,3 +125,45 @@ nonce and revision metadata but would still need guarded filesystem
 operations and coordinated recovery. No backend is selected. Staging,
 durable consumption, publication, recovery and inverse review remain
 separate increments.
+
+## SF-28B · Protected staging rehearsal
+
+Cases 11–20 use the same writer with a private test store. A store must
+verify exclusive access, isolation from the workspace and all roots,
+compatible staging volume, capacity, retention and flush support before
+accepting confirmation. Each operation must enforce those guarantees
+throughout its own access. A missing store supports admission rehearsal
+only and cannot produce a staged result.
+
+The handle adapter checks names, ownership and file types before reading
+content. It supplies ordered metadata at inspection and again inside the
+conditional guard. For example, an owned profile update retains the exact
+old bytes, mode and identities. A creation retains an absence marker and
+the number of missing parent components under the verified ancestry.
+A newly linked profile stops the operation before another content read.
+
+After the final comparison the writer retires the approval in the private
+store, stages both images and flushes them before sealing intent. Intent
+binds the operation ID, predecessor, roots, ordered metadata and digests.
+A confirmed failure discards only that operation's private staging.
+Uncertain intent durability preserves evidence and requires recovery (7).
+A staged result leaves the baseline and destination unchanged. Pending
+intent blocks another attempt. Publication requires fresh path guards.
+
+Run `go test -race -count=1 ./internal/transaction`. These in-memory
+faults model the ordering required of a future store. They do not qualify
+a filesystem, database, journal implementation or live approval source.
+
+All targets must agree on whether `.tforge` exists at each observation.
+For example, the profile can have one missing parent when only
+`profiles` is absent. If `.tforge` is also absent, the profile must
+report two missing parents and the catalog and workspace must each
+report one. Conflicting evidence is unsafe (3). A coherent change
+between observations makes the approval stale (6).
+
+The test store enforces protection at each access. If it loses access
+before consumption, it refuses without staging. If it cannot safely
+discard an incomplete operation, it quarantines the operation ID locally
+and returns recovery required (7). Quarantine blocks new staging even
+after access returns. It does not create sealed intent. Loss of confirmation
+after sealing preserves the journal and its private images for recovery.

@@ -142,3 +142,45 @@ keep their own absence reason.
 The YAML depth limit counts the outer collection as depth zero. A bare
 non-specific tag on a quoted manager keeps its string meaning and changes
 the byte digest. Explicit typed tags remain unsupported.
+
+## SF-29C · Policy and identity rehearsal
+
+The coordinator supplies the current mandatory binding requirement and
+binding status, Rune eligibility and permitted managers, verified local
+bundle metadata, protected root identities and fresh Ravn readiness for
+any requested deployment. The comparison has no grant store or registry.
+These trusted inputs must come from the current evaluation, never from
+a workspace preference. The rehearsal does not refresh proofs itself.
+
+A denied pnpm choice blocks affected work without substituting npm.
+Removing a required organization binding blocks fallback. Changing only
+the policy digest produces a proposal with both pins and invalidates prior
+approval. Installing 0.2.0 leaves 0.1.0 selected. An explicit request for
+the verified upgrade shows both pins and the inherited retrospective
+change from advisory to disabled. A missing accepted pin blocks comparison.
+
+After relocation, require current inspection consent and review the changed
+bindings without changing portable IDs. Proposed renames must pair distinct
+removed and new components one to one. They transfer neither access nor
+edges. Check declared endpoints against fresh observations and the current
+catalog. Keep unresolved relationships visible for review. A revoked
+deployment proof cannot be restored by choosing an earlier policy.
+
+Use the outer assessment for disposition and approval invalidation. Nested
+drift and file differences are explanations only. No result authorizes a
+write. Fresh planning and baseline advancement remain in SF-29D.
+
+Run `go test -race -count=1 -v ./internal/reconciliation` to repeat
+SF-29-01 through SF-29-30 and the boundary checks.
+
+Missing history adds a binding and adoption requirement. Current denials
+still block the request, including a revoked deployment proof or missing
+mandatory organization binding. If policy or preset changes withdraw an
+isolated catalog preview, the associated profile edit returns to review.
+
+A destination already present in the accepted catalog remains occupied
+even if earlier observations missed it or the current file was removed.
+For unresolved links, group only identical source, relation and target
+triples. Preserve each supporting snapshot, document digest, relationship
+pointer and evidence class in protected review. A historical relation
+does not grant permission to project a new edge.

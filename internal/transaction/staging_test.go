@@ -11,15 +11,18 @@ import (
 
 // Synthetic private store. Operation 1 belongs to an unrelated transaction.
 type vault struct {
-	exposed     atomic.Bool
-	fault       string
-	history     []string
-	spent       map[*nonce]uint64
-	private     map[uint64][]image
-	durable     *intent
-	onPut       func()
-	revoke      string
-	quarantined uint64
+	exposed      atomic.Bool
+	fault        string
+	history      []string
+	spent        map[*nonce]uint64
+	allocated    uint64 // durable count, independent of the nonce table
+	stagingID    uint64
+	stagedImages []image
+	private      map[uint64][]image
+	durable      *intent
+	onPut        func()
+	revoke       string
+	quarantined  uint64
 }
 
 func (v *vault) ready() bool   { return !v.exposed.Load() }
@@ -35,15 +38,42 @@ func (v *vault) access(step string) bool {
 	return v.ready()
 }
 
+func (v *vault) allocationsIntact() bool {
+	if uint64(len(v.spent)) != v.allocated {
+		return false
+	}
+	seen := make(map[uint64]bool, len(v.spent))
+	for id, op := range v.spent {
+		if id == nil || op < 2 || op > v.allocated+1 || seen[op] {
+			return false
+		}
+		seen[op] = true
+	}
+	return true
+}
+
+// Reserve an empty slot before staging. A failed attempt may dispose
+// only its own confirmed prefix, even when another slot is damaged.
+func (v *vault) ownsStage(op uint64) bool {
+	images, exists := v.private[op]
+	return exists && op != 0 && v.stagingID == op && v.allocationsIntact() && slices.Equal(images, v.stagedImages)
+}
+
 func (v *vault) consume(id *nonce) uint64 {
 	if !v.access("consume") {
 		return 0
 	}
 	v.history = append(v.history, "consume")
-	if v.fault == "consume" || v.spent[id] != 0 {
+	if v.fault == "consume" || id == nil || v.spent[id] != 0 || v.stagingID != 0 || !v.allocationsIntact() {
 		return 0
 	}
-	op := uint64(len(v.spent) + 2)
+	op := v.allocated + 2
+	if _, exists := v.private[op]; exists {
+		return 0
+	}
+	v.allocated++
+	v.stagingID = op
+	v.private[op] = nil
 	v.spent[id] = op
 	return op
 }
@@ -51,23 +81,24 @@ func (v *vault) put(op uint64, i image) bool {
 	if v.onPut != nil {
 		v.onPut()
 	}
-	if !v.access("put") {
+	if !v.access("put") || !v.ownsStage(op) {
 		return false
 	}
 	step := fmt.Sprintf("put%d", len(v.private[op])+1)
 	v.history = append(v.history, step)
 	v.private[op] = append(v.private[op], i)
+	v.stagedImages = append(v.stagedImages, i)
 	return v.fault != step
 }
 func (v *vault) flush(op uint64) bool {
-	if !v.access("flush") {
+	if !v.access("flush") || !v.ownsStage(op) {
 		return false
 	}
 	v.history = append(v.history, "flush")
 	return len(v.private[op]) > 0 && v.fault != "flush"
 }
 func (v *vault) seal(j intent) bool {
-	if !v.access("seal") {
+	if !v.access("seal") || !v.ownsStage(j.Operation) {
 		return false
 	}
 	v.history = append(v.history, "seal")
@@ -75,18 +106,20 @@ func (v *vault) seal(j intent) bool {
 		return false
 	}
 	v.durable = &j
+	v.stagingID, v.stagedImages = 0, nil
 	return v.access("ack") && v.fault != "uncertain"
 }
 func (v *vault) discard(op uint64) bool {
 	if v.pending() {
 		return false
 	}
-	if !v.access("discard") {
+	if !v.access("discard") || !v.ownsStage(op) {
 		v.quarantined = op
 		return false
 	}
 	v.history = append(v.history, "discard")
 	delete(v.private, op)
+	v.stagingID, v.stagedImages = 0, nil
 	return true
 }
 

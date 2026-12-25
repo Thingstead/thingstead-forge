@@ -86,6 +86,10 @@ func (s restart) consistent() bool {
 	if s.Committed != nil {
 		return false
 	}
+	return s.ordered()
+}
+
+func (s restart) ordered() bool {
 	// Inspect the whole set first. A divergent earlier path must prevent
 	// removal of even a perfectly matching later creation.
 	// Ordered publication followed by reverse undo leaves only a prefix
@@ -135,14 +139,28 @@ func (a *authority) recoverPending() outcome {
 		pending = false
 		return unchanged
 	}
+	if inverse, ok := store.(inverseStore); ok {
+		state, valid := inverse.snapshot()
+		if !valid || state.Journal.Predecessor.Workspace != a.workspace || !state.ordered() ||
+			!inverse.authorized(state.Journal.Predecessor, state.Journal.Roots) || !inverse.syncRestore() {
+			return recoveryRequired
+		}
+		return finishRecovery(inverse, state, inverse.verifyInverse)
+	}
 	state, ok := store.snapshot()
 	if !ok || state.Journal.Predecessor.Workspace != a.workspace || !state.consistent() ||
 		!store.authorized(state.Journal.Predecessor, state.Journal.Roots) {
 		return recoveryRequired
 	}
+	return finishRecovery(store, state, func(r receipt) bool { return matchesLive(store, r) })
+}
+
+// Both directions resume a verified transition once or undo its visible
+// prefix in reverse order. Only the inverse can verify explicit removals.
+func finishRecovery(store recoveryStore, state restart, verify func(receipt) bool) outcome {
 	if state.Verified != nil {
 		r := state.Verified.clone()
-		if !matchesLive(store, r) {
+		if !verify(r) {
 			return recoveryRequired
 		}
 		if state.Committed == nil && !store.commit(r.clone()) {

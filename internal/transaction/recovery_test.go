@@ -257,7 +257,7 @@ func reopen(c *crashStore) (*authority, *crashStore) {
 	d := &stageDirectory{now: c.dir.now}
 	d.now.Current = d.now.Current.clone()
 	d.now.Files = slices.Clone(d.now.Files)
-	v := &vault{spent: maps.Clone(c.spent), private: map[uint64][]image{}, quarantined: c.quarantined}
+	v := &vault{allocated: c.allocated, spent: maps.Clone(c.spent), private: map[uint64][]image{}, quarantined: c.quarantined}
 	v.exposed.Store(c.exposed.Load())
 	for op, items := range c.private {
 		v.private[op] = slices.Clone(items)

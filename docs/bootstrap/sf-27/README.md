@@ -109,3 +109,49 @@ endings. The separate final newline warning applies in every mode.
 Run `go test -count=1 ./internal/onboarding ./internal/review ./internal/terminal`.
 The synthetic coordinator uses shared fixture documents and in-memory
 evidence. No real terminal, repository reader, approval, or writer is wired.
+
+## SF-27D · Consent and parity
+
+Cases 31–40 use the private `runReview` adapter in `internal/cli` with
+synthetic coordinator, terminal and sink callbacks. The public command
+set stays unchanged. Start after collecting explicit scope. Reject external
+plan input before inspection. The coordinator supplies validated SF-20
+snapshots and local identity pins. It retains prior scoped choices when
+applying a manager selection.
+
+JSON and redirected text use the same canonical plan as terminal review.
+Neither calls the terminal or sink. JSON emits one plan line on exit 0 or
+5. Text adds a readable summary before that line. Failures return an empty
+stdout and a fixed diagnostic. Local identities, diff bytes and grants stay
+outside the portable plan.
+
+In interactive text mode confirm inspection first. From review, press
+**D** to display the full diff. **D** returns to review. **A** on a complete,
+locally ready diff opens a separate write prompt. Enter defaults to No.
+Tab then Enter or the explicit second option requests a fresh comparison.
+Escape dismisses help, evidence or suggestions. From the guided diff or
+write prompt it cancels with 130. While inspecting, refreshing a manager
+choice or rechecking before a write, the host shows a waiting frame.
+Escape and Ctrl+C cancel that observation and end the session with 130.
+The host must present complete frames, flag repeats, serialize input and
+restore terminal state. It installs a temporary key listener for each
+wait and detaches it before returning to ordinary input. Observation
+must honor its context. Clipping or lost input stops the session.
+
+The adapter compares the current plan, local review and pins for actor,
+ordered roots, destination, grants and resources. A stale binding returns
+6. Only the synthetic sink may claim the local proposal once during its
+synchronous callback. Claiming the proposal does not commit a change.
+
+| Synthetic sink response | Review outcome |
+| --- | --- |
+| `waiting` with a claim | The sink guarantees no durable intent and no continuing work. An interrupt returns 130. Otherwise the request awaits verification without reporting success. |
+| `waiting` without a claim | Return 6 for an expired offer or 130 on interruption. |
+| `cancelledBeforeCommit` | Return 130 after the sink confirms cancellation and discards any staging. |
+| Recovery required or unknown response | Return 7 even if interrupted. Preserve recovery evidence. |
+
+SF-28 owns locked revalidation, recovery and receipts. These tests
+simulate restoration and authority. They qualify neither a native
+terminal nor a filesystem writer.
+
+Run `go test -count=1 ./internal/review ./internal/terminal ./internal/cli`.

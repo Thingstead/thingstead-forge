@@ -13,14 +13,15 @@ var sections = [...]string{"Overview", "Catalog", "Practices", "Readiness", "His
 // Screen is bound to one detached view. Construct a fresh screen after a
 // reducer transition. Width is a rendering input, never navigation state.
 type Screen struct {
-	view         review.View
-	page, cursor int
-	help         bool
-	panel        string
-	deferOption  bool
-	options      []string
-	focused      review.Component
-	editable     []review.Component
+	view                         review.View
+	guided, canPrompt, approving bool
+	page, cursor                 int
+	help                         bool
+	panel                        string
+	deferOption                  bool
+	options                      []string
+	focused                      review.Component
+	editable                     []review.Component
 }
 
 // Open takes a copy through Session.View, including all nested decisions.
@@ -75,10 +76,14 @@ type Choice struct {
 	Prompt  *review.Prompt
 	Inspect bool
 	review.Answer
-	Edit review.Edit
+	Edit                        review.Edit
+	Cancel, ConfirmWrite, Write bool
 }
 
 func (s Screen) choose() Choice {
+	if s.approving {
+		return Choice{ConfirmWrite: true, Write: s.cursor == 1}
+	}
 	if s.view.Phase == "review" {
 		return Choice{Edit: review.Edit{Generation: s.view.Generation, Component: s.editable[s.cursor].ID()}}
 	}
@@ -111,13 +116,23 @@ func (s Screen) Key(key string, repeat bool) (Screen, Choice) {
 		s.help = true
 		return s, Choice{}
 	}
+	if s.guided && key == "Esc" && (s.panel == "" || s.panel == "D") {
+		return s, Choice{Cancel: true}
+	}
+	if s.panel == "D" && s.canPrompt && key == "A" {
+		s.approving = true
+		s.panel = ""
+		s.options = []string{"No, cancel", "Yes, request write"}
+		s.cursor = 0
+		return s, Choice{}
+	}
 	if s.panel != "" {
 		if key == "Esc" || key == s.panel {
 			s.panel = ""
 		}
 		return s, Choice{}
 	}
-	if s.available(key) {
+	if !s.approving && s.available(key) {
 		s.panel = key
 		return s, Choice{}
 	}

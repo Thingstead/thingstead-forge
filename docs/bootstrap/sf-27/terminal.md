@@ -119,8 +119,23 @@ An unrelated long label does not block a fully identified component.
 
 This slice exposes no writer, CLI entry point, diff or approval action.
 The dashboard shows only the verified revision and facts supplied by A.
-Keep the inspection cancellation control hidden until D handles pending
-requests. Projection of evidence and scoped replanning belong to C.
+The preview screen has no in-flight input listener. The guided host adds
+cancellation during observation in SF-27D.
 
 Run `go test -count=1 ./internal/terminal` to compare the wide, stacked,
 linear and scope transcripts and exercise cases 11–20.
+
+## SF-27D · Guided confirmation
+
+Use `Guided` only in the interactive host. The existing `Open` view keeps
+its preview shortcuts. In guided review **D** opens the complete local
+diff as a separate step. Press **A** there to see target, counts, unchanged
+repositories and readiness with No focused. The terminal returns a choice
+to the host. It cannot issue an intent or perform a write. See the
+[consent and parity contract](README.md#sf-27d--consent-and-parity).
+
+For example, after **Yes, inspect**, the guided terminal displays
+**Waiting for inspection results** with **Esc or Ctrl+C** to cancel.
+The same controls apply when refreshing a choice or comparing the final
+snapshot. A key used during a wait cannot answer the next prompt. JSON
+and redirected text never install these controls.

@@ -11,6 +11,8 @@ import (
 // The private rehearsal shares one store with staging. File names index
 // synthetic handles only. Hooks model external changes at exact boundaries.
 type rehearsal struct {
+	checkEvidence    func() bool
+	operationFlushes int
 	*vault
 	dir                                 *stageDirectory
 	disk                                map[string]document
@@ -28,7 +30,7 @@ func (p *rehearsal) step(name string) bool {
 	if p.before != nil {
 		p.before(name)
 	}
-	return p.access(name) && p.fault != name
+	return p.access(name) && p.fault != name && (p.checkEvidence == nil || p.checkEvidence())
 }
 
 func (p *rehearsal) authorized(b binding, roots []root) bool {
@@ -67,6 +69,7 @@ func (p *rehearsal) prepare(j intent) (outputs, bool) {
 			return outputs{}, false
 		}
 	}
+	p.operationFlushes = 0
 	p.approved = j
 	return p.prior, true
 }
@@ -95,7 +98,7 @@ func (p *rehearsal) replace(op uint64, x image) (fileState, bool) {
 		}
 		p.expectedParents = p.parents
 	}
-	f.File = fmt.Sprintf("new-%d-%d", op, p.writes)
+	f.File = fmt.Sprintf("new-%d-%d", op, i)
 	f.Absent = false
 	f.MissingParents = 0
 	f.Regular, f.Owned, f.Supported = true, true, true
@@ -106,11 +109,12 @@ func (p *rehearsal) replace(op uint64, x image) (fileState, bool) {
 		return fileState{}, false
 	}
 	p.flushes++
+	p.operationFlushes++
 	return f, true
 }
 
 func (p *rehearsal) progress(op uint64, d document) bool {
-	if !p.step("progress") || op != p.approved.Operation || !p.intact(p.approved) || p.flushes != len(p.progressLog)+1 {
+	if !p.step("progress") || op != p.approved.Operation || !p.intact(p.approved) || p.operationFlushes != len(p.progressLog)+1 {
 		return false
 	}
 	p.progressLog = append(p.progressLog, d)

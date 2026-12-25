@@ -83,3 +83,45 @@ Revalidate every affected target and current policy before any mutation.
 Apply the same journal protocol with fresh one-use approval. Record a new
 revision. SF-20 initial adoption never emits deletes. No new public rollback
 command or external inverse-plan format is introduced.
+
+## SF-28A · Writer admission rehearsal
+
+Cases 01–10 exercise the private Go model in `internal/transaction`.
+The harness supplies authenticated synthetic decisions and validated
+planner snapshots. Neither a JSON preview nor a terminal answer is a
+writer credential. The public CLI stays unchanged.
+
+All coordinators for the same physical workspace share one protected
+authority. It copies the reviewed request and uses an opaque in-memory
+nonce. Reservation retires the nonce even on contention or failure.
+While holding the writer, check for unfinished recovery, validate the
+ordered target list, then reobserve current authority and destination
+facts through safe handles. The adapter must reject unsafe ancestry
+before traversing it and verify physical layout and ownership. A parent
+identity includes the verified ancestry and any absent path components.
+The final comparison runs inside the adapter's conditional guard.
+The adapter must call it once, synchronously. Duplicate calls invalidate
+the guarded result. The callback expires before the writer releases,
+including on refusal or panic. A retained call returns unsafe even
+during a later writer's attempt.
+
+| Rehearsal result | Meaning |
+| --- | --- |
+| Admitted | One guarded entry. No publication, success receipt or reusable lease. |
+| Unsafe (3) | Invalid target, unsafe ownership or containment, or unavailable protection. |
+| Stale (6) | Replayed, contended or changed authority. Obtain fresh review. |
+| Recovery required (7) | Pending intent blocks a new attempt. Preserve evidence. |
+
+For example, replacing the app root with an identical checkout at the
+same path changes its local identity and invalidates the approval.
+Removing a lock marker changes the evidence even if pnpm remains selected.
+An unavailable conditional guard leaves safe previews usable.
+
+Run `go test -race -count=1 ./internal/transaction`. The doubles simulate
+protected storage, exclusive admission and guarded directory operations.
+They establish no native filesystem guarantees. A journal would need
+ordered flushes and replay checks. A transactional database could group
+nonce and revision metadata but would still need guarded filesystem
+operations and coordinated recovery. No backend is selected. Staging,
+durable consumption, publication, recovery and inverse review remain
+separate increments.

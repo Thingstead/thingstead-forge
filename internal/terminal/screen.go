@@ -16,8 +16,11 @@ type Screen struct {
 	view         review.View
 	page, cursor int
 	help         bool
+	panel        string
+	deferOption  bool
 	options      []string
 	focused      review.Component
+	editable     []review.Component
 }
 
 // Open takes a copy through Session.View, including all nested decisions.
@@ -28,8 +31,19 @@ func Open(session review.Session) Screen {
 		if s.view.Prompt != nil && displayable(s.view.Scope) {
 			s.options = []string{"No, cancel", "Yes, inspect"}
 		}
+	case "review":
+		byID := make(map[string]review.Component, len(s.view.Components))
+		for _, c := range s.view.Components {
+			byID[c.ID()] = c
+		}
+		for _, m := range s.view.Managers {
+			if c := byID[m.ComponentDigest]; len(m.Observed) > 1 && identifiable(c) {
+				s.editable = append(s.editable, c)
+				s.options = append(s.options, "Edit manager")
+			}
+		}
 	case "practices":
-		if len(s.view.Questions) == 0 {
+		if s.view.Focus == "components" {
 			return s
 		}
 		for _, c := range s.view.Components {
@@ -42,9 +56,12 @@ func Open(session review.Session) Screen {
 			return s
 		}
 		for _, m := range s.view.Managers {
-			if m.ComponentDigest == s.view.Focus && m.Effective == nil {
+			if m.ComponentDigest == s.view.Focus {
 				s.options = append(s.options, m.Observed...)
-				s.options = append(s.options, "Decide later")
+				if m.Effective == nil {
+					s.deferOption = true
+					s.options = append(s.options, "Decide later")
+				}
 				break
 			}
 		}
@@ -55,18 +72,21 @@ func Open(session review.Session) Screen {
 // Choice describes a focused answer for the host to check against the
 // current session. It cannot grant consent or change a manager by itself.
 type Choice struct {
-	Prompt                         *review.Prompt
-	Inspect                        bool
-	PlanDigest, Component, Manager string
-	Defer                          bool
+	Prompt  *review.Prompt
+	Inspect bool
+	review.Answer
+	Edit review.Edit
 }
 
 func (s Screen) choose() Choice {
+	if s.view.Phase == "review" {
+		return Choice{Edit: review.Edit{Generation: s.view.Generation, Component: s.editable[s.cursor].ID()}}
+	}
 	if s.view.Phase == "scope" {
 		return Choice{Prompt: s.view.Prompt, Inspect: s.cursor == 1}
 	}
-	c := Choice{PlanDigest: s.view.PlanDigest, Component: s.view.Focus}
-	if s.cursor == len(s.options)-1 {
+	c := Choice{Answer: review.Answer{Generation: s.view.Generation, PlanDigest: s.view.PlanDigest, Component: s.view.Focus}}
+	if s.deferOption && s.cursor == len(s.options)-1 {
 		c.Defer = true
 	} else {
 		c.Manager = s.options[s.cursor]
@@ -89,6 +109,16 @@ func (s Screen) Key(key string, repeat bool) (Screen, Choice) {
 	}
 	if key == "?" {
 		s.help = true
+		return s, Choice{}
+	}
+	if s.panel != "" {
+		if key == "Esc" || key == s.panel {
+			s.panel = ""
+		}
+		return s, Choice{}
+	}
+	if s.available(key) {
+		s.panel = key
 		return s, Choice{}
 	}
 	dashboard := s.view.Phase == "overview"

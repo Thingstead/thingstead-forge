@@ -39,7 +39,7 @@ func menu(items []string, current int, linear bool) []string {
 	return lines
 }
 
-func (s Screen) content(linear bool) (left, right, footer []string) {
+func (s Screen) content(linear bool, width int) (left, right, footer []string) {
 	v := s.view
 	if s.help {
 		left = []string{"Help"}
@@ -48,7 +48,13 @@ func (s Screen) content(linear bool) (left, right, footer []string) {
 		} else if len(s.options) > 0 {
 			left = append(left, "Tab or arrows   Move focus", "Number or Enter   Answer")
 		}
+		if s.panel == "" {
+			left = append(left, s.shortcuts()...)
+		}
 		return left, nil, []string{"Esc   Return"}
+	}
+	if s.panel != "" {
+		return s.expanded(width), nil, []string{"Esc   Return"}
 	}
 	footer = []string{"? Help"}
 	if len(s.options) > 0 {
@@ -77,10 +83,27 @@ func (s Screen) content(linear bool) (left, right, footer []string) {
 		}
 	case "inspecting":
 		left = []string{"Inspection", "Waiting for inspection results."}
+	case "replanning":
+		left = []string{"Refreshing review"}
+	case "review":
+		left = []string{"Review", fmt.Sprintf("%d file changes", len(v.Diffs))}
+		for _, d := range v.Diffs {
+			left = append(left, d.Action+" "+d.Path)
+		}
+		for i, line := range menu(s.options, s.cursor, linear) {
+			left = append(left, line)
+			left = append(left, identity(s.editable[i])...)
+		}
+		right = s.readiness()
 	case "practices":
 		left = []string{"Practices"}
 		if len(s.options) > 0 {
 			left = append(left, identity(s.focused)...)
+			for _, m := range v.Managers {
+				if m.ComponentDigest == v.Focus && m.Reason == "restricted" {
+					left = append(left, "Restricted by policy. Effective manager unset.")
+				}
+			}
 			left = append(left, "Which manager should Forge use?")
 			left = append(left, menu(s.options, s.cursor, linear)...)
 			left = append(left, "Existing files stay in place.")
@@ -102,6 +125,10 @@ func (s Screen) content(linear bool) (left, right, footer []string) {
 		case 2:
 			right = s.managers()
 		case 3:
+			for i, line := range menu(s.options, s.cursor, linear) {
+				left = append(left, line)
+				left = append(left, identity(s.editable[i])...)
+			}
 			right = s.readiness()
 		case 4:
 			right = []string{"Current verified revision shown above."}
@@ -111,7 +138,7 @@ func (s Screen) content(linear bool) (left, right, footer []string) {
 	default:
 		left = []string{"No active review"}
 	}
-	return left, right, footer
+	return left, right, append(footer, s.shortcuts()...)
 }
 
 func (s Screen) catalog() []string {
@@ -127,7 +154,11 @@ func (s Screen) catalog() []string {
 }
 
 func (s Screen) readiness() []string {
-	return []string{"Local preview   " + label(s.view.Readiness.Local), "Deployment      " + label(s.view.Readiness.Deployment)}
+	lines := []string{"Local preview   " + label(s.view.Readiness.Local), "Deployment      " + label(s.view.Readiness.Deployment)}
+	if s.view.DeploymentExpired {
+		lines = append(lines, "Deployment proof expired.")
+	}
+	return lines
 }
 
 func value(p *string) string {

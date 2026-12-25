@@ -67,3 +67,45 @@ incomplete required evidence. Only a safe, complete inspection can return to
 binding review for a missing baseline. Only a verified return shows Overview.
 No event can apply a plan. Terminal rendering, diff review and CLI integration
 remain separate. Run `go test -count=1 ./internal/review` for the session cases.
+
+## SF-27C · Local evidence and diffs
+
+Cases 21–30 use the confirmed SF-27A session and SF-27B screen. A trusted
+coordinator can attach local `review.Details` to a snapshot. Use **E** for
+manager evidence, **L** for inferred relationship suggestions and **D** for
+the before and after versions of owned files. Escape closes the panel.
+A suggestion has no declared evidence and adds no edge. An expired remote
+proof blocks deployment independently of the local preview.
+
+Pass a manager answer to `Session.Choose` on the latest session. Deferral
+returns needs_decision (5). For a nonzero replan request, retain the pending
+session, replay the full trusted input through `onboarding.ResolvePractices`,
+rebuild the projection and return `review.Replanned` with that request.
+Use the numbered Edit manager entry to send `review.Edit` before changing
+a reviewed choice. Selection changes discard previous results. The host
+must discard old screens and proposals after each transition.
+
+Once a preview resolves, the session retains a private digest of all
+changes outside the practices profile, including their paths, actions and
+before and after hashes. Editing a manager can change the profile. Adding,
+dropping or replacing a catalog or workspace change stops review with exit
+4, even after a restricted retry. Select the scope again and confirm fresh
+inspection to establish a new baseline.
+
+The coordinator verifies the inventory, policy, baseline, schema, ownership
+and safe local disclosure of both versions before setting the document
+flags. The reducer checks paths, actions, byte hashes, completeness and the
+printable ASCII plus LF display boundary (1 MiB per version). A bad row
+withholds the entire diff. Use `ExpandedFiles` for exact unwrapped text in
+the open diff panel. Never export local contents through JSON or diagnostics.
+
+If a version needs wrapping, has trailing spaces, or contains a literal
+warning line or row prefix, the diff labels that version as framed.
+`Line |abc|` begins a source line and `More |def|` continues it, so these
+two rows represent `abcdef` on one line. The outer bars delimit the bytes.
+Below eight columns the same version uses quoted text with escaped line
+endings. The separate final newline warning applies in every mode.
+
+Run `go test -count=1 ./internal/onboarding ./internal/review ./internal/terminal`.
+The synthetic coordinator uses shared fixture documents and in-memory
+evidence. No real terminal, repository reader, approval, or writer is wired.

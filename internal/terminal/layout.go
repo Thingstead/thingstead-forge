@@ -62,9 +62,9 @@ func (s Screen) Render(columns int, linear bool) string {
 	if s.view.Revision != "" {
 		header = append(header, "Verified revision "+label(s.view.Revision))
 	}
-	left, right, footer := s.content(linear || width < 60)
-	if (linear || width < 60) && len(s.options) > 0 && !s.help {
-		footer = []string{"Enter a number or ? for help."}
+	left, right, footer := s.content(linear || width < 60, width)
+	if (linear || width < 60) && len(s.options) > 0 && !s.help && s.panel == "" {
+		footer = append([]string{"Enter a number or ? for help."}, s.shortcuts()...)
 	}
 	lines := wrap(header, width)
 	if width >= 100 && !linear && len(right) > 0 {

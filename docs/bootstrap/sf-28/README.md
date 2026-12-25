@@ -244,3 +244,43 @@ changed outputs. The baseline can advance once from the sealed predecessor.
 An interrupted restore flush must finish before cleanup, even when the
 old bytes are already visible. A fresh approval after recovery starts
 its own progress count while lifetime write and flush totals accumulate.
+
+## SF-28E · Inverse review rehearsal
+
+A separate local preview starts from an accepted publication, its protected
+preimages and a fresh policy evaluation. It identifies the affected revision
+and shows the exact bytes to restore or the owned creations to remove.
+For example, reversing the reviewed npm profile update restores the original
+pnpm document including its final newline. Reversing initial creation removes
+the three matching files individually and leaves directories, seeds and
+unrelated entries alone. Neither action is valid in a forward adoption plan.
+
+Declining the preview produces no approval. The synthetic coordinator
+consumes a fresh confirmation once and compares the complete current set
+before mutation. A later edit, substituted identity, missing preimage or
+revoked grant prevents publication. Each effect rechecks the protected
+reservation, live state and current authority. The inverse has a separate
+intent and operation ID. A restart before verification restores the
+pre-inverse state. A verified restart finishes the new revision once.
+Ambiguity preserves intent and blocks new work.
+
+The accepted receipt carries the operation, reviewed input pins, roots
+and exact outputs. A removed target is absent. A restored update has a new
+file identity. A matching repeat writes nothing. Run
+`go test -race -count=1 -run TestInverse ./internal/transaction` for cases
+41–48 and interruption controls. The private adapter uses synthetic handles
+and simulated flushes. Native storage, a rollback command and a portable
+inverse format remain outside this rehearsal.
+
+The rehearsal checks the allocation count against consumed approvals and
+reserves an unused staging slot. Failed staging can discard only its own
+matching images. At each effect, handle metadata must agree with the
+observed files. A separate protected copy corroborates the operation,
+visible changes, recorded progress, pending flush and verification phase
+across restarts. Recovery also compares the journal and progress with its
+initial snapshot before restoring or clearing intent.
+
+The approval identifies the predecessor. After a verified inverse, the
+accepted revision identifies the new operation and its baseline digest
+covers the resulting outputs. A fresh observation of those same inputs
+and outputs requires no publication. The old revision or digest is stale.

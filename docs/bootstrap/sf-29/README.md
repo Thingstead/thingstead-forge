@@ -60,3 +60,42 @@ Replay identical inputs after acceptance. Require an empty diff, stable
 IDs and zero additional writes. Replay after deferral must repeat the pending
 proposal. Reversal uses a freshly authorized inverse under current policy.
 Keep the public CLI, schemas and dependency set unchanged.
+
+## SF-29A · Drift classification rehearsal
+
+The private classifier takes three local projections. The accepted snapshot
+supplies the verified revision, owned byte digests, evidence, pins and
+configured overrides. The current snapshot supplies safe ownership and
+exact digests of the catalog, engineering profile and workspace. The fresh
+snapshot contains only explicitly selected roots with current inspection
+consent and complete observations. The coordinator supplies these facts.
+The classifier has no repository handles and cannot apply a change.
+
+The rehearsal uses the logical repository, stack and manifest path for
+component identity. A changed Go minimum in `tools/go.mod` affects only
+that module. Adding `demo/docs` yields a binding and a node for review.
+Removing both web locks retains the pnpm override and reports missing
+evidence. Moving the web manifest to `client` keeps the two identities
+separate and requests mapping review. No identity or permission transfers.
+
+Missing history requires binding and adoption review. Incomplete scans,
+conflicting evidence and changed pins block the proposed update. A changed
+managed file requires review. Field-level human edits, policy decisions,
+mapping approval and convergence remain in later increments.
+
+Run `go test -race -count=1 -v ./internal/reconciliation` to replay
+SF-29-01 through SF-29-10 and the boundary tests.
+
+Each new component produces at most one node addition. Other practices
+on that identity keep their own evidence. Adding a practice to an existing
+node does not add the node again. Equivalent empty sets normalize the same
+way regardless of order. Denied or unsupported historical observations
+block comparison. An intentional unset remains distinct from missing data.
+
+Only same-directory Node locks and Go sums use presence alone in this
+projection. A Go workspace file requires a content digest. Losing a lock
+requires review even if the declared manager stays the same. A single
+matching lock replaced by another with a new manager can be proposed
+when there is no override. Removing a selected repository shows each
+affected override with its previous component, practice, path and sources.
+No choice transfers to a newly selected repository.

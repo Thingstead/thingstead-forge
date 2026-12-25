@@ -210,3 +210,37 @@ receipt. Before retiring intent, the committed receipt, marker, progress
 and sealed evidence must still agree. A mismatch at either boundary
 preserves intent for recovery. An already committed revision stays in
 place and cannot be advanced again by retrying.
+
+## SF-28D · Crash recovery rehearsal
+
+Cases 31–40 reopen the synthetic store under a fresh coordinator and run
+recovery twice. The exclusive writer compares the protected predecessor,
+intent, staged identities, preimages and progress with the full live set
+before making any change. It rechecks the evidence and current authority
+at each guarded effect. Historical approval cannot authorize a retry.
+
+For example, the first creation can be visible before its progress record
+is flushed. Recovery recognizes it by its reserved identity and exact
+contents. With no verified marker it restores matching changes in reverse
+order, skips already restored paths, flushes progress and checks the old
+state before retiring intent. A directory created by this operation may
+be removed only if still owned and empty. A later edit, even to an earlier
+target, blocks restoration and leaves the journal pending (7).
+
+A matching verified marker permits completion of the baseline and receipt
+once. If the receipt was already committed, only matching cleanup remains.
+A successful second pass with no pending evidence performs no writes.
+Inconsistent evidence stays blocked for investigation.
+
+Run `go test -race -count=1 ./internal/transaction`. The harness models
+protected records, file identities and flush boundaries in memory. It
+does not qualify native crash durability, introduce a storage backend or
+enable user-requested rollback.
+
+The rehearsal checks original directories, reserved file identities and
+phase flags against a separate protected copy at each guarded effect.
+Publication and reverse recovery can leave only an ordered prefix of
+changed outputs. The baseline can advance once from the sealed predecessor.
+An interrupted restore flush must finish before cleanup, even when the
+old bytes are already visible. A fresh approval after recovery starts
+its own progress count while lifetime write and flush totals accumulate.

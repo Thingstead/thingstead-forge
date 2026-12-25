@@ -21,6 +21,9 @@ func (s Screen) available(key string) bool {
 }
 
 func (s Screen) shortcuts() []string {
+	if s.approving {
+		return nil
+	}
 	var out []string
 	for _, entry := range []string{"E Evidence", "D Diff", "L Relationship suggestions"} {
 		if s.available(entry[:1]) {

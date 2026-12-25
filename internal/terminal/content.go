@@ -53,6 +53,18 @@ func (s Screen) content(linear bool, width int) (left, right, footer []string) {
 		}
 		return left, nil, []string{"Esc   Return"}
 	}
+	if s.approving {
+		return s.approval(linear), nil, []string{"Tab or arrows move focus", "Number or Enter selects   Esc cancels"}
+	}
+	if s.guided && s.panel == "D" {
+		footer = []string{"D   Return   Esc   Cancel"}
+		if s.canPrompt {
+			footer = append(footer, "A   Continue to write confirmation")
+		} else {
+			footer = append(footer, "Write unavailable. Check local readiness and display limits.")
+		}
+		return s.expanded(width), nil, footer
+	}
 	if s.panel != "" {
 		return s.expanded(width), nil, []string{"Esc   Return"}
 	}
@@ -93,6 +105,10 @@ func (s Screen) content(linear bool, width int) (left, right, footer []string) {
 		for i, line := range menu(s.options, s.cursor, linear) {
 			left = append(left, line)
 			left = append(left, identity(s.editable[i])...)
+		}
+		if s.guided {
+			left = append(left, s.managers()...)
+			left = append(left, "D   Review complete diff   Esc   Cancel")
 		}
 		right = s.readiness()
 	case "practices":

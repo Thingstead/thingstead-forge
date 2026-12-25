@@ -99,3 +99,46 @@ matching lock replaced by another with a new manager can be proposed
 when there is no override. Removing a selected repository shows each
 affected override with its previous component, practice, path and sources.
 No choice transfers to a newly selected repository.
+
+## SF-29B · Human edits rehearsal
+
+Compare the three accepted preimages with the current owned documents
+before offering any preview. The coordinator supplies safe, schema-checked
+snapshots and confirmed absence separately from failed reads. The private
+comparison checks accepted byte digests and manager overrides, rejects
+duplicate YAML keys and ambiguous inputs, and reports changed field pointers
+against the original bytes. A comment or line ending alone changes the
+preimage. A deleted catalog remains absent. No document is serialized back.
+
+The rehearsal uses the existing pinned YAML reader with a restricted
+single-document subset, a 1 MiB input bound per document and depth limit
+of 32. Unsupported syntax, including anchors and aliases, blocks comparison.
+Raw values and source evidence belong only in protected local review.
+
+For the web override, retain the previous and current manager alongside
+fresh evidence. An edit to npm with fresh pnpm evidence requires explicit
+conflict review. Agreement on npm can be reviewed for baseline adoption.
+A lock replacement without a configured choice proposes evidence only.
+Neither case creates a preference or advances the baseline.
+
+An edit to profile tests holds a simultaneous manager change in that file.
+A single new Go module at an unoccupied catalog location can instead have
+a separate catalog preview while the test edit stays visible for review.
+This narrow preview still needs fresh scope, graph validation and planning.
+Other combinations of touched files remain held. Policy and identity checks
+and convergence belong to C and D.
+
+Run `go test -race -count=1 -v ./internal/reconciliation` for SF-29-01
+through SF-29-20 and the additional boundary checks.
+
+Review manager choices by logical repository and then component, including
+when fresh evidence is absent. A missing marker or changed manifest still
+requires review. Report disagreement only when changed observations exclude
+the configured choice. Removing the npm marker while retaining pnpm therefore
+shows the evidence loss without claiming that pnpm conflicts. A profile
+overlap remains visible alongside edits to other files. Confirmed deletions
+keep their own absence reason.
+
+The YAML depth limit counts the outer collection as depth zero. A bare
+non-specific tag on a quoted manager keeps its string meaning and changes
+the byte digest. Explicit typed tags remain unsupported.

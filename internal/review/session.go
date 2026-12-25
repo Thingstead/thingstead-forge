@@ -64,6 +64,11 @@ func (s Scope) layout() (string, int) {
 type Prompt struct{ marker byte }
 
 type View struct {
+	Generation                   *Generation
+	Sources                      []Source
+	Suggestions                  []Suggestion
+	DeploymentExpired            bool
+	Diffs                        []Diff
 	Prompt                       *Prompt
 	Fields                       []string
 	Managers                     []Decision
@@ -77,12 +82,18 @@ type View struct {
 }
 
 type Session struct {
-	view    View
-	pending Inspection
+	view         View
+	pending      Inspection
+	prior        *View
+	replan       Replan
+	fixedChanges string
 }
 
 func (s Session) View() View {
 	v := s.view
+	v.Sources = slices.Clone(v.Sources)
+	v.Suggestions = slices.Clone(v.Suggestions)
+	v.Diffs = slices.Clone(v.Diffs)
 	v.Fields = slices.Clone(v.Fields)
 	v.Managers = cloneDecisions(v.Managers)
 	v.Scope = v.Scope.clone()
@@ -140,6 +151,10 @@ func Reduce(s Session, event Event) (Session, Inspection) {
 		return s, Inspection{}
 	}
 	switch e := event.(type) {
+	case Edit:
+		return s.edit(e), Inspection{}
+	case Replanned:
+		return s.finish(e), Inspection{}
 	case Select:
 		scope := e.Scope.clone()
 		slices.SortFunc(scope.Bindings, func(a, b Binding) int { return strings.Compare(a.ID, b.ID) })

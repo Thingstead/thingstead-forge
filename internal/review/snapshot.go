@@ -78,6 +78,7 @@ type Plan struct {
 // Snapshot is assembled only by the trusted coordinator after checking
 // physical bindings, required observations, pins and SF-20 plan semantics.
 type Snapshot struct {
+	Details        *Details
 	Safe, Complete bool
 	Baseline       string // fresh, verified or missing
 	Revision       string
@@ -168,5 +169,6 @@ func (s Session) receive(x Snapshot) Session {
 	s.view.Components = slices.Clone(x.Components)
 	s.view.PlanDigest = digest(p)
 	s.view.Readiness = p.Readiness
-	return s
+	s.view.Generation = &Generation{}
+	return s.details(x, owners)
 }

@@ -112,6 +112,7 @@ type boundary interface {
 }
 
 type observation struct {
+	Files                                    []fileState // ordered, handle-bound metadata for protected staging
 	Current                                  request
 	Protected, Contained, Owned, Conditional bool
 	Granted, Actionable                      bool
@@ -136,6 +137,7 @@ type authority struct {
 	approvals map[*nonce]request
 	busy      bool
 	guard     boundary
+	store     stagingStore // fixed for this authority, nil for admission-only rehearsals
 }
 
 type nonce struct{ marker byte }
@@ -145,6 +147,9 @@ type nonce struct{ marker byte }
 func (a *authority) record(r request) *nonce {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	if a.store != nil && !a.store.ready() {
+		return nil
+	}
 	if a.approvals == nil {
 		a.approvals = make(map[*nonce]request)
 	}
@@ -173,27 +178,39 @@ func (a *authority) admit(id *nonce) outcome {
 		return stale
 	}
 	defer func() { a.mu.Lock(); a.busy = false; a.mu.Unlock() }()
-	if a.guard == nil {
+	if a.guard == nil || a.store != nil && !a.store.ready() {
 		return unsafe
 	}
-	if a.guard.unfinished() {
+	if a.guard.unfinished() || a.store != nil && a.store.pending() {
 		return recoveryRequired
 	}
 	if !expected.valid() {
 		return unsafe
 	}
-	if result := validate(expected, a.guard.inspect()); result != admitted {
+	first := a.guard.inspect()
+	if result := validate(expected, first); result != admitted {
 		return result
 	}
-	// Model the last guarded comparison. SF-28B and C own private staging
-	// and publication. No writer lease escapes this critical section.
-	return guardedComparison(a.guard, expected)
+	var files []fileState
+	if a.store != nil {
+		if !safeFiles(expected, first.Files) {
+			return unsafe
+		}
+		files = slices.Clone(first.Files)
+	}
+	result := guardedComparison(a.guard, expected, files)
+	if result != admitted || a.store == nil {
+		return result
+	}
+	// Only private copies leave the guard. The writer remains exclusive
+	// through the intent flush. Publication requires its own fresh guards.
+	return stage(a.store, id, expected, files)
 }
 
 // Retire the check before admit releases the writer, even during a panic.
 // A broken adapter may retain or race the callback. Serialize its calls
 // with retirement and drop the reviewed bytes when the guard exits.
-func guardedComparison(guard boundary, expected request) (result outcome) {
+func guardedComparison(guard boundary, expected request, files []fileState) (result outcome) {
 	var mu sync.Mutex
 	used := false
 	verdict := unsafe
@@ -203,6 +220,7 @@ func guardedComparison(guard boundary, expected request) (result outcome) {
 		defer mu.Unlock()
 		used = true
 		expected = request{}
+		files = nil
 		if completed {
 			result = verdict
 		} else {
@@ -218,6 +236,13 @@ func guardedComparison(guard boundary, expected request) (result outcome) {
 		}
 		used = true
 		verdict = validate(expected, now)
+		if verdict == admitted && files != nil {
+			if !safeFiles(expected, now.Files) {
+				verdict = unsafe
+			} else if !slices.Equal(files, now.Files) {
+				verdict = stale
+			}
+		}
 		return verdict
 	})
 	return

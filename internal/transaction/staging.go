@@ -1,6 +1,9 @@
 package transaction
 
-import "crypto/sha256"
+import (
+	"crypto/sha256"
+	"slices"
+)
 
 // The trusted handle adapter checks type and ancestry before opening any
 // content. MissingParents counts absent suffix directories beneath W.
@@ -60,6 +63,13 @@ type intent struct {
 	Images      []image
 }
 
+// Keep the writer's reviewed images separate from each storage snapshot.
+func (j intent) clone() intent {
+	j.Roots = slices.Clone(j.Roots)
+	j.Images = slices.Clone(j.Images)
+	return j
+}
+
 // Only the rehearsal implements this interface. ready must be safe during
 // concurrent confirmation and cover isolation outside W and the roots,
 // compatible volume, capacity, retention and durable flush support.
@@ -86,7 +96,7 @@ func abandon(s stagingStore, op uint64) outcome {
 	return unsafe
 }
 
-func stage(s stagingStore, id *nonce, r request, files []fileState) outcome {
+func stage(s stagingStore, id *nonce, r request, files []fileState, publisher publicationStore) outcome {
 	if !s.ready() {
 		return unsafe
 	}
@@ -105,8 +115,11 @@ func stage(s stagingStore, id *nonce, r request, files []fileState) outcome {
 		}
 		j.Images = append(j.Images, item)
 	}
-	if !s.flush(op) || !s.seal(j) {
+	if !s.flush(op) || !s.seal(j.clone()) {
 		return abandon(s, op)
+	}
+	if publisher != nil {
+		return publish(publisher, j)
 	}
 	return staged
 }

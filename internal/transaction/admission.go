@@ -173,11 +173,28 @@ func (a *authority) reserve(id *nonce) (request, bool) {
 }
 
 func (a *authority) admit(id *nonce) outcome {
+	return a.run(id, false)
+}
+
+// apply is private to the synthetic coordinator. Never resume an old
+// staged operation here. Recovery owns any pre-existing intent.
+func (a *authority) apply(id *nonce) outcome {
+	return a.run(id, true)
+}
+
+func (a *authority) run(id *nonce, apply bool) outcome {
 	expected, ok := a.reserve(id)
 	if !ok {
 		return stale
 	}
 	defer func() { a.mu.Lock(); a.busy = false; a.mu.Unlock() }()
+	var publisher publicationStore
+	if apply {
+		publisher, ok = a.store.(publicationStore)
+		if !ok {
+			return unsafe
+		}
+	}
 	if a.guard == nil || a.store != nil && !a.store.ready() {
 		return unsafe
 	}
@@ -204,7 +221,7 @@ func (a *authority) admit(id *nonce) outcome {
 	}
 	// Only private copies leave the guard. The writer remains exclusive
 	// through the intent flush. Publication requires its own fresh guards.
-	return stage(a.store, id, expected, files)
+	return stage(a.store, id, expected, files, publisher)
 }
 
 // Retire the check before admit releases the writer, even during a panic.

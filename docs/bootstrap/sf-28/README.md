@@ -167,3 +167,46 @@ discard an incomplete operation, it quarantines the operation ID locally
 and returns recovery required (7). Quarantine blocks new staging even
 after access returns. It does not create sealed intent. Loss of confirmation
 after sealing preserves the journal and its private images for recovery.
+
+## SF-28C · Publication rehearsal
+
+Cases 21–30 extend the private writer through completion. Only a fresh
+approval can start this path. An existing intent blocks the attempt.
+The coordinator checks the entire ordered change set against the
+protected predecessor and current destinations before the first write.
+For example, an externally created workspace file blocks the catalog
+creation too. After sealing intent, even a refusal with zero writes
+keeps the evidence for recovery (7).
+
+Each synthetic replacement checks authority, parent identity and the
+exact preimage or absence at the operation. The adapter flushes the
+changed file and affected directories before recording progress. Reload
+covers catalog, engineering profile and workspace, including unchanged
+managed documents. The double compares exact schema-checked shared
+fixtures and their approved profile variant. It models the schema and
+reference checks required of a live adapter.
+
+A verified marker precedes the single baseline and receipt transition.
+Only durable completion permits retirement. If persistence fails after
+verification, preserve the marker and block new work. A repeat validates
+the current receipt, authority, identities and bytes without consuming
+another approval or writing anything. Replaying the old nonce still fails.
+
+Run `go test -race -count=1 ./internal/transaction`. These tests use
+in-memory files, synthetic identities and deterministic interruptions.
+No CLI, native storage, restart recovery or rollback is enabled.
+
+The writer, sealed journal, verified marker and committed receipt retain
+independent snapshots. Each conditional replacement checks the approved
+image against private staging and the journal before changing any bytes.
+For example, changing the staged profile after the catalog write stops
+publication before the profile write and preserves the catalog progress.
+
+A repeat compares all live documents, their identities and permissions,
+current authority and the accepted receipt together after reload. An edit
+to an earlier document during a later read prevents an unchanged result.
+Before advancing the baseline, the marker must match the complete proposed
+receipt. Before retiring intent, the committed receipt, marker, progress
+and sealed evidence must still agree. A mismatch at either boundary
+preserves intent for recovery. An already committed revision stays in
+place and cannot be advanced again by retrying.

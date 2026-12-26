@@ -5,28 +5,29 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/Thingstead/thingstead-forge/internal/onboarding"
 	"github.com/Thingstead/thingstead-forge/internal/review"
 	"github.com/Thingstead/thingstead-forge/internal/workspace"
 )
 
-// parseInitPreview prepares explicit SF-20 inputs without opening any path.
-// The host must supply terminal state separately before calling runReview.
-func parseInitPreview(cwd string, args []string) (reviewInput, int) {
-	if !filepath.IsAbs(cwd) || filepath.Clean(cwd) != cwd || len(args)%2 != 0 {
+// parseInitArgs validates the entire grammar before looking up a base directory.
+func parseInitArgs(args []string, getwd func() (string, error)) (reviewInput, int) {
+	if len(args)%2 != 0 {
 		return reviewInput{}, 2
 	}
 	var in reviewInput
-	resolve := func(name string) string {
-		// Never let Join clean away a link or missing directory before Havn sees it.
-		if name == "" || strings.Contains("/"+name+"/", "/../") {
+	needsBase := false
+	pathArg := func(name string) string {
+		// Never clean away a link or missing directory before Havn sees it.
+		if name == "" || !utf8.ValidString(name) || strings.ContainsRune(name, 0) || strings.Contains("/"+name+"/", "/../") {
 			return ""
 		}
-		if filepath.IsAbs(name) {
-			return filepath.Clean(name)
+		if !filepath.IsAbs(name) {
+			needsBase = true
 		}
-		return filepath.Join(cwd, name)
+		return filepath.Clean(name)
 	}
 	for len(args) > 0 {
 		flag, value := args[0], args[1]
@@ -44,16 +45,17 @@ func parseInitPreview(cwd string, args []string) (reviewInput, int) {
 			if in.Scope.Destination != "" {
 				return reviewInput{}, 2
 			}
-			in.Scope.Destination = resolve(value)
+			in.Scope.Destination = pathArg(value)
 			if in.Scope.Destination == "" {
 				return reviewInput{}, 2
 			}
 		case "--repo":
 			id, root, ok := strings.Cut(value, "=")
-			if !ok {
+			root = pathArg(root)
+			if !ok || root == "" {
 				return reviewInput{}, 2
 			}
-			in.Scope.Bindings = append(in.Scope.Bindings, review.Binding{ID: id, Root: resolve(root)})
+			in.Scope.Bindings = append(in.Scope.Bindings, review.Binding{ID: id, Root: root})
 		case "--format":
 			if in.Format != "" || (value != "text" && value != "json") {
 				return reviewInput{}, 2
@@ -61,6 +63,23 @@ func parseInitPreview(cwd string, args []string) (reviewInput, int) {
 			in.Format = value
 		default:
 			return reviewInput{}, 2
+		}
+	}
+	if in.Scope.Destination == "" || !in.Scope.ValidIDs() {
+		return reviewInput{}, 2
+	}
+	if needsBase {
+		cwd, err := getwd()
+		if err != nil || !filepath.IsAbs(cwd) || filepath.Clean(cwd) != cwd {
+			return reviewInput{}, 3
+		}
+		if !filepath.IsAbs(in.Scope.Destination) {
+			in.Scope.Destination = filepath.Join(cwd, in.Scope.Destination)
+		}
+		for i, b := range in.Scope.Bindings {
+			if !filepath.IsAbs(b.Root) {
+				in.Scope.Bindings[i].Root = filepath.Join(cwd, b.Root)
+			}
 		}
 	}
 	if in.Format == "" {

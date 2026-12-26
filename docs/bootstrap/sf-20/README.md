@@ -4,10 +4,20 @@
 [D26](../../decisions/D26-workspace-adoption.md) · [M1.5](../M1.5.md)
 · [CLI](cli.md) · [Ownership and migration](ownership.md) · [Handoffs](handoff.md)
 
-**Specification only.** The following commands describe the first implementation.
-They are not available in the current CLI. Existing discover, explain, recall
-and MCP behavior stays unchanged. SF-20 defines the contract and test inputs.
-SF-21 through SF-31 implement and independently demonstrate it.
+**Read-only preview from source.** On macOS and Linux, supply an existing
+destination without .tforge, a name and explicit repository bindings.
+Use JSON or redirect text output. With terminal input and output, text
+returns incomplete (4) before inspection until guided review is connected.
+No reply is consumed from stdin. Bare init requires explicit inputs in
+this increment. Existing discover, explain, recall and MCP queries are unchanged.
+
+Built-in policy version 1 allows bun, npm, pnpm and yarn without choosing a
+favorite. Its pin covers the compact, sorted JSON object
+`{"allowed":["bun","npm","pnpm","yarn"],"version":"1"}`. There are no configured
+workloads, so local and deployment readiness are both unknown. No proof,
+credentials, policy files or existing workspace state are loaded. The
+[reviewed synthetic vector](../m15-shared/review-plan.json) has separate
+policy, choices and worker inputs. Its digest does not describe these defaults.
 
 ## One parent, two selected checkouts
 
@@ -80,7 +90,7 @@ case passes from static validation. Keep missing observations blocked.
 The private [CLI adapter](../../../internal/cli/init_preview.go) prepares
 explicit arguments for guided review. After inspection consent, the
 [coordinator](../../../internal/onboarding/inventory.go) uses one Havn scan
-for the engineering and catalog indexes. No command has been registered.
+for the engineering and catalog indexes. The public stream adapter uses this same planner.
 To exercise the example above internally, run the following in an offline
 Go checkout on macOS or Linux.
 
@@ -105,10 +115,9 @@ and returns the reviewed preview only if it still matches. No write
 request or approval is issued. JSON and redirected text never prompt.
 
 A checkout, environment variable, piped answer or sample plan cannot supply
-a trusted choice. Only a fresh session choice is implemented here.
+a trusted choice. Only the simulated guided host accepts a fresh session choice.
 Using an existing workspace requires separate verification of provenance
-and ownership. Production resource sourcing, a real terminal host, public
-dispatch and [independent qualification](../sf-30/handoff.md) remain pending.
+and ownership. Verified worker inputs, a real terminal host and [independent qualification](../sf-30/handoff.md) remain pending.
 
 A refresh compares local Go workspace digests and the repository and path
 of each go.sum marker. Changing only go.sum contents has no effect. These

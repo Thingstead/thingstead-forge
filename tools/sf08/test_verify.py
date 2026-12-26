@@ -167,7 +167,7 @@ class Freeze(unittest.TestCase):
                        dict(cleanup="unknown"), dict(rehearsal=True), dict(cases=[]),
                        dict(tests=["ok"]), dict(tests=report["tests"][:-1]),
                        dict(tests=report["tests"] + ["FAIL"]),
-                       dict(demo={"helpForms": 5}), dict(demo=dict(v.DEMO, mcp="incomplete"))]:
+                       dict(demo={"helpForms": 6}), dict(demo=dict(v.DEMO, helpForms=5)), dict(demo=dict(v.DEMO, mcp="incomplete"))]:
             altered = encode(dict(report, **change))
             with self.assertRaises(RuntimeError):
                 v.freeze(altered, v.sha(altered), revision, pins)

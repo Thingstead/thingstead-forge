@@ -19,6 +19,7 @@ import (
 // Resources are supplied by trusted composition, never decoded from a checkout.
 // The policy pin is independently reviewed. A matching hash alone grants nothing.
 type Resources struct {
+	builtin      bool
 	Bundle       presets.Pin
 	PolicyDigest string
 	AllowedNode  []string
@@ -26,6 +27,16 @@ type Resources struct {
 	Routes       []readiness.Proposal
 	Proofs       readiness.ProofContext
 }
+
+// BuiltinResources supplies the reviewed offline policy. No worker, clock,
+// credential, route or proof is configured by this entry point.
+func BuiltinResources() Resources {
+	return Resources{builtin: true, Bundle: presets.BuiltinPin(),
+		AllowedNode:  []string{"bun", "npm", "pnpm", "yarn"},
+		PolicyDigest: builtinPolicyDigest}
+}
+
+const builtinPolicyDigest = "6401c4ce4353e12f2339fe9a3e52b7d7a0aa1d1ff4a8fae863bf6a276e04632d"
 
 func hashBytes(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
 
@@ -41,7 +52,14 @@ func (r Resources) practices(inv Inventory) (rune.ReviewInput, error) {
 			return rune.ReviewInput{}, rune.ErrPin
 		}
 	}
-	raw, err := json.Marshal(map[string][]string{"allowed": allowed})
+	document := map[string]any{"allowed": allowed}
+	if r.builtin {
+		if r.PolicyDigest != builtinPolicyDigest {
+			return rune.ReviewInput{}, rune.ErrPin
+		}
+		document["version"] = "1"
+	}
+	raw, err := json.Marshal(document)
 	if err != nil || hashBytes(raw) != r.PolicyDigest {
 		return rune.ReviewInput{}, rune.ErrPin
 	}
@@ -177,6 +195,13 @@ func FreshPreview(scope *workspace.OnboardingScope, name string, r Resources, ch
 }
 
 func (r Resources) evaluate(name string) (readiness.Report, error) {
+	if r.builtin {
+		// Missing proposals in a configured resource set are still an error.
+		if len(r.Routes) != 0 || len(r.Workers.Workers) != 0 || len(r.Workers.Providers) != 0 || len(r.Proofs.Observations) != 0 {
+			return readiness.Report{}, readiness.ErrProposal
+		}
+		return readiness.Evaluate(name, r.Workers, nil, r.Proofs)
+	}
 	local, deploy := false, false
 	for _, p := range r.Routes {
 		w := p.Workload

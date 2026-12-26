@@ -48,12 +48,12 @@ def correlate(build, runtime, pack):
               and runtime["target"] == target and runtime["networkAttempts"] == 0
               and runtime["fixtureChanges"] == 0 and runtime["hookFired"] is False
               and runtime["cleanup"] == "ok" and runtime["refusedLaunchCount"] == 0
-              and runtime["mcp"] == "parity" and runtime["helpForms"] == 5
+              and runtime["mcp"] == "parity" and runtime["helpForms"] == 6
               and runtime["recall"] == ["unbound", "confirmed"]
               and runtime["hookVariants"] == 2 and runtime["E01"] == "denied"
               and runtime["E07"] == ["backend-unavailable backend", "backend-unavailable network"]
               and runtime["E08"] == "byte-identical"
-              and all(len(runtime["invocationMs"][key]) == 18
+              and all(len(runtime["invocationMs"][key]) == 19
                       and min(runtime["invocationMs"][key]) > 0 for key in ("clean", "planted")), "missing clean-runtime controls")
     for gate in GATES[3:9]:
         status = (runtime if linux else runtime["gates"])[gate]

@@ -25,7 +25,11 @@ func Run(args []string, out, diag io.Writer) int {
 		fmt.Fprintln(out, discoverUsage)
 		fmt.Fprintln(out, serveUsage)
 		fmt.Fprintln(out, recallUsage)
+		fmt.Fprintln(out, initUsage)
 		return 0
+	}
+	if len(args) > 0 && args[0] == "init" {
+		return runInit(args[1:], out, diag)
 	}
 	if len(args) > 0 && args[0] == "recall" {
 		return runRecall(args[1:], out, diag)

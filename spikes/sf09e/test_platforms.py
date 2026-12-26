@@ -48,7 +48,7 @@ class Platforms(unittest.TestCase):
                 command = " ".join(args[1:-1])
                 output = b"".join(f"Usage: thingstead-forge {cmd} args\n".encode()
                                   for cmd in ([command] if command else
-                                              ["explain", "discover", "mcp serve", "recall"]))
+                                              ["explain", "discover", "mcp serve", "recall", "init"]))
                 return CompletedProcess(args, 0, output, b"")
             return CompletedProcess(args, 3, b"", p.REFUSAL[kind])
 

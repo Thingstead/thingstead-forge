@@ -111,7 +111,7 @@ def exercise(cli, root, windows, hook):
         check(p.returncode == 0 and not p.stderr, args[0] + " diagnostics")
         return p.stdout
 
-    forms = ("explain", "discover", "mcp serve", "recall")
+    forms = ("explain", "discover", "mcp serve", "recall", "init")
     lines = [call(*form.split(), "--help") for form in forms]
     for form, line in zip(forms, lines):
         check(line.startswith(f"Usage: thingstead-forge {form} ".encode()) and line.count(b"\n") == 1,
@@ -167,7 +167,7 @@ def run(cli, windows):
             gates[name] = "unsupported"
         row.update(catalog=catalogs(), refusal="exit 3, empty stdout, exact diagnostics")
     gates["Q09"] = "pass"
-    return dict(row, helpForms=5, hookVariants=2, launches=0, unchanged=True,
+    return dict(row, helpForms=6, hookVariants=2, launches=0, unchanged=True,
                 fallback="same-refusal" if windows else "byte-identical",
                 functional="safe refusal" if windows else "help, queries and MCP passed",
                 durationMs=round((monotonic() - start) * 1000, 3))

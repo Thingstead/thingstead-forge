@@ -58,7 +58,11 @@ func (s Screen) content(linear bool, width int) (left, right, footer []string) {
 	}
 	if s.guided && s.panel == "D" {
 		footer = []string{"D   Return   Esc   Cancel"}
-		if s.canPrompt {
+		if s.previewOnly && s.canPrompt {
+			footer = append(footer, "A   Finish preview   No files will be written.")
+		} else if s.previewOnly {
+			footer = append(footer, "Preview exceeds display limits.")
+		} else if s.canPrompt {
 			footer = append(footer, "A   Continue to write confirmation")
 		} else {
 			footer = append(footer, "Write unavailable. Check local readiness and display limits.")

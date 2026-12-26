@@ -43,6 +43,7 @@ func (p localPins) complete() bool {
 }
 
 type projection struct {
+	stale    bool
 	snapshot review.Snapshot
 	pins     localPins
 }
@@ -50,9 +51,10 @@ type projection struct {
 // A successful readKey acknowledges presentation of the entire supplied
 // frame. The host must report clipping or input loss as an error.
 type reviewHost struct {
-	observe func(context.Context, review.Scope, selection) projection
-	enter   func() (restore func(), err error)
-	readKey func(context.Context, string) (key string, repeat bool, err error)
+	previewOnly bool
+	observe     func(context.Context, review.Scope, selection) projection
+	enter       func() (restore func(), err error)
+	readKey     func(context.Context, string) (key string, repeat bool, err error)
 	// pending displays the whole frame and routes interrupt keys without
 	// consuming a prompt answer. Its stop function detaches and joins the
 	// listener, including on partial setup. observe must honor cancellation.
@@ -220,7 +222,11 @@ type selection struct{ Component, Manager string }
 func (h reviewHost) observePending(ctx context.Context, session review.Session, scope review.Scope, selected selection) (p projection, exit int) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	stop, err := h.pending(terminal.Pending(session, h.width), func(key string) {
+	frame := terminal.Pending(session, h.width)
+	if h.previewOnly && session.View().Phase == "review" {
+		frame = terminal.PreviewPending(session, h.width)
+	}
+	stop, err := h.pending(frame, func(key string) {
 		if key == "Esc" || key == "Ctrl+C" {
 			cancel()
 		}
@@ -241,11 +247,20 @@ func (h reviewHost) observePending(ctx context.Context, session review.Session, 
 	if ctx.Err() != nil {
 		return projection{}, 130
 	}
-	return h.observe(ctx, scope, selected), 0
+	p = h.observe(ctx, scope, selected)
+	if p.stale {
+		return projection{}, 6
+	}
+	return p, 0
 }
 
 func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
-	screen := terminal.Guided(s)
+	open := terminal.Guided
+	var displayed review.Plan
+	if h.previewOnly {
+		open = terminal.Preview
+	}
+	screen := open(s)
 	var selected selection
 	var pins localPins
 	var wire string
@@ -265,7 +280,12 @@ func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
 		switch {
 		case c.Cancel || c.ConfirmWrite && !c.Write:
 			return refused(130)
+		case c.FinishPreview && h.previewOnly:
+			return finishPreview(ctx, h, s, selected, pins, displayed, wire)
 		case c.ConfirmWrite:
+			if h.previewOnly {
+				return refused(3)
+			}
 			return recheck(ctx, h, s, selected, pins, wire)
 		case c.Edit.Generation != nil:
 			s, _ = review.Reduce(s, c.Edit)
@@ -282,11 +302,15 @@ func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
 			s, _ = review.Reduce(pending, review.Result{Request: req, Snapshot: p.snapshot})
 			pins = p.pins
 			if digest := s.View().PlanDigest; digest != "" {
-				wire = canonical(p.snapshot.Plan, digest)
+				displayed = p.snapshot.Plan
+				wire = canonical(displayed, digest)
 			}
 		case c.Answer.Generation != nil:
 			pending, req := s.Choose(c.Answer)
 			if pending.View().Exit == 5 {
+				if h.previewOnly {
+					return finishPreview(ctx, h, s, selected, pins, displayed, wire)
+				}
 				return reviewOutput{Exit: 5, Stderr: "needs_decision\n"}
 			}
 			if req == (review.Replan{}) {
@@ -306,7 +330,8 @@ func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
 				return refused(6)
 			}
 			if digest := s.View().PlanDigest; digest != "" {
-				wire = canonical(p.snapshot.Plan, digest)
+				displayed = p.snapshot.Plan
+				wire = canonical(displayed, digest)
 			}
 		default:
 			continue
@@ -318,7 +343,7 @@ func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
 		if v.Phase == "stopped" {
 			return refused(v.Exit)
 		}
-		if v.Phase == "review" && len(v.Diffs) > 0 && (!pins.complete() || h.offer == nil) {
+		if !h.previewOnly && v.Phase == "review" && len(v.Diffs) > 0 && (!pins.complete() || h.offer == nil) {
 			return refused(6)
 		}
 		if v.Phase == "review" && len(v.Diffs) == 0 {
@@ -327,7 +352,7 @@ func guide(ctx context.Context, s review.Session, h reviewHost) reviewOutput {
 		if v.PlanDigest == "" && v.Phase != "practices" {
 			return refused(4)
 		}
-		screen = terminal.Guided(s)
+		screen = open(s)
 	}
 }
 
@@ -361,4 +386,24 @@ func recheck(ctx context.Context, h reviewHost, s review.Session, selected selec
 		return refused(6)
 	}
 	return handoff(ctx, h.offer, boundReview{v.Scope, pins, wire, v.Diffs})
+}
+
+// Reobserve at deliberate finish. No handoff, even when the new projection
+// is identical. A changed plan requires a new review.
+func finishPreview(ctx context.Context, h reviewHost, s review.Session, selected selection, pins localPins, displayed review.Plan, wire string) reviewOutput {
+	p, exit := h.observePending(ctx, s, s.View().Scope, selected)
+	if exit != 0 {
+		return refused(exit)
+	}
+	if !p.snapshot.Safe {
+		return refused(3)
+	}
+	if !p.snapshot.Complete {
+		return refused(4)
+	}
+	if p.snapshot.Details == nil || p.snapshot.Details.DeploymentExpired != s.View().DeploymentExpired ||
+		p.pins != pins || !reflect.DeepEqual(p.snapshot.Plan, displayed) {
+		return refused(6)
+	}
+	return preview(displayed, wire, "text")
 }

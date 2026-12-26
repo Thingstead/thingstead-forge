@@ -74,3 +74,50 @@ examples, fixture definitions and handoff coverage. It checks each decision’s
 repository and component digest together against the fixture inventory.
 The [32 cases](cases.json) are runtime acceptance specifications. No runtime
 case passes from static validation. Keep missing observations blocked.
+
+## Read-only integration checkpoint
+
+The private [CLI adapter](../../../internal/cli/init_preview.go) prepares
+explicit arguments for guided review. After inspection consent, the
+[coordinator](../../../internal/onboarding/inventory.go) uses one Havn scan
+for the engineering and catalog indexes. No command has been registered.
+To exercise the example above internally, run the following in an offline
+Go checkout on macOS or Linux.
+
+```sh
+go test -count=1 ./internal/cli -run '^TestInit'
+```
+
+The [mixed fixture](../m15-shared/workspace.json) adds two Go modules
+and competing web locks. Expect four matching identities in both layouts.
+The private host supplies versioned preset and policy pins, scoped Ravn
+proposals and independently observed proof records. Inventory alone yields
+no plan. A missing or expired proof blocks the affected readiness scope
+without changing practice resolution. An existing .tforge directory stops
+this fresh-destination adapter before reading any of its contents.
+
+With complete inputs the [planner](../../../internal/onboarding/preview.go)
+returns needs_decision (5) for competing locks. Choose pnpm for web in
+the simulated session to reproduce the [reviewed plan](../m15-shared/review-plan.json).
+Review the complete diff with D, then press A for the finish prompt.
+Enter cancels by default (130). Deliberate finish refreshes the proposal
+and returns the reviewed preview only if it still matches. No write
+request or approval is issued. JSON and redirected text never prompt.
+
+A checkout, environment variable, piped answer or sample plan cannot supply
+a trusted choice. Only a fresh session choice is implemented here.
+Using an existing workspace requires separate verification of provenance
+and ownership. Production resource sourcing, a real terminal host, public
+dispatch and [independent qualification](../sf-30/handoff.md) remain pending.
+
+A refresh compares local Go workspace digests and the repository and path
+of each go.sum marker. Changing only go.sum contents has no effect. These
+local comparisons leave the portable plan format unchanged. A known proof
+evaluation tick may stay equal or advance within a session. A backward
+tick stops review with stale (6). Trusted clock and verifier sourcing
+remain host responsibilities.
+
+An expired deployment proof has a local explanation in guided review.
+Revocation, capacity limits and local proof expiry alone do not produce
+that message. A changed explanation at finish also requires a fresh review,
+even if deployment remains blocked.

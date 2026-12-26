@@ -219,3 +219,22 @@ func noWorkspaceMarker(root *os.File) bool {
 	}
 	return errors.Is(err, fs.ErrNotExist)
 }
+
+// FreshDestination verifies absence through the pinned handle. Existing
+// state requires a separate ownership review, even for an empty directory.
+func (s *OnboardingScope) FreshDestination() bool {
+	if !s.Current() {
+		return false
+	}
+	child, err := onboardingChild(s.destination.root, ".tforge")
+	if err == nil {
+		child.Close()
+		return false
+	}
+	return errors.Is(err, fs.ErrNotExist) && s.Current()
+}
+
+// ParentDestination describes the pinned relation, independent of path spelling.
+func (s *OnboardingScope) ParentDestination() bool {
+	return s.repositories[0].contains(s.destination.identity())
+}

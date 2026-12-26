@@ -22,24 +22,31 @@ func ResolvePractices(in rune.ReviewInput, choice ManagerSelection) (rune.Review
 	if err != nil || choice == (ManagerSelection{}) {
 		return base, err
 	}
+	if err := applyChoice(&in, base, choice); err != nil {
+		return rune.ReviewResult{}, err
+	}
+	return rune.Review(in)
+}
+
+func applyChoice(in *rune.ReviewInput, base rune.ReviewResult, choice ManagerSelection) error {
 	index := slices.IndexFunc(base.Traces, func(t rune.Trace) bool { return t.ComponentDigest == choice.Component })
 	if index < 0 {
-		return rune.ReviewResult{}, rune.ErrPin
+		return rune.ErrPin
 	}
 	selected := base.Traces[index]
 	if !slices.ContainsFunc(selected.Manager.Observed, func(c rune.Choice) bool { return c.Value == choice.Manager }) {
-		return rune.ReviewResult{}, rune.ErrProfile
+		return rune.ErrProfile
 	}
 	dir := path.Dir(selected.Manifest)
 	for i, t := range base.Traces {
 		if i != index && t.Repository == selected.Repository && path.Dir(t.Manifest) == dir {
-			return rune.ReviewResult{}, rune.ErrProfile
+			return rune.ErrProfile
 		}
 	}
 	overlay := map[string]string{"manager": choice.Manager, "path": dir, "repository": selected.Repository}
 	raw, err := json.Marshal(overlay)
 	if err != nil {
-		return rune.ReviewResult{}, err
+		return err
 	}
 	ref := fmt.Sprintf("%x#/manager", sha256.Sum256(raw))
 	values := []string{choice.Manager}
@@ -48,7 +55,7 @@ func ResolvePractices(in rune.ReviewInput, choice ManagerSelection) (rune.Review
 		in.Rules = map[string][]string{}
 	}
 	if prior, ok := in.Rules[ref]; ok && !slices.Equal(prior, values) {
-		return rune.ReviewResult{}, rune.ErrPin
+		return rune.ErrPin
 	}
 	in.Rules[ref] = values
 	var next []rune.Preference
@@ -56,7 +63,7 @@ func ResolvePractices(in rune.ReviewInput, choice ManagerSelection) (rune.Review
 	for _, p := range in.Preferences.Managers {
 		if p.Repository == selected.Repository && p.Directory == dir && p.Kind == rune.Override && p.Scope == rune.Repository && !p.Inherited {
 			if replaced {
-				return rune.ReviewResult{}, rune.ErrProfile
+				return rune.ErrProfile
 			}
 			replaced = true
 			continue
@@ -64,7 +71,7 @@ func ResolvePractices(in rune.ReviewInput, choice ManagerSelection) (rune.Review
 		next = append(next, p)
 	}
 	in.Preferences.Managers = append(next, rune.Preference{Repository: selected.Repository, Directory: dir, Kind: rune.Override, Scope: rune.Repository, Values: values, Source: ref})
-	return rune.Review(in)
+	return nil
 }
 
 // PracticeDigest binds the shared rehearsal's validated portable inventory,

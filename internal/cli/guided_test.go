@@ -45,7 +45,7 @@ func proposalFixture(t *testing.T, unresolved bool) projection {
 			x.Details.Files = append(x.Details.Files, review.Document{Path: x.Plan.Changes[i].Path, After: string(shared(t, name)), Owned: true, Cleared: true})
 		}
 	}
-	return projection{x, localPins{"demo-actor", "api:1,app:2", "demo:3/absent", "grant:1", "bundle:1"}}
+	return projection{snapshot: x, pins: localPins{"demo-actor", "api:1,app:2", "demo:3/absent", "grant:1", "bundle:1"}}
 }
 
 type rehearsal struct {

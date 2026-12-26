@@ -45,14 +45,17 @@ class FilterTests(unittest.TestCase):
         runtime = dict(ROW["gates"], target=TARGET, cliSHA256=ROW["cliSHA256"],
                        controls={"socket": "SIGSYS", "connect": "SIGSYS"},
                        networkAttempts=0, fixtureChanges=0, hookFired=False, cleanup="ok",
-                       refusedLaunchCount=0, mcp="parity", helpForms=5, hookVariants=2,
+                       refusedLaunchCount=0, mcp="parity", helpForms=6, hookVariants=2,
                        recall=["unbound", "confirmed"], E01="denied", E08="byte-identical",
                        E07=["backend-unavailable backend", "backend-unavailable network"],
-                       invocationMs={"clean": [1]*18, "planted": [2]*18})
+                       invocationMs={"clean": [1]*19, "planted": [2]*19})
         cli = dict(sha256=ROW["cliSHA256"], elapsedMs=[1]*10, firstMs=1,
                    medianNextNineMs=1, directLibraries=[], peakRSSBytes=123)
         pack = dict(revision=SHA, target=TARGET.split("/"), cli=cli, offlineSHA256="d"*64)
         self.assertEqual(correlate(build, runtime, pack)["Q10"], "pass")
+        for stale in (dict(helpForms=5), dict(invocationMs={"clean": [1]*18, "planted": [2]*19})):
+            with self.assertRaises(RuntimeError):
+                correlate(build, dict(runtime, **stale), pack)
         for field in ("controls", "E01", "E07", "E08", "invocationMs"):
             with self.subTest(field=field), self.assertRaises((KeyError, RuntimeError)):
                 correlate(build, {k: v for k, v in runtime.items() if k != field}, pack)

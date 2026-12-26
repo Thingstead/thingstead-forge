@@ -50,7 +50,7 @@
   {
     "id": "M09",
     "handoff": "SF-17C",
-    "action": "Run five help forms and repeated discovery from the extracted CLI under both hook variants.",
+    "action": "Run six help forms and repeated discovery from the extracted CLI under both hook variants.",
     "expect": "Q04 and discovery match the Linux contract. No unexpected stderr, installation or hook."
   },
   {

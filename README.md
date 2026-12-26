@@ -37,7 +37,7 @@ Look for `"mode": "offline-preview"`. The output describes the original project 
 - `milestone` names **M1 — Understand and Recover**. Of the 16 entries in `issues`, 15 belong to M1. The SF-10 research spike has a null milestone.
 - Find SF-05 in `issues`. Its `parent` is the SF-01 initiative. Its `blockedBy` list contains SF-04, a prerequisite. In `completionOrder`, SF-04 comes before SF-05, which in turn precedes SF-01.
 
-To try the Go CLI, [build it from source](CONTRIBUTING.md#run-the-offline-go-slice) and use explicit repository paths. There is no released CLI yet. The [M1 demo](docs/bootstrap/M1.md#proposed-acceptance-demo) shows planned shortcuts such as `tforge discover .`.
+To try the Go CLI, [build it from source](CONTRIBUTING.md#run-the-offline-go-slice) and use explicit repository paths. For a read-only adoption plan, see the [init preview](docs/bootstrap/sf-20/README.md). There is no released CLI yet. The [M1 demo](docs/bootstrap/M1.md#proposed-acceptance-demo) shows planned shortcuts such as `tforge discover .`.
 
 See [how to adapt the blueprint](blueprints/open-source-product/README.md).
 

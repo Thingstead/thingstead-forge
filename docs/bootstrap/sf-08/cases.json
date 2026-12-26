@@ -152,7 +152,7 @@
   {
     "id": "V02",
     "handoff": "SF-08B",
-    "action": "Run all five help forms under a path containing spaces with no development tools installed or reachable.",
+    "action": "Run all six help forms under a path containing spaces with no development tools installed or reachable.",
     "expect": "Each exits zero with correct usage and empty stderr."
   },
   {

@@ -28,6 +28,7 @@ HELP = {
     "discover": "--repo ID=PATH [--repo ID=PATH ...] [--profile FILE] [--format text|json]",
     "mcp serve": "SUBJECT --repo ID=PATH --repo ID=PATH --source OWNER/REPO",
     "recall": "ID --knowledge PATH [--repo ID=PATH --repo ID=PATH --source OWNER/REPO] [--format text|json]",
+    "init": "--workspace DIR --name ID --repo ID=DIR [--repo ID=DIR ...] [--format text|json]",
 }
 USAGE = {name: f"Usage: thingstead-forge {name} {args}\n".encode() for name, args in HELP.items()}
 KNOWLEDGE = FIX.parent / "sf-07"
@@ -111,7 +112,7 @@ def check(cli, tmp):
     print(json.dumps(dict(cliSHA256=digest.hex(), target="linux/amd64",
                           controls={"socket": "SIGSYS", "connect": "SIGSYS"},
                           networkAttempts=0, fixtureChanges=0, hookFired=False, hookVariants=2,
-                          helpForms=5, recall=["unbound", "confirmed"], mcp="parity",
+                          helpForms=6, recall=["unbound", "confirmed"], mcp="parity",
                           cleanup="ok", invocationMs={"clean": clean[1], "planted": hooked[1]},
                           durationMs=round((monotonic() - start) * 1000, 2),
                           **clean[0], **{f"Q{i:02}": "pass" for i in range(4, 10)})))

@@ -33,12 +33,27 @@ func contains(dir, p string) bool {
 	return p == dir || strings.HasPrefix(p, strings.TrimSuffix(dir, "/")+"/")
 }
 
+// ValidIDs checks the workspace and repository identifiers before path resolution.
+func (s Scope) ValidIDs() bool {
+	if !nameID.MatchString(s.Name) || len(s.Bindings) == 0 {
+		return false
+	}
+	seen := make(map[string]bool, len(s.Bindings))
+	for _, b := range s.Bindings {
+		if !repoID.MatchString(b.ID) || seen[b.ID] {
+			return false
+		}
+		seen[b.ID] = true
+	}
+	return true
+}
+
 func (s Scope) layout() (string, int) {
-	if !validPath(s.Destination) || !nameID.MatchString(s.Name) || len(s.Bindings) == 0 {
+	if !validPath(s.Destination) || !s.ValidIDs() {
 		return "", 2
 	}
-	for i, b := range s.Bindings {
-		if !repoID.MatchString(b.ID) || !validPath(b.Root) || (i > 0 && s.Bindings[i-1].ID == b.ID) {
+	for _, b := range s.Bindings {
+		if !validPath(b.Root) {
 			return "", 2
 		}
 	}

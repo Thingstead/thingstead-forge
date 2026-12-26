@@ -130,7 +130,7 @@ def exercise(call):
         require(all(line in output for line in lines), "contributor text")
     call(["mcp", "serve", "git-shelf", *BIND])
     call(["mcp", "serve", "git-shelf", *REVERSED])
-    return dict(helpForms=5, discovery="mixed and override", explanation="matched and unrelated",
+    return dict(helpForms=6, discovery="mixed and override", explanation="matched and unrelated",
                 mcp="legacy and modern parity and sibling refusal", recall=["unbound", "confirmed", "changed", "missing"])
 
 

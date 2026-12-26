@@ -16,6 +16,10 @@ import (
 	"github.com/Thingstead/thingstead-forge/internal/workspace"
 )
 
+func parseInitPreview(cwd string, args []string) (reviewInput, int) {
+	return parseInitArgs(args, func() (string, error) { return cwd, nil })
+}
+
 func TestInitSelection(t *testing.T) {
 	base := []string{"--workspace", ".", "--name", "demo", "--repo", "demo/app=./app=x"}
 	for _, extra := range [][]string{
@@ -196,4 +200,42 @@ func inspectInit(ctx context.Context, scope review.Scope, limits workspace.Limit
 		return empty, 4
 	}
 	return inventory, 0
+}
+
+func TestInitDirectoryLookup(t *testing.T) {
+	for _, tc := range []struct {
+		args        []string
+		exit, calls int
+	}{
+		{[]string{"--apply"}, 2, 0},
+		{[]string{"--workspace", ".", "--name", "demo", "--repo", "app=bad\xff"}, 2, 0},
+		{[]string{"--workspace", "bad\x00", "--name", "demo", "--repo", "app=app"}, 2, 0},
+		{[]string{"--workspace", ".", "--name", "BAD", "--repo", "app=app"}, 2, 0},
+		{[]string{"--workspace", ".", "--name", "demo", "--repo", "app=app", "--repo", "app=other"}, 2, 0},
+		{[]string{"--workspace", ".", "--name", "demo", "--repo", "app=../other"}, 2, 0},
+		{[]string{"--workspace", "/dest", "--name", "demo", "--repo", "app=/app"}, 0, 0},
+		{[]string{"--workspace", "/dest", "--name", "demo", "--repo", "app=app"}, 3, 1},
+		{[]string{"--workspace", ".", "--name", "demo", "--repo", "app=/app"}, 3, 1},
+	} {
+		calls := 0
+		_, exit := parseInitArgs(tc.args, func() (string, error) {
+			calls++
+			return "", os.ErrNotExist
+		})
+		if exit != tc.exit || calls != tc.calls {
+			t.Errorf("%q: exit %d, lookups %d", tc.args, exit, calls)
+		}
+	}
+}
+
+func TestInitMixedPaths(t *testing.T) {
+	for _, tc := range []struct{ dest, repo, wantDest, wantRepo string }{
+		{"/dest", "app", "/dest", "/base/app"},
+		{"dest", "/app", "/base/dest", "/app"},
+	} {
+		in, exit := parseInitPreview("/base", []string{"--workspace", tc.dest, "--name", "demo", "--repo", "app=" + tc.repo})
+		if exit != 0 || in.Scope.Destination != tc.wantDest || len(in.Scope.Bindings) != 1 || in.Scope.Bindings[0].Root != tc.wantRepo {
+			t.Errorf("mixed paths %v: exit %d, scope %+v", tc, exit, in.Scope)
+		}
+	}
 }

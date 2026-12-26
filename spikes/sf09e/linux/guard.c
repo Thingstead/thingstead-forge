@@ -10,7 +10,8 @@ int main(int argc, char **argv) {
         return sf09d_control(argc, argv);
     if (strcmp(argv[1], "--help") && strcmp(argv[1], "discover") &&
         strcmp(argv[1], "explain") && strcmp(argv[1], "recall") &&
-        strcmp(argv[1], "mcp")) return 1;
+        strcmp(argv[1], "mcp") &&
+        !(argc == 3 && !strcmp(argv[1], "init") && !strcmp(argv[2], "--help"))) return 1;
     pid_t child = fork();
     if (child < 0) return 1;
     if (!child) {

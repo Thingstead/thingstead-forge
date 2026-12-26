@@ -17,7 +17,7 @@ The only other executable in the image is the static test observer.
 
 Run the whole sequence first without a startup hook and then with the hook
 planted. Each command starts a fresh non-root container. The observer requires two
-SIGSYS controls, then five help forms, two pairs of discovery and explanation,
+SIGSYS controls, then six help forms, two pairs of discovery and explanation,
 two recall variants and a legacy SF-06 MCP session. After injecting the
 missing backend and missing network guarantee on the host, it repeats both
 queries for each refusal. Replacement and missing controls must never reach

@@ -24,7 +24,23 @@ func Guided(session review.Session) Screen {
 	return s
 }
 
+// Preview adds a separate finish event with no write intent.
+func Preview(session review.Session) Screen {
+	s := Open(session)
+	s.guided, s.previewOnly = true, true
+	s.canPrompt = s.view.Phase == "review" && len(s.view.Diffs) > 0 && displayable(s.view.Scope)
+	for _, c := range s.view.Components {
+		if !identifiable(c) {
+			s.canPrompt = false
+		}
+	}
+	return s
+}
+
 func (s Screen) approval(linear bool) []string {
+	if s.previewOnly {
+		return append([]string{"Finish preview?", "No files will be written."}, menu(s.options, s.cursor, linear)...)
+	}
 	v := s.view
 	created := 0
 	for _, d := range v.Diffs {
@@ -54,5 +70,11 @@ func Pending(session review.Session, columns int) string {
 		message = "Rechecking before write"
 	}
 	lines := []string{"~/ Forge   " + label(v.Scope.Name), message, "Esc or Ctrl+C   Cancel"}
+	return strings.Join(wrap(lines, min(max(columns, 1), 512)), "\n") + "\n"
+}
+
+// PreviewPending is a refresh without an approval or write path.
+func PreviewPending(session review.Session, columns int) string {
+	lines := []string{"~/ Forge   " + label(session.View().Scope.Name), "Refreshing preview", "Esc or Ctrl+C   Cancel"}
 	return strings.Join(wrap(lines, min(max(columns, 1), 512)), "\n") + "\n"
 }

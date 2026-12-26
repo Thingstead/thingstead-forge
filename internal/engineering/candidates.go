@@ -56,16 +56,9 @@ func classify(state rune.State) Outcome {
 // Assess consumes a fresh Partition result and evaluates the whole inventory
 // without adding preferences. Keep the original index for hints and diagnostics.
 func Assess(index Index, policy Policy) (Candidates, error) {
-	if !index.Valid || len(index.Components) != len(policy.Components) {
-		return Candidates{}, rune.ErrIncomplete
-	}
-	in := rune.ReviewInput{PolicyDigest: policy.Digest, Rules: policy.Rules, Preferences: policy.Preferences}
-	for _, e := range index.Components {
-		p, ok := policy.Components[e.Key]
-		if !ok {
-			return Candidates{}, rune.ErrIncomplete
-		}
-		in.Inventory = append(in.Inventory, e.item(p))
+	in, err := PracticeInput(index, policy)
+	if err != nil {
+		return Candidates{}, err
 	}
 	result, err := rune.Review(in)
 	if err != nil {
@@ -118,4 +111,20 @@ func (e Evidence) item(p ComponentPolicy) rune.Item {
 		it.Sources[fact.Source] = o.Source.Digest
 	}
 	return it
+}
+
+// PracticeInput maps a complete index for both assessment and scoped replanning.
+func PracticeInput(index Index, policy Policy) (rune.ReviewInput, error) {
+	if !index.Valid || len(index.Components) != len(policy.Components) {
+		return rune.ReviewInput{}, rune.ErrIncomplete
+	}
+	in := rune.ReviewInput{PolicyDigest: policy.Digest, Rules: policy.Rules, Preferences: policy.Preferences}
+	for _, e := range index.Components {
+		p, ok := policy.Components[e.Key]
+		if !ok {
+			return rune.ReviewInput{}, rune.ErrIncomplete
+		}
+		in.Inventory = append(in.Inventory, e.item(p))
+	}
+	return in, nil
 }
